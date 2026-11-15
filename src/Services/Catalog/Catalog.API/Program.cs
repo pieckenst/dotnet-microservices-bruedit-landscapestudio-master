@@ -90,6 +90,7 @@ builder.Services.AddHealthChecks()
     .AddDbContextCheck<CatalogContext>("catalog-database");
 
 var app = builder.Build();
+app.UseLandscapeRequestLogging();
 
 // This initial schema bootstrap is intentionally centralized until EF migrations are checked in.
 // Do not mix EnsureCreated with Database.Migrate in the same database.

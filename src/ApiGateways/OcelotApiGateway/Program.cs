@@ -56,6 +56,7 @@ builder.Services.AddOcelot().AddCacheManager(settings => settings.WithDictionary
 builder.Host.UseSerilog(SeriLogger.Configure);
 
 var app = builder.Build();
+app.UseLandscapeRequestLogging();
 if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
 

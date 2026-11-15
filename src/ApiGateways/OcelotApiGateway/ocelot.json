@@ -16,6 +16,21 @@
       "Priority": 100
     },
     {
+      "DownstreamPathTemplate": "/api/v1/auth/change-password",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "identity.api",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/Auth/change-password",
+      "UpstreamHttpMethod": [
+        "POST"
+      ],
+      "Priority": 100
+    },
+    {
       "DownstreamPathTemplate": "/api/v1/analytics/state",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [

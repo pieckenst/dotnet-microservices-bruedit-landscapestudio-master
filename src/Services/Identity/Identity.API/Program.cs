@@ -17,6 +17,13 @@ using System.Security.Claims;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+if (builder.Environment.IsDevelopment())
+{
+    if (string.IsNullOrWhiteSpace(builder.Configuration["Identity:BootstrapAdmin:UserName"]))
+        builder.Configuration["Identity:BootstrapAdmin:UserName"] = "admin";
+    if (string.IsNullOrWhiteSpace(builder.Configuration["Identity:BootstrapAdmin:Password"]))
+        builder.Configuration["Identity:BootstrapAdmin:Password"] = "admin";
+}
 var signingKeyText = builder.Configuration["Jwt:SigningKey"];
 if (string.IsNullOrWhiteSpace(signingKeyText))
 {
@@ -76,6 +83,7 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddHealthChecks().AddDbContextCheck<IdentityContext>("identity-database");
 
 var app = builder.Build();
+app.UseLandscapeRequestLogging();
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<IdentityContext>();

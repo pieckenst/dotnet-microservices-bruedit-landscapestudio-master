@@ -35,6 +35,7 @@ public static class InfrastructureServiceRegistration
         services.AddScoped<IIdentityRepository, IdentityRepository>();
         services.AddSingleton<IPasswordHasher<UserCredential>, PasswordHasher<UserCredential>>();
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+        services.AddScoped<IPasswordChangeTokenService, PasswordChangeTokenService>();
         return services;
     }
 }

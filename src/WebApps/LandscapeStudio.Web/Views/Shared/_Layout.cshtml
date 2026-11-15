@@ -1,19 +1,37 @@
 @using Microsoft.AspNetCore.Http
+@using System.Globalization
+@inject LandscapeStudio.Web.Services.IUiTextLocalizer Text
 @{
     var isAuthenticated = !string.IsNullOrWhiteSpace(Context.Session.GetString("access_token"));
     var userName = Context.Session.GetString("user_name");
     if (string.IsNullOrWhiteSpace(userName)) userName = "Workspace user";
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
-    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
     var isLogin = string.Equals(currentController, "Auth", StringComparison.OrdinalIgnoreCase);
+    var sectionLabel = isLogin ? Text["Sign in"] : Text[ViewData["Section"]?.ToString() ?? currentController];
+    var title = Text[ViewData["Title"]?.ToString() ?? currentController];
+    var themePreference = LandscapeStudio.Web.Services.UiPreferenceCookies.GetTheme(Context);
 }
 <!doctype html>
-<html lang="en">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" data-theme="@themePreference">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] · Landscape Studio</title>
+    <title>@title · Landscape Studio</title>
     <meta name="theme-color" content="#183a2c" />
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const preference = root.dataset.theme || "system";
+            const media = window.matchMedia("(prefers-color-scheme: dark)");
+            const apply = () => {
+                const resolved = preference === "system" ? (media.matches ? "dark" : "light") : preference;
+                root.dataset.themeResolved = resolved;
+                document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#111b16" : "#183a2c");
+            };
+            apply();
+            if (preference === "system") media.addEventListener?.("change", apply);
+        })();
+    </script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="@(isLogin ? "auth-shell" : "")">
@@ -24,43 +42,43 @@
                 <span class="brand-mark" aria-hidden="true">L</span>
                 <span class="brand-copy"><strong>Landscape</strong><small>STUDIO MANAGEMENT</small></span>
             </a>
-            <div class="nav-label">WORKSPACE</div>
+            <div class="nav-label">@Text["Workspace"]</div>
             <nav class="main-nav" aria-label="Main navigation">
-                <a class="@(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="nav-icon">⌂</span>Overview</a>
-                <a class="@(currentController == "Projects" ? "active" : "")" asp-controller="Projects" asp-action="Index"><span class="nav-icon">▦</span>Projects</a>
-                <a class="@(currentController == "Operations" && (Context.Request.Query["resource"] == "plants" || Context.Request.Query["resource"] == "materials" || Context.Request.Query["resource"] == "work-types") ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="plants"><span class="nav-icon">❋</span>Plant &amp; material catalog</a>
+                <a class="@(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="nav-icon">⌂</span>@Text["Overview"]</a>
+                <a class="@(currentController == "Projects" ? "active" : "")" asp-controller="Projects" asp-action="Index"><span class="nav-icon">▦</span>@Text["Projects"]</a>
+                <a class="@(currentController == "Operations" && (Context.Request.Query["resource"] == "plants" || Context.Request.Query["resource"] == "materials" || Context.Request.Query["resource"] == "work-types") ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="plants"><span class="nav-icon">✋</span>@Text["Plant & material catalog"]</a>
             </nav>
-            <div class="nav-label">CLIENTS &amp; SITES</div>
+            <div class="nav-label">@Text["Clients & sites"]</div>
             <nav class="main-nav" aria-label="Client and site records">
-                <a class="@(Context.Request.Query["resource"] == "clients" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="clients"><span class="nav-icon">◎</span>Clients</a>
-                <a class="@(Context.Request.Query["resource"] == "land-plots" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="land-plots"><span class="nav-icon">⌖</span>Land plots</a>
+                <a class="@(Context.Request.Query["resource"] == "clients" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="clients"><span class="nav-icon">◎</span>@Text["Clients"]</a>
+                <a class="@(Context.Request.Query["resource"] == "land-plots" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="land-plots"><span class="nav-icon">⌖</span>@Text["Land plots"]</a>
             </nav>
-            <div class="nav-label">OPERATIONS</div>
+            <div class="nav-label">@Text["Operations"]</div>
             <nav class="main-nav" aria-label="Operational workflows">
-                <a class="@(Context.Request.Query["resource"] == "employees" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="employees"><span class="nav-icon">♙</span>Employees</a>
-                <a class="@(Context.Request.Query["resource"] == "positions" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="positions"><span class="nav-icon">▣</span>Positions</a>
-                <a class="@(currentController == "Organization" ? "active" : "")" asp-controller="Organization" asp-action="Assignments"><span class="nav-icon">♧</span>Work assignments</a>
-                <a class="@(Context.Request.Query["resource"] == "suppliers" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="suppliers"><span class="nav-icon">⌘</span>Suppliers</a>
-                <a class="@(Context.Request.Query["resource"] == "stock-items" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="stock-items"><span class="nav-icon">▤</span>Inventory</a>
-                <a class="@(currentController == "Procurement" ? "active" : "")" asp-controller="Procurement" asp-action="Index"><span class="nav-icon">▣</span>Procurement</a>
-                <a class="@(Context.Request.Query["resource"] == "deliveries" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="deliveries"><span class="nav-icon">↘</span>Delivery register</a>
-                <a class="@(currentController == "Audit" ? "active" : "")" asp-controller="Audit" asp-action="Index"><span class="nav-icon">◷</span>Audit log</a>
+                <a class="@(Context.Request.Query["resource"] == "employees" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="employees"><span class="nav-icon">♙</span>@Text["Employees"]</a>
+                <a class="@(Context.Request.Query["resource"] == "positions" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="positions"><span class="nav-icon">▣</span>@Text["Positions"]</a>
+                <a class="@(currentController == "Organization" ? "active" : "")" asp-controller="Organization" asp-action="Assignments"><span class="nav-icon">♧</span>@Text["Work assignments"]</a>
+                <a class="@(Context.Request.Query["resource"] == "suppliers" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="suppliers"><span class="nav-icon">⌘</span>@Text["Suppliers"]</a>
+                <a class="@(Context.Request.Query["resource"] == "stock-items" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="stock-items"><span class="nav-icon">▤</span>@Text["Inventory"]</a>
+                <a class="@(currentController == "Procurement" ? "active" : "")" asp-controller="Procurement" asp-action="Index"><span class="nav-icon">▣</span>@Text["Procurement"]</a>
+                <a class="@(Context.Request.Query["resource"] == "deliveries" ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="deliveries"><span class="nav-icon">↘</span>@Text["Delivery register"]</a>
+                <a class="@(currentController == "Audit" ? "active" : "")" asp-controller="Audit" asp-action="Index"><span class="nav-icon">◷</span>@Text["Audit log"]</a>
             </nav>
             <div class="sidebar-bottom">
-                <div class="service-mark"><span class="service-dot"></span><span><strong>Connected workspace</strong><small>Through API gateway</small></span></div>
-                <a class="profile-link @(currentController == "Profile" ? "active" : "")" asp-controller="Profile" asp-action="Index"><span class="avatar">@userName[..1].ToUpperInvariant()</span><span class="profile-copy"><strong>@userName</strong><small>Profile &amp; preferences</small></span><span class="profile-arrow">›</span></a>
+                <div class="service-mark"><span class="service-dot"></span><span><strong>@Text["Connected workspace"]</strong><small>@Text["Through API gateway"]</small></span></div>
+                <a class="profile-link @(currentController == "Profile" ? "active" : "")" asp-controller="Profile" asp-action="Index"><span class="avatar">@userName[..1].ToUpperInvariant()</span><span class="profile-copy"><strong>@userName</strong><small>@Text["Profile & preferences"]</small></span><span class="profile-arrow">›</span></a>
             </div>
         </aside>
     }
     <div class="app-main @(isAuthenticated ? "" : "app-main-auth")">
         <header class="topbar">
-            <div class="breadcrumb"><span>LANDSCAPE STUDIO</span><span class="crumb-divider">/</span><strong>@(isLogin ? "Sign in" : ViewData["Section"] ?? currentController)</strong></div>
+            <div class="breadcrumb"><span>LANDSCAPE STUDIO</span><span class="crumb-divider">/</span><strong>@sectionLabel</strong></div>
             <div class="topbar-right">
                 @if (isAuthenticated)
                 {
-                    <span class="gateway-status"><span class="status-dot"></span>API workspace</span>
+                    <span class="gateway-status"><span class="status-dot"></span>@Text["API workspace"]</span>
                     <form asp-controller="Auth" asp-action="Logout" method="post" class="logout-form">
-                        <button class="button button-quiet button-small" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+                        <button class="button button-quiet button-small" type="submit">@Text["Sign out"] <span aria-hidden="true">↗</span></button>
                     </form>
                 }
                 else
@@ -72,15 +90,15 @@
         <main class="page-content">
             @if (TempData["Success"] is string success)
             {
-                <div class="alert alert-success" role="status">@success</div>
+                <div class="alert alert-success" role="status">@Text[success]</div>
             }
             @if (TempData["Error"] is string flashError)
             {
-                <div class="alert alert-error" role="alert">@flashError</div>
+                <div class="alert alert-error" role="alert">@Text[flashError]</div>
             }
             @RenderBody()
         </main>
-        <footer class="page-footer"><span>LANDSCAPE STUDIO</span><span>Project operations · Inventory · Analytics</span></footer>
+        <footer class="page-footer"><span>LANDSCAPE STUDIO</span><span>@Text["Project operations · Inventory · Analytics"]</span></footer>
     </div>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

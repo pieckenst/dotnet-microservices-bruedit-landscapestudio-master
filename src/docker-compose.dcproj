@@ -11,10 +11,13 @@
     <ProjectGuid>af673a8c-9964-4b7d-927a-e96d81a3b7e2</ProjectGuid>
     <DockerLaunchAction>LaunchBrowser</DockerLaunchAction>
     <DockerServiceUrl>{Scheme}://localhost:{ServicePort}/swagger</DockerServiceUrl>
-    <DockerServiceName>transaction.api</DockerServiceName>
+    <DockerServiceName>analytics.api</DockerServiceName>
   </PropertyGroup>
   <ItemGroup>
     <None Include="docker-compose.override.yml">
+      <DependentUpon>docker-compose.yml</DependentUpon>
+    </None>
+    <None Include="docker-compose.diagnostics.yml">
       <DependentUpon>docker-compose.yml</DependentUpon>
     </None>
     <None Include="docker-compose.yml" />
@@ -25,14 +28,10 @@
           Condition="'$(VSINSTALLDIR)' != ''">
     <ItemGroup>
       <_VsToolsNet8 Include="$(VSINSTALLDIR)\MSBuild\Sdks\Microsoft.Docker.Sdk\tools\linux-x64\net8.0\**\*" />
-      <_VsToolsNet6 Include="$(VSINSTALLDIR)\MSBuild\Sdks\Microsoft.Docker.Sdk\tools\linux-x64\net6.0\**\*" />
       <_VsHotReload Include="$(VSINSTALLDIR)\Common7\IDE\extensions\Microsoft\managedprojectsystem\HotReload\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(_VsToolsNet8)"
           DestinationFiles="@(_VsToolsNet8->'$(USERPROFILE)\.vs\DockerComposeTools\vstools\net8.0\%(RecursiveDir)%(Filename)%(Extension)')"
-          SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(_VsToolsNet6)"
-          DestinationFiles="@(_VsToolsNet6->'$(USERPROFILE)\.vs\DockerComposeTools\vstools\net6.0\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(_VsHotReload)"
           DestinationFiles="@(_VsHotReload->'$(USERPROFILE)\.vs\DockerComposeTools\hotreload\%(RecursiveDir)%(Filename)%(Extension)')"

@@ -72,6 +72,7 @@ builder.Services.AddSwaggerGen(options =>
 });
 builder.Services.AddHealthChecks().AddDbContextCheck<OrganizationContext>("organization-database");
 var app = builder.Build();
+app.UseLandscapeRequestLogging();
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<OrganizationContext>();

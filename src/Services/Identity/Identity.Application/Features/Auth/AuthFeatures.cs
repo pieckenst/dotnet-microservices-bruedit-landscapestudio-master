@@ -21,7 +21,8 @@ public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
 public sealed class LoginCommandHandler(
     IIdentityRepository repository,
     IPasswordHasher<UserCredential> passwordHasher,
-    IJwtTokenGenerator tokenGenerator) : IRequestHandler<LoginCommand, AuthResponse>
+    IJwtTokenGenerator tokenGenerator,
+    IPasswordChangeTokenService passwordChangeTokenService) : IRequestHandler<LoginCommand, AuthResponse>
 {
     public async Task<AuthResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
@@ -42,7 +43,50 @@ public sealed class LoginCommandHandler(
             user.SetPasswordHash(passwordHasher.HashPassword(user, request.Password), now);
         user.RegisterSuccessfulLogin(now);
         await repository.UpdateUserAsync(user, cancellationToken);
+
+        if (user.RequiresPasswordChange)
+        {
+            var passwordChangeToken = passwordChangeTokenService.Generate(user.Id, now);
+            return new AuthResponse(null, "PasswordChange", passwordChangeToken.ExpiresAtUtc, true,
+                passwordChangeToken.Token, IdentityUserDto.From(user));
+        }
+
         var token = tokenGenerator.Generate(user, now);
-        return new AuthResponse(token.AccessToken, "Bearer", token.ExpiresAtUtc, IdentityUserDto.From(user));
+        return new AuthResponse(token.AccessToken, "Bearer", token.ExpiresAtUtc, false, null, IdentityUserDto.From(user));
+    }
+}
+
+public sealed record ChangePasswordCommand(string Token, string NewPassword, string ConfirmPassword) : IRequest<IdentityUserDto>;
+
+public sealed class ChangePasswordCommandValidator : AbstractValidator<ChangePasswordCommand>
+{
+    public ChangePasswordCommandValidator()
+    {
+        RuleFor(request => request.Token).NotEmpty();
+        RuleFor(request => request.NewPassword).NotEmpty().MinimumLength(12).MaximumLength(256)
+            .NotEqual("admin", StringComparer.OrdinalIgnoreCase)
+            .WithMessage("Choose a password other than the temporary development password.");
+        RuleFor(request => request.ConfirmPassword).Equal(request => request.NewPassword)
+            .WithMessage("The password confirmation does not match.");
+    }
+}
+
+public sealed class ChangePasswordCommandHandler(
+    IIdentityRepository repository,
+    IPasswordHasher<UserCredential> passwordHasher,
+    IPasswordChangeTokenService passwordChangeTokenService) : IRequestHandler<ChangePasswordCommand, IdentityUserDto>
+{
+    public async Task<IdentityUserDto> Handle(ChangePasswordCommand request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var now = DateTime.UtcNow;
+        var userId = passwordChangeTokenService.Validate(request.Token, now);
+        var user = await repository.GetUserByIdAsync(userId, cancellationToken);
+        if (user is null || !user.IsActive || !user.RequiresPasswordChange)
+            throw new UnauthorizedAccessException("The password-change request is invalid or has already been used.");
+
+        user.SetPasswordHash(passwordHasher.HashPassword(user, request.NewPassword), now);
+        await repository.UpdateUserAsync(user, cancellationToken);
+        return IdentityUserDto.From(user);
     }
 }

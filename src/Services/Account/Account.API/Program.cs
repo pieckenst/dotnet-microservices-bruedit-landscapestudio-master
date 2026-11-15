@@ -105,6 +105,7 @@ builder.Services.AddHealthChecks()
     .AddDbContextCheck<AccountContext>("account-profile-database");
 
 var app = builder.Build();
+app.UseLandscapeRequestLogging();
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var selection = scope.ServiceProvider.GetRequiredService<DatabaseProviderResolution>();

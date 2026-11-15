@@ -21,3 +21,18 @@ public sealed record ErrorViewModel(string RequestId)
 }
 
 public sealed record LoginRequest(string UserName, string Password);
+
+public sealed class ChangePasswordViewModel
+{
+    [Required, StringLength(256, MinimumLength = 12)]
+    [DataType(DataType.Password)]
+    [Display(Name = "New password")]
+    public string NewPassword { get; set; } = string.Empty;
+
+    [Required, DataType(DataType.Password)]
+    [Compare(nameof(NewPassword), ErrorMessage = "The password confirmation does not match.")]
+    [Display(Name = "Confirm new password")]
+    public string ConfirmPassword { get; set; } = string.Empty;
+}
+
+public sealed record ChangePasswordRequest(string Token, string NewPassword, string ConfirmPassword);

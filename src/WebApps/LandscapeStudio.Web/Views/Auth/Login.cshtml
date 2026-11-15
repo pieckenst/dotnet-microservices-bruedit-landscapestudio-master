@@ -1,33 +1,43 @@
 @model LoginViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
+@inject LandscapeStudio.Web.Services.IUiTextLocalizer Text
 @{
     ViewData["Title"] = "Sign in";
     ViewData["Section"] = "Sign in";
 }
 <section class="auth-wrap">
     <div class="auth-intro">
-        <span class="eyebrow"><span class="eyebrow-line"></span> YOUR OPERATIONS, IN ONE PLACE</span>
-        <h1>Make room for<br /><span>better landscapes.</span></h1>
-        <p>Plan projects, coordinate teams, track materials and keep your studio's operations connected.</p>
+        <span class="eyebrow"><span class="eyebrow-line"></span> @Text["Your operations, in one place"]</span>
+        <h1>@Text["Make room for"]<br /><span>@Text["better landscapes."]</span></h1>
+        <p>@Text["Plan projects, coordinate teams, track materials and keep your studio's operations connected."]</p>
         <div class="auth-feature-list">
-            <div><span class="feature-icon">01</span><span><strong>Project workspace</strong><small>Projects, clients and estimates</small></span></div>
-            <div><span class="feature-icon">02</span><span><strong>Operational clarity</strong><small>Catalog, procurement and inventory</small></span></div>
-            <div><span class="feature-icon">03</span><span><strong>Accountable by design</strong><small>Auditable changes and exports</small></span></div>
+            <div><span class="feature-icon">01</span><span><strong>@Text["Project workspace"]</strong><small>@Text["Projects, clients and estimates"]</small></span></div>
+            <div><span class="feature-icon">02</span><span><strong>@Text["Operational clarity"]</strong><small>@Text["Catalog, procurement and inventory"]</small></span></div>
+            <div><span class="feature-icon">03</span><span><strong>@Text["Accountable by design"]</strong><small>@Text["Auditable changes and exports"]</small></span></div>
         </div>
     </div>
     <div class="auth-card">
-        <div class="auth-card-heading"><span class="mini-kicker">WELCOME BACK</span><h2>Sign in to your studio</h2><p>Use your Landscape Studio Identity account.</p></div>
+        <div class="auth-card-heading"><span class="mini-kicker">@Text["Welcome back"]</span><h2>@Text["Sign in to your studio"]</h2><p>@Text["Use your Landscape Studio Identity account."]</p></div>
+        @if (TempData["AuthMessage"] is string authMessage)
+        {
+            <div class="auth-note">@authMessage</div>
+        }
         <form asp-action="Login" asp-controller="Auth" method="post" class="form-stack">
             @Html.AntiForgeryToken()
             <input asp-for="ReturnUrl" type="hidden" />
             <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
-            <label asp-for="UserName">Username</label>
-            <input asp-for="UserName" autocomplete="username" placeholder="Enter your username" autofocus />
+            <label asp-for="UserName">@Text["Username"]</label>
+            <input asp-for="UserName" autocomplete="username" placeholder="@Text["Enter your username"]" autofocus />
             <span asp-validation-for="UserName" class="field-error"></span>
-            <label asp-for="Password">Password</label>
-            <input asp-for="Password" autocomplete="current-password" placeholder="Enter your password" />
+            <label asp-for="Password">@Text["Password"]</label>
+            <input asp-for="Password" autocomplete="current-password" placeholder="@Text["Enter your password"]" />
             <span asp-validation-for="Password" class="field-error"></span>
-            <button class="button button-primary button-wide" type="submit">Sign in <span aria-hidden="true">→</span></button>
+            <button class="button button-primary button-wide" type="submit">@Text["Sign in"] <span aria-hidden="true">→</span></button>
         </form>
-        <div class="auth-note"><span class="lock-mark">◇</span> Credentials are verified by the Identity service. This client never stores your password.</div>
+        @if (HostEnvironment.IsDevelopment())
+        {
+            <div class="auth-note"><strong>@Text["Development bootstrap:"]</strong> @Text["username"] <code>admin</code>, @Text["password"] <code>admin</code>. @Text["You will be required to choose a new password."]</div>
+        }
+        <div class="auth-note"><span class="lock-mark">◇</span> @Text["Credentials are verified by the Identity service. This client never stores your password."]</div>
     </div>
 </section>

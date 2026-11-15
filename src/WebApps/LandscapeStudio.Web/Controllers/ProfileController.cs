@@ -15,6 +15,10 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
             model.Profile = await api.GetAsync<AccountProfileDto>("/Accounts/me", cancellationToken);
             model.Preferences = await api.GetAsync<AccountPreferenceDto>("/Accounts/me/preferences", cancellationToken);
             model.Addresses = await api.GetAsync<IReadOnlyList<AccountAddressDto>>("/Accounts/me/addresses", cancellationToken);
+            var cultureChanged = UiPreferenceCookies.ApplyCulture(HttpContext, model.Preferences?.Language);
+            var themeChanged = UiPreferenceCookies.ApplyTheme(HttpContext, model.Preferences?.Theme);
+            if (cultureChanged || themeChanged)
+                return RedirectToAction(nameof(Index));
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException)
         {
@@ -52,10 +56,16 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdatePreferences(UpdatePreferencesViewModel model, CancellationToken cancellationToken)
     {
+        if (!UiPreferenceCookies.SupportedLanguages.Contains(model.Language, StringComparer.OrdinalIgnoreCase))
+            ModelState.AddModelError(nameof(model.Language), "Unsupported language.");
+        if (!UiPreferenceCookies.SupportedThemes.Contains(model.Theme, StringComparer.OrdinalIgnoreCase))
+            ModelState.AddModelError(nameof(model.Theme), "Unsupported theme.");
         if (!ModelState.IsValid) return await ReloadWithErrorsAsync(cancellationToken);
         try
         {
             await api.PutAsync<UpdatePreferencesViewModel, AccountPreferenceDto>("/Accounts/me/preferences", model, cancellationToken);
+            UiPreferenceCookies.ApplyCulture(HttpContext, model.Language, force: true);
+            UiPreferenceCookies.ApplyTheme(HttpContext, model.Theme, force: true);
             TempData["Success"] = "Preferences saved.";
             return RedirectToAction(nameof(Index));
         }
@@ -158,6 +168,7 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
         }
         return View("Index", model);
     }
+
 }
 
 public sealed class ProfilePageViewModel

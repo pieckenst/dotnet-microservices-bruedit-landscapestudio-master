@@ -717,7 +717,7 @@ internal static class DiagnosticCli
           dotnet run -- check --target docker
           dotnet run -- login --username admin --check-me
           dotnet run -- suite --file diagnostics.tests.json --target outside
-          docker compose --profile diagnostics run --rm serverdiagnostics check --target docker
+          docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.diagnostics.yml --profile diagnostics run --rm serverdiagnostics check --target docker
         """);
 
     private sealed record ServiceTarget(string Name, string Host, int Port)

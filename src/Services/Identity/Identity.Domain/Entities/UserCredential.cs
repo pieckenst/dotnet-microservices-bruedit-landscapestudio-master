@@ -25,6 +25,7 @@ public sealed class UserCredential : EntityBase
     public DateTime? LockoutEndUtc { get; private set; }
     public DateTime? LastLoginAtUtc { get; private set; }
     public DateTime? PasswordChangedAtUtc { get; private set; }
+    public bool RequiresPasswordChange => PasswordChangedAtUtc is null;
     public void SetUserName(string userName)
     {
         if (string.IsNullOrWhiteSpace(userName)) throw new ArgumentException("User name is required.", nameof(userName));

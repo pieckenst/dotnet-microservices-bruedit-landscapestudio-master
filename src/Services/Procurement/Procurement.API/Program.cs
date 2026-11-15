@@ -81,6 +81,7 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddHealthChecks().AddDbContextCheck<ProcurementContext>("procurement-database");
 
 var app = builder.Build();
+app.UseLandscapeRequestLogging();
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<ProcurementContext>();

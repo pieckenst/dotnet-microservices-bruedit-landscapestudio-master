@@ -20,6 +20,15 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
     public async Task<ActionResult<AuthResponse>> Login(LoginCommand command, CancellationToken cancellationToken) =>
         Ok(await mediator.Send(command, cancellationToken));
 
+    [HttpPost("change-password")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(IdentityUserDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<IdentityUserDto>> ChangePassword(
+        ChangePasswordCommand command, CancellationToken cancellationToken) =>
+        Ok(await mediator.Send(command, cancellationToken));
+
     [HttpGet("me")]
     [Authorize]
     [ProducesResponseType(typeof(IdentityUserDto), StatusCodes.Status200OK)]

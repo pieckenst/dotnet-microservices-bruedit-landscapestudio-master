@@ -1,6 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 COPY WebApps/LandscapeStudio.Web/LandscapeStudio.Web.csproj WebApps/LandscapeStudio.Web/
+COPY BuildingBlocks/Common.Logging/Common.Logging.csproj BuildingBlocks/Common.Logging/
 RUN dotnet restore WebApps/LandscapeStudio.Web/LandscapeStudio.Web.csproj
 COPY . .
 RUN dotnet publish WebApps/LandscapeStudio.Web/LandscapeStudio.Web.csproj --configuration Release --no-restore --output /app/publish /p:UseAppHost=false

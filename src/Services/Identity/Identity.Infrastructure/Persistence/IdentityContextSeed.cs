@@ -72,9 +72,9 @@ public sealed class IdentityContextSeed
 
         var credential = new UserCredential(Guid.NewGuid(), username, admin.Id, "bootstrap-password-hash-pending");
         credential.AssignRole(admin);
-        credential.SetPasswordHash(passwordHasher.HashPassword(credential, password), DateTime.UtcNow);
+        credential.SetPasswordHash(passwordHasher.HashPassword(credential, password));
         await context.UserCredentials.AddAsync(credential, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
-        logger.LogWarning("A bootstrap administrator was created from deployment configuration. Rotate its password according to deployment policy.");
+        logger.LogWarning("Bootstrap administrator {UserName} was created with a temporary password and must change it on first sign-in.", credential.UserName);
     }
 }

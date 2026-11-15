@@ -1,0 +1,198 @@
+{
+  "$schema": "http://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "Docker Compose": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "composeLaunchAction": "LaunchBrowser",
+      "composeLaunchServiceName": "landscapestudio.web",
+      "composeLaunchUrl": "http://localhost:8008",
+      "serviceActions": {
+        "account.api": "StartWithoutDebugging",
+        "analytics.api": "StartWithoutDebugging",
+        "catalog.api": "StartWithoutDebugging",
+        "identity.api": "StartWithoutDebugging",
+        "landscapestudio.web": "StartWithoutDebugging",
+        "ocelotapigateway": "StartWithoutDebugging",
+        "organization.api": "StartWithoutDebugging",
+        "procurement.api": "StartWithoutDebugging",
+        "project.api": "StartWithoutDebugging",
+        "webstatus": "StartWithoutDebugging"
+      }
+    },
+    "Docker Compose - Web Debug": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "composeLaunchAction": "LaunchBrowser",
+      "composeLaunchServiceName": "landscapestudio.web",
+      "composeLaunchUrl": "http://localhost:8008",
+      "serviceActions": {
+        "account.api": "StartWithoutDebugging",
+        "analytics.api": "StartWithoutDebugging",
+        "catalog.api": "StartWithoutDebugging",
+        "identity.api": "StartWithoutDebugging",
+        "landscapestudio.web": "StartDebugging",
+        "ocelotapigateway": "StartWithoutDebugging",
+        "organization.api": "StartWithoutDebugging",
+        "procurement.api": "StartWithoutDebugging",
+        "project.api": "StartWithoutDebugging",
+        "webstatus": "StartWithoutDebugging"
+      }
+    },
+    "Docker Compose - Identity Debug": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "composeLaunchAction": "None",
+      "serviceActions": {
+        "account.api": "StartWithoutDebugging",
+        "analytics.api": "StartWithoutDebugging",
+        "catalog.api": "StartWithoutDebugging",
+        "identity.api": "StartDebugging",
+        "landscapestudio.web": "StartWithoutDebugging",
+        "ocelotapigateway": "StartWithoutDebugging",
+        "organization.api": "StartWithoutDebugging",
+        "procurement.api": "StartWithoutDebugging",
+        "project.api": "StartWithoutDebugging",
+        "webstatus": "StartWithoutDebugging"
+      }
+    },
+    "Docker Compose - Account Debug": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "composeLaunchAction": "None",
+      "serviceActions": {
+        "account.api": "StartDebugging",
+        "analytics.api": "StartWithoutDebugging",
+        "catalog.api": "StartWithoutDebugging",
+        "identity.api": "StartWithoutDebugging",
+        "landscapestudio.web": "StartWithoutDebugging",
+        "ocelotapigateway": "StartWithoutDebugging",
+        "organization.api": "StartWithoutDebugging",
+        "procurement.api": "StartWithoutDebugging",
+        "project.api": "StartWithoutDebugging",
+        "webstatus": "StartWithoutDebugging"
+      }
+    },
+    "Docker Compose - Catalog Debug": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "composeLaunchAction": "None",
+      "serviceActions": {
+        "account.api": "StartWithoutDebugging",
+        "analytics.api": "StartWithoutDebugging",
+        "catalog.api": "StartDebugging",
+        "identity.api": "StartWithoutDebugging",
+        "landscapestudio.web": "StartWithoutDebugging",
+        "ocelotapigateway": "StartWithoutDebugging",
+        "organization.api": "StartWithoutDebugging",
+        "procurement.api": "StartWithoutDebugging",
+        "project.api": "StartWithoutDebugging",
+        "webstatus": "StartWithoutDebugging"
+      }
+    },
+    "Docker Compose - Project Debug": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "composeLaunchAction": "None",
+      "serviceActions": {
+        "account.api": "StartWithoutDebugging",
+        "analytics.api": "StartWithoutDebugging",
+        "catalog.api": "StartWithoutDebugging",
+        "identity.api": "StartWithoutDebugging",
+        "landscapestudio.web": "StartWithoutDebugging",
+        "ocelotapigateway": "StartWithoutDebugging",
+        "organization.api": "StartWithoutDebugging",
+        "procurement.api": "StartWithoutDebugging",
+        "project.api": "StartDebugging",
+        "webstatus": "StartWithoutDebugging"
+      }
+    },
+    "Docker Compose - Organization Debug": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "composeLaunchAction": "None",
+      "serviceActions": {
+        "account.api": "StartWithoutDebugging",
+        "analytics.api": "StartWithoutDebugging",
+        "catalog.api": "StartWithoutDebugging",
+        "identity.api": "StartWithoutDebugging",
+        "landscapestudio.web": "StartWithoutDebugging",
+        "ocelotapigateway": "StartWithoutDebugging",
+        "organization.api": "StartDebugging",
+        "procurement.api": "StartWithoutDebugging",
+        "project.api": "StartWithoutDebugging",
+        "webstatus": "StartWithoutDebugging"
+      }
+    },
+    "Docker Compose - Procurement Debug": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "composeLaunchAction": "None",
+      "serviceActions": {
+        "account.api": "StartWithoutDebugging",
+        "analytics.api": "StartWithoutDebugging",
+        "catalog.api": "StartWithoutDebugging",
+        "identity.api": "StartWithoutDebugging",
+        "landscapestudio.web": "StartWithoutDebugging",
+        "ocelotapigateway": "StartWithoutDebugging",
+        "organization.api": "StartWithoutDebugging",
+        "procurement.api": "StartDebugging",
+        "project.api": "StartWithoutDebugging",
+        "webstatus": "StartWithoutDebugging"
+      }
+    },
+    "Docker Compose - Analytics Debug": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "composeLaunchAction": "None",
+      "serviceActions": {
+        "account.api": "StartWithoutDebugging",
+        "analytics.api": "StartDebugging",
+        "catalog.api": "StartWithoutDebugging",
+        "identity.api": "StartWithoutDebugging",
+        "landscapestudio.web": "StartWithoutDebugging",
+        "ocelotapigateway": "StartWithoutDebugging",
+        "organization.api": "StartWithoutDebugging",
+        "procurement.api": "StartWithoutDebugging",
+        "project.api": "StartWithoutDebugging",
+        "webstatus": "StartWithoutDebugging"
+      }
+    },
+    "Docker Compose - Gateway Debug": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "composeLaunchAction": "None",
+      "serviceActions": {
+        "account.api": "StartWithoutDebugging",
+        "analytics.api": "StartWithoutDebugging",
+        "catalog.api": "StartWithoutDebugging",
+        "identity.api": "StartWithoutDebugging",
+        "landscapestudio.web": "StartWithoutDebugging",
+        "ocelotapigateway": "StartDebugging",
+        "organization.api": "StartWithoutDebugging",
+        "procurement.api": "StartWithoutDebugging",
+        "project.api": "StartWithoutDebugging",
+        "webstatus": "StartWithoutDebugging"
+      }
+    },
+    "Docker Compose - WebStatus Debug": {
+      "commandName": "DockerCompose",
+      "commandVersion": "1.0",
+      "composeLaunchAction": "LaunchBrowser",
+      "composeLaunchServiceName": "webstatus",
+      "composeLaunchUrl": "http://localhost:8007/healthchecks-ui",
+      "serviceActions": {
+        "account.api": "StartWithoutDebugging",
+        "analytics.api": "StartWithoutDebugging",
+        "catalog.api": "StartWithoutDebugging",
+        "identity.api": "StartWithoutDebugging",
+        "landscapestudio.web": "StartWithoutDebugging",
+        "ocelotapigateway": "StartWithoutDebugging",
+        "organization.api": "StartWithoutDebugging",
+        "procurement.api": "StartWithoutDebugging",
+        "project.api": "StartWithoutDebugging",
+        "webstatus": "StartDebugging"
+      }
+    }
+  }
+}

@@ -1,8 +1,26 @@
+using Common.Logging;
 using LandscapeStudio.Web.Filters;
 using LandscapeStudio.Web.Services;
+using Microsoft.AspNetCore.Localization;
+using Serilog;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog(SeriLogger.Configure);
 builder.Services.AddControllersWithViews(options => options.Filters.Add<SessionAuthorizationFilter>());
+builder.Services.AddSingleton<IUiTextLocalizer, UiTextLocalizer>();
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var supportedCultures = new[] { new CultureInfo("en"), new CultureInfo("ru"), new CultureInfo("be") };
+    options.DefaultRequestCulture = new RequestCulture("en");
+    options.SupportedCultures = supportedCultures;
+    options.SupportedUICultures = supportedCultures;
+    options.RequestCultureProviders =
+    [
+        new CookieRequestCultureProvider(),
+        new AcceptLanguageHeaderRequestCultureProvider()
+    ];
+});
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -23,12 +41,14 @@ builder.Services.AddHttpClient<LandscapeApiClient>((services, client) =>
 });
 
 var app = builder.Build();
+app.UseLandscapeRequestLogging();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 app.UseStaticFiles();
+app.UseRequestLocalization();
 app.UseRouting();
 app.UseSession();
 app.MapControllerRoute(

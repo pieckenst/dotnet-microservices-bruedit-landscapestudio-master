@@ -99,13 +99,3 @@ services:
         source: ${USERPROFILE}/.vs/DockerComposeTools/hotreload
         target: /HotReloadAgent
         read_only: true
-  serverdiagnostics:
-    volumes:
-      - type: bind
-        source: ${USERPROFILE}/.vs/DockerComposeTools/vstools/net6.0
-        target: /VSTools
-        read_only: true
-      - type: bind
-        source: ${USERPROFILE}/.vs/DockerComposeTools/hotreload
-        target: /HotReloadAgent
-        read_only: true

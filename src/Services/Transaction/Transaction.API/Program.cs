@@ -130,7 +130,7 @@ builder.Services.AddHealthChecks()
     .AddRabbitMQ(rabbitHost, name: "audit-event-bus");
 
 var app = builder.Build();
-app.UseSerilogRequestLogging();
+app.UseLandscapeRequestLogging();
 app.UseMiddleware<AnalyticsExceptionHandlingMiddleware>();
 if (app.Environment.IsDevelopment())
 {

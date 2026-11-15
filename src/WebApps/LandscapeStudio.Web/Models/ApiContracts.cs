@@ -4,7 +4,9 @@ namespace LandscapeStudio.Web.Models;
 
 public sealed record ApiPage<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount, int TotalPages);
 
-public sealed record AuthResponse(string AccessToken, string TokenType, DateTime ExpiresAtUtc, JsonElement User);
+public sealed record AuthResponse(
+    string? AccessToken, string TokenType, DateTime ExpiresAtUtc, bool RequiresPasswordChange,
+    string? PasswordChangeToken, JsonElement User);
 
 public sealed record IdentityUserSummary(Guid Id, string UserName, string Role, bool IsActive);
 
