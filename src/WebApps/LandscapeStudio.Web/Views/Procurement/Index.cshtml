@@ -1,3 +1,4 @@
+@inject LandscapeStudio.Web.Services.IUiTextLocalizer Text
 @model ProcurementIndexViewModel
 @{
     ViewData["Title"] = "Procurement";
@@ -13,7 +14,7 @@
     <div><span class="eyebrow"><span class="eyebrow-line"></span> SUPPLY CHAIN</span><h1>Procurement <span>workspace.</span></h1><p>Manage suppliers, purchasing, receipts and inventory from one connected operational view.</p></div>
     <div class="heading-actions">
         <a class="button button-quiet" asp-controller="Operations" asp-action="Index" asp-route-resource="suppliers">Manage suppliers</a>
-        <a class="button button-primary" asp-action="CreateOrder">＋ New purchase order</a>
+        <a class="button button-primary" asp-action="CreateOrder">＋ @Text["New purchase order"]</a>
     </div>
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
@@ -29,7 +30,7 @@
 
 <section class="surface-card procurement-panel">
     <div class="section-heading section-heading-table">
-        <div><span class="mini-kicker">PURCHASING</span><h2>Purchase orders</h2><p>Submit, approve and receive order lines without leaving the workspace.</p></div>
+        <div><span class="mini-kicker">PURCHASING</span><h2>@Text["Purchase orders"]</h2><p>Submit, approve and receive order lines without leaving the workspace.</p></div>
         <a class="text-link" asp-action="CreateOrder">Create order <span>↗</span></a>
     </div>
     @if (Model.Orders.Count == 0)
@@ -38,7 +39,7 @@
     }
     else
     {
-        <div class="table-wrap"><table class="procurement-table"><thead><tr><th>Order</th><th>Supplier</th><th>Order date</th><th>Expected</th><th>Value</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+        <div class="table-wrap"><table class="procurement-table"><thead><tr><th>@Text["Order"]</th><th>@Text["Supplier"]</th><th>@Text["Order date"]</th><th>@Text["Expected"]</th><th>@Text["Value"]</th><th>@Text["Status"]</th></tr></thead><tbody>
         @foreach (var order in Model.Orders.OrderByDescending(x => x.OrderDate))
         {
             <tr>
@@ -47,29 +48,33 @@
                 <td>@order.OrderDate.ToString("dd MMM yyyy")</td>
                 <td>@(order.ExpectedDeliveryDate?.ToString("dd MMM yyyy") ?? "—")</td>
                 <td class="money-cell">@order.OrderTotal.ToString("N2")</td>
-                <td><span class="status-pill @(order.Status == 5 ? "status-pill-muted" : order.Status == 1 ? "status-pill-pending" : order.Status == 3 ? "status-pill-progress" : order.Status == 4 ? "status-pill-complete" : "")">@OrderStatus(order.Status)</span></td>
-                <td>
+                <td><span class="status-pill @(order.Status == 5 ? "status-pill-muted" : order.Status == 1 ? "status-pill-pending" : order.Status == 3 ? "status-pill-progress" : order.Status == 4 ? "status-pill-complete" : "")">@Text[OrderStatus(order.Status)]</span></td>
+            </tr>
+            @if (order.Status is 0 or 1 or 2 or 3)
+            {
+            <tr class="record-actions-row"><td colspan="6"><div class="record-actions"><span class="record-actions-label">@Text["Record actions"]</span>
                     <div class="workflow-actions">
                         @if (order.Status == 0)
                         {
-                            <form asp-action="SubmitOrder" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@order.Id" /><button class="button button-small button-secondary" type="submit">Submit</button></form>
+                            <form asp-action="SubmitOrder" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@order.Id" /><button class="button button-small button-secondary" type="submit">@Text["Submit"]</button></form>
                         }
                         @if (order.Status == 1)
                         {
-                            <form asp-action="ApproveOrder" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@order.Id" /><button class="button button-small button-primary" type="submit">Approve</button></form>
+                            <form asp-action="ApproveOrder" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@order.Id" /><button class="button button-small button-primary" type="submit">@Text["Approve"]</button></form>
                         }
                         @if (order.Status is 0 or 1 or 2)
                         {
-                            <form asp-action="CancelOrder" method="post" onsubmit="return confirm('Cancel this purchase order?');">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@order.Id" /><button class="button button-small button-quiet" type="submit">Cancel</button></form>
+                            <form asp-action="CancelOrder" method="post" data-confirm="@Text["Cancel this purchase order?"]" onsubmit="return confirm(this.dataset.confirm);">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@order.Id" /><button class="button button-small button-quiet" type="submit">@Text["Cancel"]</button></form>
                         }
                         @if (order.Status is 2 or 3)
                         {
-                            <a class="button button-small button-quiet" asp-action="CreateDelivery" title="Schedule a supplier delivery">Schedule delivery</a>
+                            <a class="button button-small button-quiet" asp-action="CreateDelivery" title="Schedule a supplier delivery">@Text["Schedule delivery"]</a>
                         }
                     </div>
-                </td>
+                </div></td>
             </tr>
-            <tr class="order-lines-row"><td colspan="7">
+            }
+            <tr class="order-lines-row"><td colspan="6">
                 <details class="order-lines">
                     <summary>View line items and receive quantities <span>@order.Lines.Count item(s)</span></summary>
                     <div class="order-line-list">
@@ -89,7 +94,7 @@
                                     <input id="qty-@line.Id" name="quantity" type="number" min="0.001" max="@remaining.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="0.001" value="@remaining.ToString(System.Globalization.CultureInfo.InvariantCulture)" required />
                                     <label class="sr-only" for="date-@line.Id">Received date</label>
                                     <input id="date-@line.Id" name="receivedDate" type="date" value="@DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd")" required />
-                                    <button class="button button-small button-primary" type="submit">Record receipt</button>
+                                    <button class="button button-small button-primary" type="submit">@Text["Record receipt"]</button>
                                 </form>
                             }
                             else if (remaining <= 0)
@@ -124,7 +129,7 @@
         }
     </section>
     <section class="surface-card procurement-panel">
-        <div class="section-heading section-heading-table"><div><span class="mini-kicker">LOGISTICS</span><h2>Supplier deliveries</h2><p>Inbound deliveries associated with approved orders.</p></div><a class="text-link" asp-action="CreateDelivery">Schedule <span>↗</span></a></div>
+        <div class="section-heading section-heading-table"><div><span class="mini-kicker">LOGISTICS</span><h2>@Text["Supplier deliveries"]</h2><p>Inbound deliveries associated with approved orders.</p></div><a class="text-link" asp-action="CreateDelivery">Schedule <span>↗</span></a></div>
         @if (Model.Deliveries.Count == 0)
         {
             <div class="compact-empty"><strong>No deliveries scheduled</strong><p>Schedule a delivery from an approved purchase order.</p></div>
@@ -134,17 +139,17 @@
             <div class="delivery-list">
             @foreach (var delivery in Model.Deliveries.OrderBy(x => x.ExpectedDate).Take(8))
             {
-                <div class="delivery-item"><div class="delivery-date"><strong>@delivery.ExpectedDate.ToString("dd")</strong><small>@delivery.ExpectedDate.ToString("MMM")</small></div><div class="delivery-copy"><strong>@delivery.DeliveryNumber</strong><small>@delivery.Carrier · PO @delivery.PurchaseOrderId.ToString("N")[..8]</small></div><span class="status-pill @(delivery.Status == 3 ? "status-pill-complete" : delivery.Status == 5 ? "status-pill-muted" : "")">@DeliveryStatus(delivery.Status)</span>
+                <div class="delivery-item"><div class="delivery-date"><strong>@delivery.ExpectedDate.ToString("dd")</strong><small>@delivery.ExpectedDate.ToString("MMM")</small></div><div class="delivery-copy"><strong>@delivery.DeliveryNumber</strong><small>@delivery.Carrier · PO @delivery.PurchaseOrderId.ToString("N")[..8]</small></div><span class="status-pill @(delivery.Status == 3 ? "status-pill-complete" : delivery.Status == 5 ? "status-pill-muted" : "")">@Text[DeliveryStatus(delivery.Status)]</span>
                     @if (delivery.Status is 0 or 1 or 2 or 4)
                     {
                         <form asp-action="ChangeDeliveryStatus" method="post" class="delivery-status-form">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@delivery.Id" />
-                            <select name="status" aria-label="New delivery status">
-                                <option value="1">Dispatched</option><option value="2">Partially received</option><option value="3">Delivered</option><option value="4">Delayed</option><option value="5">Cancelled</option>
+                            <select name="status" aria-label="@Text["New delivery status"]">
+                                <option value="1">@Text["Dispatched"]</option><option value="2">@Text["Partially received"]</option><option value="3">@Text["Delivered"]</option><option value="4">@Text["Delayed"]</option><option value="5">@Text["Cancelled"]</option>
                             </select>
-                            <input name="actualDate" type="date" aria-label="Actual delivery date (required for delivered)" />
-                            <button class="button button-small button-quiet" type="submit">Update</button>
+                            <input name="actualDate" type="date" aria-label="@Text["Actual delivery date (required for delivered)"]" />
+                            <button class="button button-small button-quiet" type="submit">@Text["Update"]</button>
                         </form>
                     }
                 </div>

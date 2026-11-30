@@ -60,6 +60,7 @@ internal sealed class CreateEstimateDialog : KryptonForm
         Shown += async (_, _) => await LoadProjectsAsync();
         AcceptButton = _save;
         CancelButton = cancel;
+        DesktopAppearance.Install(this);
     }
 
     public Guid CreatedEstimateId { get; private set; }
@@ -259,7 +260,7 @@ internal sealed class EstimateDetailsDialog : KryptonForm
         header.Controls.Add(new Label { Text = "Estimate details", AutoSize = true, ForeColor = Color.FromArgb(33, 47, 40), Font = new Font("Segoe UI Semibold", 17f, FontStyle.Bold) }, 0, 0);
         header.Controls.Add(_summary, 0, 1);
         root.Controls.Add(header, 0, 0);
-        root.Controls.Add(_grid, 0, 1);
+        root.Controls.Add(BuildGridAndActions(), 0, 1);
         root.Controls.Add(BuildLineEditor(), 0, 2);
         root.Controls.Add(BuildTransitions(), 0, 3);
 
@@ -293,7 +294,25 @@ internal sealed class EstimateDetailsDialog : KryptonForm
         _approve.Click += async (_, _) => await TransitionAsync("approve");
         _reject.Values.Text = "Reject";
         _reject.Click += async (_, _) => await TransitionAsync("reject");
+        DesktopAppearance.Install(this);
         Shown += async (_, _) => { await LoadCatalogItemsAsync(); await RefreshEstimateAsync(); };
+    }
+
+    private Control BuildGridAndActions()
+    {
+        var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Margin = Padding.Empty };
+        panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        panel.Controls.Add(_grid, 0, 0);
+        var actions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, AutoSize = true, WrapContents = true,
+            Padding = new Padding(6), BackColor = Color.FromArgb(240, 245, 240)
+        };
+        actions.Controls.Add(new Label { Text = "Selected line actions", AutoSize = true, Margin = new Padding(0, 10, 12, 0) });
+        actions.Controls.Add(_remove);
+        panel.Controls.Add(actions, 0, 1);
+        return panel;
     }
 
     private Control BuildLineEditor()
@@ -315,7 +334,6 @@ internal sealed class EstimateDetailsDialog : KryptonForm
         row.Controls.Add(_cost);
         row.Controls.Add(_hasCost);
         row.Controls.Add(_add);
-        row.Controls.Add(_remove);
         panel.Controls.Add(row, 0, 1);
         panel.Controls.Add(_status, 0, 2);
         return panel;
@@ -643,7 +661,7 @@ internal sealed class EstimateDetailsDialog : KryptonForm
     private static decimal ReadDecimal(JsonElement source, string name) =>
         CreateEstimateDialog.TryGetProperty(source, name, out var value) && value.TryGetDecimal(out var number) ? number : 0m;
 
-    private static DataGridView CreateGrid() => new()
+    private static DataGridView CreateGrid() => DesktopAppearance.ConfigureGrid(new DataGridView
     {
         Dock = DockStyle.Fill, BackgroundColor = Color.White, BorderStyle = BorderStyle.None,
         GridColor = Color.FromArgb(232, 238, 231), EnableHeadersVisualStyles = false,
@@ -661,7 +679,7 @@ internal sealed class EstimateDetailsDialog : KryptonForm
         RowHeadersVisible = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
         AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells, ReadOnly = true, AllowUserToAddRows = false,
         AllowUserToDeleteRows = false, MultiSelect = false, SelectionMode = DataGridViewSelectionMode.FullRowSelect
-    };
+    });
 
     private sealed record ItemType(int Value, string Label)
     {

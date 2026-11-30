@@ -16,7 +16,7 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -117,6 +117,22 @@ jobs:
               -H "Authorization: Bearer $token" \
               "http://localhost:8010$path" >/dev/null
           done
+      - name: Set up Node for live MVC browser checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium for live MVC browser checks
+        working-directory: src/Tests/LandscapeStudio.UiTests
+        run: |
+          npm install --no-package-lock
+          npx playwright install --with-deps chromium
+      - name: Exercise actual MVC views and form submission
+        working-directory: src/Tests/LandscapeStudio.UiTests
+        env:
+          STUDIO_BASE_URL: http://localhost:8008
+          STUDIO_TEST_USER: ci-admin
+          STUDIO_TEST_PASSWORD: Ci-Only-Password-2026!
+        run: npm run test:mvc
       - name: Show service logs on integration failure
         if: failure()
         run: docker compose -f src/docker-compose.yml logs --tail=150

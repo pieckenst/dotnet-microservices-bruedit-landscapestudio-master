@@ -32,12 +32,22 @@
             if (preference === "system") media.addEventListener?.("change", apply);
         })();
     </script>
+    <script>
+        (() => {
+            let mode = "auto";
+            try { mode = localStorage.getItem("landscape.screenMode") || "auto"; } catch {}
+            document.documentElement.dataset.screenPreference = ["auto", "normal", "tv"].includes(mode) ? mode : "auto";
+            document.documentElement.dataset.screen = mode === "tv" ? "tv" : "normal";
+        })();
+    </script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/adaptive.css" asp-append-version="true" />
+    <script src="~/js/adaptive.js" asp-append-version="true" defer></script>
 </head>
 <body class="@(isLogin ? "auth-shell" : "")">
     @if (isAuthenticated)
     {
-        <aside class="sidebar">
+        <aside class="sidebar" id="workspace-navigation" aria-label="@Text["Navigation"]">
             <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Landscape Studio dashboard">
                 <span class="brand-mark" aria-hidden="true">L</span>
                 <span class="brand-copy"><strong>Landscape</strong><small>STUDIO MANAGEMENT</small></span>
@@ -46,6 +56,7 @@
             <nav class="main-nav" aria-label="Main navigation">
                 <a class="@(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="nav-icon">⌂</span>@Text["Overview"]</a>
                 <a class="@(currentController == "Projects" ? "active" : "")" asp-controller="Projects" asp-action="Index"><span class="nav-icon">▦</span>@Text["Projects"]</a>
+                <a class="@(currentController == "Estimates" ? "active" : "")" asp-controller="Estimates" asp-action="Index"><span class="nav-icon">≋</span>@Text["Estimates"]</a>
                 <a class="@(currentController == "Operations" && (Context.Request.Query["resource"] == "plants" || Context.Request.Query["resource"] == "materials" || Context.Request.Query["resource"] == "work-types") ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="plants"><span class="nav-icon">✋</span>@Text["Plant & material catalog"]</a>
             </nav>
             <div class="nav-label">@Text["Clients & sites"]</div>
@@ -69,13 +80,26 @@
                 <a class="profile-link @(currentController == "Profile" ? "active" : "")" asp-controller="Profile" asp-action="Index"><span class="avatar">@userName[..1].ToUpperInvariant()</span><span class="profile-copy"><strong>@userName</strong><small>@Text["Profile & preferences"]</small></span><span class="profile-arrow">›</span></a>
             </div>
         </aside>
+        <button type="button" class="navigation-scrim" tabindex="-1" aria-hidden="true"></button>
     }
     <div class="app-main @(isAuthenticated ? "" : "app-main-auth")">
         <header class="topbar">
+            @if (isAuthenticated)
+            {
+                <button type="button" class="button button-quiet navigation-toggle" aria-controls="workspace-navigation" aria-expanded="false" aria-label="@Text["Navigation"]"><span aria-hidden="true">☰</span> @Text["Navigation"]</button>
+            }
             <div class="breadcrumb"><span>LANDSCAPE STUDIO</span><span class="crumb-divider">/</span><strong>@sectionLabel</strong></div>
             <div class="topbar-right">
                 @if (isAuthenticated)
                 {
+                    <label class="screen-mode-control" for="screen-mode"><span>@Text["Screen mode"]</span>
+                        <select id="screen-mode" aria-label="@Text["Screen mode"]">
+                            <option value="auto">@Text["Automatic"]</option>
+                            <option value="normal">@Text["Standard"]</option>
+                            <option value="tv">@Text["TV dashboard"]</option>
+                        </select>
+                    </label>
+                    <span id="screen-mode-warning" class="screen-mode-warning" role="status" hidden>@Text["Screen mode could not be saved. It may reset after reload."]</span>
                     <span class="gateway-status"><span class="status-dot"></span>@Text["API workspace"]</span>
                     <form asp-controller="Auth" asp-action="Logout" method="post" class="logout-form">
                         <button class="button button-quiet button-small" type="submit">@Text["Sign out"] <span aria-hidden="true">↗</span></button>
@@ -87,7 +111,7 @@
                 }
             </div>
         </header>
-        <main class="page-content">
+        <main class="page-content" data-page="@currentController" data-record-actions-label="@Text["Record actions"]">
             @if (TempData["Success"] is string success)
             {
                 <div class="alert alert-success" role="status">@Text[success]</div>

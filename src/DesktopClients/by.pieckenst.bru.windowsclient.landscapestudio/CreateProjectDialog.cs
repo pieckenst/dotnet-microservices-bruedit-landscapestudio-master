@@ -88,6 +88,7 @@ internal sealed class CreateProjectDialog : KryptonForm
         Shown += async (_, _) => await LoadReferencesAsync();
         AcceptButton = _save;
         CancelButton = cancel;
+        DesktopAppearance.Install(this);
     }
 
     private static Control Field(string labelText, Control editor)

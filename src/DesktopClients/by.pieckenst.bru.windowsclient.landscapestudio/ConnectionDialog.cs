@@ -62,6 +62,7 @@ internal sealed class ConnectionDialog : KryptonForm
         _gateway.Text = ClientSettingsStore.LoadGatewayUri().AbsoluteUri;
         AcceptButton = _connect;
         CancelButton = cancel;
+        DesktopAppearance.Install(this);
     }
 
     public DesktopApiClient? ConnectedClient => _client;
