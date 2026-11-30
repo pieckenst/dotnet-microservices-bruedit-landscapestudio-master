@@ -10,7 +10,7 @@
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Warning))
 {
-    <div class="alert alert-warning" role="status"><strong>Some data is unavailable.</strong> @Model.Warning</div>
+    <div class="alert alert-warning" role="status"><strong>@Text["Some data is unavailable."]</strong> @Model.Warning</div>
 }
 <section class="tv-launcher" aria-label="@Text["Workspace"]">
     <a class="launcher-tile launcher-featured" asp-controller="Projects" asp-action="Index"><span aria-hidden="true">▦</span><strong>@Text["Projects"]</strong><small>@Text["Project workspace"]</small></a>
@@ -20,7 +20,7 @@
     <a class="launcher-tile" asp-controller="Procurement" asp-action="Index"><span aria-hidden="true">▣</span><strong>@Text["Procurement"]</strong></a>
     <a class="launcher-tile" asp-controller="Audit" asp-action="Index"><span aria-hidden="true">◷</span><strong>@Text["Audit log"]</strong></a>
 </section>
-<section class="metric-grid" aria-label="Analytics summary">
+<section class="metric-grid" aria-label="@Text["Analytics summary"]">
     <article class="metric-card metric-card-featured"><div class="metric-top"><span class="metric-label">@Text["AUDIT EVENTS"]</span><span class="metric-symbol">↗</span></div><div class="metric-value">@(Model.Analytics?.TotalEvents.ToString("N0") ?? "—")</div><div class="metric-note">@Text["Recorded in the selected period"]</div><div class="metric-bottom">@Text["Last 30 days"] <span>·</span> @Text["Live analytics"]</div></article>
     <article class="metric-card"><div class="metric-top"><span class="metric-label">@Text["ACTIVE SERVICES"]</span><span class="metric-symbol metric-symbol-muted">◉</span></div><div class="metric-value">@(Model.Analytics?.ByService.Count.ToString("N0") ?? "—")</div><div class="metric-note">@Text["Services represented in the audit stream"]</div><div class="metric-bottom">@Text["Based on event source"]</div></article>
     <article class="metric-card"><div class="metric-top"><span class="metric-label">@Text["RECENT PROJECTS"]</span><span class="metric-symbol metric-symbol-muted">▦</span></div><div class="metric-value">@Model.RecentProjects.Count.ToString("N0")</div><div class="metric-note">@Text["Records returned by the Project service"]</div><div class="metric-bottom">@Text["Latest project page"]</div></article>
@@ -34,17 +34,17 @@
             <div class="table-wrap"><table><thead><tr><th>@Text["Project"]</th><th>@Text["Project no."]</th><th>@Text["Status"]</th><th>@Text["Planned start"]</th></tr></thead><tbody>
             @foreach (var project in Model.RecentProjects)
             {
-                <tr><td><div class="entity-cell"><span class="entity-icon">▦</span><span><strong>@project.Name</strong><small>@project.Description</small></span></div></td><td class="mono">@project.ProjectNumber</td><td><span class="status-pill">@project.Status.ToString()</span></td><td>@(project.PlannedStartDate?.ToString("dd MMM yyyy") ?? "Not scheduled")</td></tr>
+                <tr><td><div class="entity-cell"><span class="entity-icon">▦</span><span><strong>@project.Name</strong><small>@project.Description</small></span></div></td><td class="mono">@project.ProjectNumber</td><td><span class="status-pill">@Text[project.Status.ToString() switch { "0" => "Draft", "1" => "Planned", "2" or "InProgress" => "In progress", "3" or "OnHold" => "On hold", "4" => "Completed", "5" => "Cancelled", _ => project.Status.ToString() }]</span></td><td>@(project.PlannedStartDate?.ToString("dd MMM yyyy") ?? Text["Not scheduled"])</td></tr>
             }
             </tbody></table></div>
         }
         else
         {
-            <div class="empty-state"><span class="empty-illustration">▦</span><h3>No projects to show yet</h3><p>When the Project service returns records, they will appear here. You can create the first project from the workspace.</p><a class="button button-secondary" asp-controller="Projects" asp-action="Create">Create a project</a></div>
+            <div class="empty-state"><span class="empty-illustration">▦</span><h3>@Text["No projects to show yet"]</h3><p>@Text["When the Project service returns records, they will appear here. You can create the first project from the workspace."]</p><a class="button button-secondary" asp-controller="Projects" asp-action="Create">@Text["Create a project"]</a></div>
         }
     </article>
     <aside class="surface-card side-card">
-        <div class="section-heading"><div><span class="mini-kicker">@Text["EVENT STREAM"]</span><h2>@Text["Activity by service"]</h2></div><a class="icon-link" asp-controller="Audit" asp-action="Index" aria-label="View audit log">↗</a></div>
+        <div class="section-heading"><div><span class="mini-kicker">@Text["EVENT STREAM"]</span><h2>@Text["Activity by service"]</h2></div><a class="icon-link" asp-controller="Audit" asp-action="Index" aria-label="@Text["Audit log"]">↗</a></div>
         @if (Model.Analytics?.ByService.Count > 0)
         {
             <div class="activity-list">
@@ -58,7 +58,7 @@
         }
         else
         {
-            <div class="compact-empty"><span>◷</span><strong>Waiting for audit activity</strong><p>Successful changes are written to the audit stream as services publish events.</p></div>
+            <div class="compact-empty"><span>◷</span><strong>@Text["Waiting for audit activity"]</strong><p>@Text["Successful changes are written to the audit stream as services publish events."]</p></div>
         }
         <div class="side-card-foot"><span class="status-dot"></span><span>@Text["Summary window:"] @Model.Analytics?.FromUtc.ToString("dd MMM") — @Model.Analytics?.ToUtc.ToString("dd MMM yyyy")</span></div>
     </aside>

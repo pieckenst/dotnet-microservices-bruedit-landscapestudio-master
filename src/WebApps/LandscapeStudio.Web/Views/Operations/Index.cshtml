@@ -44,7 +44,7 @@
                 @foreach (var column in Model.Columns)
                 {
                     var value = item.Values.TryGetValue(column, out var rawValue) ? rawValue : "—";
-                    var display = DisplayValue(column, value);
+                    var display = DisplayValue(Model.Resource, column, value);
                     <td title="@(display == value ? null : value)">@display</td>
                 }
             </tr>
@@ -66,7 +66,7 @@
                                     <form asp-action="ChangeEmployeeStatus" method="post" class="inline-action employee-status-form">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@id" />
-                                        <select name="status" aria-label="Employee status">
+                                        <select name="status" aria-label="@Text["Employee status"]">
                                             <option value="Active" selected="@(employeeStatus == "Active" ? "selected" : null)">@Text["Active"]</option>
                                             <option value="OnLeave" selected="@(employeeStatus == "OnLeave" ? "selected" : null)">@Text["On leave"]</option>
                                             <option value="Inactive" selected="@(employeeStatus == "Inactive" ? "selected" : null)">@Text["Inactive"]</option>
@@ -77,7 +77,7 @@
                             }
                             @if (canArchive && !isArchived)
                             {
-                                <form asp-action="Archive" method="post" class="inline-action" onsubmit="return confirm('Archive this record? Existing projects keep their historical reference.');">
+                                <form asp-action="Archive" method="post" class="inline-action" data-confirm="@Text["Archive this record? Existing projects keep their historical reference."]" onsubmit="return confirm(this.dataset.confirm);">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="resource" value="@Model.Resource" />
                                     <input type="hidden" name="id" value="@id" />
@@ -92,15 +92,26 @@
     }
     else if (string.IsNullOrWhiteSpace(Model.Error))
     {
-        <div class="empty-state"><span class="empty-illustration">⌕</span><h3>@Text["No records yet"]</h3><p>The service returned an empty result. Create a record to start using this workspace.</p>
+        <div class="empty-state"><span class="empty-illustration">⌕</span><h3>@Text["No records yet"]</h3><p>@Text["The service returned an empty result. Create a record to start using this workspace."]</p>
             @if (canCreate) { <a class="button button-secondary" asp-action="Create" asp-route-resource="@Model.Resource">@Text["Create the first record"]</a> }
         </div>
     }
 </section>
 
 @functions {
-    private string DisplayValue(string column, string value)
+    private string DisplayValue(string resource, string column, string value)
     {
+        if (column.Equals("Status", StringComparison.OrdinalIgnoreCase))
+        {
+            var label = resource.ToLowerInvariant() switch
+            {
+                "employees" => value switch { "0" => "Active", "1" or "OnLeave" => "On leave", "2" => "Inactive", "3" => "Terminated", _ => value },
+                "purchase-orders" => value switch { "0" => "Draft", "1" => "Submitted", "2" => "Approved", "3" or "PartiallyReceived" => "Partially received", "4" => "Received", "5" => "Cancelled", _ => value },
+                "deliveries" => value switch { "0" => "Planned", "1" => "Dispatched", "2" or "PartiallyReceived" => "Partially received", "3" => "Delivered", "4" => "Delayed", "5" => "Cancelled", _ => value },
+                _ => value
+            };
+            return Text[label];
+        }
         if (column.StartsWith("Is ", StringComparison.OrdinalIgnoreCase) && bool.TryParse(value, out var flag))
             return Text[flag ? "Yes" : "No"];
         if ((column.Contains("Date", StringComparison.OrdinalIgnoreCase) || column.EndsWith("Utc", StringComparison.OrdinalIgnoreCase)) &&

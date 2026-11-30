@@ -48,7 +48,7 @@
                 <td>@order.OrderDate.ToString("dd MMM yyyy")</td>
                 <td>@(order.ExpectedDeliveryDate?.ToString("dd MMM yyyy") ?? "—")</td>
                 <td class="money-cell">@order.OrderTotal.ToString("N2")</td>
-                <td><span class="status-pill @(order.Status == 5 ? "status-pill-muted" : order.Status == 1 ? "status-pill-pending" : order.Status == 3 ? "status-pill-progress" : order.Status == 4 ? "status-pill-complete" : "")">@OrderStatus(order.Status)</span></td>
+                <td><span class="status-pill @(order.Status == 5 ? "status-pill-muted" : order.Status == 1 ? "status-pill-pending" : order.Status == 3 ? "status-pill-progress" : order.Status == 4 ? "status-pill-complete" : "")">@Text[OrderStatus(order.Status)]</span></td>
             </tr>
             @if (order.Status is 0 or 1 or 2 or 3)
             {
@@ -64,7 +64,7 @@
                         }
                         @if (order.Status is 0 or 1 or 2)
                         {
-                            <form asp-action="CancelOrder" method="post" onsubmit="return confirm('Cancel this purchase order?');">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@order.Id" /><button class="button button-small button-quiet" type="submit">@Text["Cancel"]</button></form>
+                            <form asp-action="CancelOrder" method="post" data-confirm="@Text["Cancel this purchase order?"]" onsubmit="return confirm(this.dataset.confirm);">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@order.Id" /><button class="button button-small button-quiet" type="submit">@Text["Cancel"]</button></form>
                         }
                         @if (order.Status is 2 or 3)
                         {
@@ -139,16 +139,16 @@
             <div class="delivery-list">
             @foreach (var delivery in Model.Deliveries.OrderBy(x => x.ExpectedDate).Take(8))
             {
-                <div class="delivery-item"><div class="delivery-date"><strong>@delivery.ExpectedDate.ToString("dd")</strong><small>@delivery.ExpectedDate.ToString("MMM")</small></div><div class="delivery-copy"><strong>@delivery.DeliveryNumber</strong><small>@delivery.Carrier · PO @delivery.PurchaseOrderId.ToString("N")[..8]</small></div><span class="status-pill @(delivery.Status == 3 ? "status-pill-complete" : delivery.Status == 5 ? "status-pill-muted" : "")">@DeliveryStatus(delivery.Status)</span>
+                <div class="delivery-item"><div class="delivery-date"><strong>@delivery.ExpectedDate.ToString("dd")</strong><small>@delivery.ExpectedDate.ToString("MMM")</small></div><div class="delivery-copy"><strong>@delivery.DeliveryNumber</strong><small>@delivery.Carrier · PO @delivery.PurchaseOrderId.ToString("N")[..8]</small></div><span class="status-pill @(delivery.Status == 3 ? "status-pill-complete" : delivery.Status == 5 ? "status-pill-muted" : "")">@Text[DeliveryStatus(delivery.Status)]</span>
                     @if (delivery.Status is 0 or 1 or 2 or 4)
                     {
                         <form asp-action="ChangeDeliveryStatus" method="post" class="delivery-status-form">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@delivery.Id" />
-                            <select name="status" aria-label="New delivery status">
-                                <option value="1">Dispatched</option><option value="2">Partially received</option><option value="3">Delivered</option><option value="4">Delayed</option><option value="5">@Text["Cancelled"]</option>
+                            <select name="status" aria-label="@Text["New delivery status"]">
+                                <option value="1">@Text["Dispatched"]</option><option value="2">@Text["Partially received"]</option><option value="3">@Text["Delivered"]</option><option value="4">@Text["Delayed"]</option><option value="5">@Text["Cancelled"]</option>
                             </select>
-                            <input name="actualDate" type="date" aria-label="Actual delivery date (required for delivered)" />
+                            <input name="actualDate" type="date" aria-label="@Text["Actual delivery date (required for delivered)"]" />
                             <button class="button button-small button-quiet" type="submit">@Text["Update"]</button>
                         </form>
                     }
