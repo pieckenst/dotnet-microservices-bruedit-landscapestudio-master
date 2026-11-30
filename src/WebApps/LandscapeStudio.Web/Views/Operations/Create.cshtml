@@ -24,7 +24,7 @@
     <div asp-validation-summary="All" class="validation-summary"></div>
     @if (!string.IsNullOrWhiteSpace(Model.LookupError))
     {
-        <div class="alert alert-error" role="alert">@Model.LookupError</div>
+        <div class="alert alert-error" role="alert">@Text[Model.LookupError!]</div>
     }
     @if (isClient)
     {

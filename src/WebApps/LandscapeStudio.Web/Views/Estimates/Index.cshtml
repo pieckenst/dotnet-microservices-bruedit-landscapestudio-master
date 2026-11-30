@@ -10,7 +10,7 @@
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
-    <div class="alert alert-error" role="alert"><strong>@Text["Estimate data unavailable."]</strong> @Model.Error</div>
+    <div class="alert alert-error" role="alert"><strong>@Text["Estimate data unavailable."]</strong> @Text[Model.Error!]</div>
 }
 <section class="surface-card estimate-filter-card">
     <form method="get" asp-action="Index" class="estimate-project-select">

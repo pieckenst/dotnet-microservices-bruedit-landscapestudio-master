@@ -19,7 +19,7 @@
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
-    <div class="alert alert-warning" role="status">@Model.Error</div>
+    <div class="alert alert-warning" role="status">@Text[Model.Error!]</div>
 }
 <section class="metric-grid procurement-metrics">
     <article class="metric-card metric-card-featured"><div class="metric-top"><span class="metric-label">@Text["PURCHASE ORDERS"]</span><span class="metric-symbol">▣</span></div><div class="metric-value">@Model.Orders.Count.ToString("N0")</div><div class="metric-note">@Text["Latest 50 orders"]</div><div class="metric-bottom">@string.Format(Text["{0} submitted for approval"], submitted)</div></article>

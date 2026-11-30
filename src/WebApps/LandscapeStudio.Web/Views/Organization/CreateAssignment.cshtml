@@ -13,7 +13,7 @@
     <div asp-validation-summary="All" class="validation-summary"></div>
     @if (!string.IsNullOrWhiteSpace(Model.LookupError))
     {
-        <div class="alert alert-error" role="alert">@Model.LookupError</div>
+        <div class="alert alert-error" role="alert">@Text[Model.LookupError!]</div>
     }
     <section class="surface-card form-section">
         <div class="form-section-heading"><span class="form-step">01</span><div><h2>@Text["Project and target"]</h2><p>@Text["Select the project, then choose either an employee or a brigade—not both."]</p></div></div>

@@ -19,7 +19,7 @@
 </section>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
-    <div class="alert alert-error" role="alert"><strong>@Text["Audit query failed."]</strong> @Model.Error</div>
+    <div class="alert alert-error" role="alert"><strong>@Text["Audit query failed."]</strong> @Text[Model.Error!]</div>
 }
 <section class="surface-card audit-surface">
     <div class="section-heading section-heading-table"><div><span class="mini-kicker">@Text["IMMUTABLE EVENT RECORDS"]</span><h2>@Text["Recent audit events"]</h2><p>@string.Format(Text["{0} records match the service query. Showing up to 100 on this page."], Model.TotalCount.ToString("N0"))</p></div><span class="gateway-status"><span class="status-dot"></span>@Text["Analytics API"]</span></div>

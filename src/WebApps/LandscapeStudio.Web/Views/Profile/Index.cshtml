@@ -9,11 +9,11 @@
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
-    <div class="alert alert-error" role="alert"><strong>@Text["Account service unavailable."]</strong> @Model.Error</div>
+    <div class="alert alert-error" role="alert"><strong>@Text["Account service unavailable."]</strong> @Text[Model.Error!]</div>
 }
 @if (Model.Errors.Count > 0)
 {
-    <div class="alert alert-error" role="alert">@foreach (var error in Model.Errors) { <div>@error</div> }</div>
+    <div class="alert alert-error" role="alert">@foreach (var error in Model.Errors) { <div>@Text[error]</div> }</div>
 }
 <div asp-validation-summary="All" class="validation-summary"></div>
 <div class="profile-grid">

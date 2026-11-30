@@ -13,7 +13,7 @@
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
-    <div class="alert alert-error" role="alert"><strong>@Text["Estimate operation failed."]</strong> @Model.Error</div>
+    <div class="alert alert-error" role="alert"><strong>@Text["Estimate operation failed."]</strong> @Text[Model.Error!]</div>
 }
 @if (estimate is not null)
 {
@@ -48,7 +48,7 @@
                 <input type="hidden" name="EstimateId" value="@estimate.Id" />
                 @if (!string.IsNullOrWhiteSpace(Model.CatalogError))
                 {
-                    <div class="alert alert-warning" role="status">@Model.CatalogError</div>
+                    <div class="alert alert-warning" role="status">@Text[Model.CatalogError!]</div>
                 }
                 <div class="form-grid">
                     <div class="field field-full">

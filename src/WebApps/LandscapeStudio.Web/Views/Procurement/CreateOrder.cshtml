@@ -10,7 +10,7 @@
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.LookupError))
 {
-    <div class="alert alert-warning" role="status">@Model.LookupError</div>
+    <div class="alert alert-warning" role="status">@Text[Model.LookupError!]</div>
 }
 <form asp-action="CreateOrder" method="post" class="form-workspace" id="purchase-order-form">
     @Html.AntiForgeryToken()

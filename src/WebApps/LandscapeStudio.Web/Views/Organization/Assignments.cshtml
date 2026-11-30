@@ -10,7 +10,7 @@
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
-    <div class="alert alert-error" role="alert">@Model.Error</div>
+    <div class="alert alert-error" role="alert">@Text[Model.Error!]</div>
 }
 <section class="surface-card">
     <div class="section-heading section-heading-table"><div><span class="mini-kicker">@Text["WORKFORCE SCHEDULE"]</span><h2>@Text["Assignments"]</h2><p>@string.Format(Text["{0} assignment(s) returned by Organization."], Model.Items.Count.ToString("N0"))</p></div></div>

@@ -10,7 +10,7 @@
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
-    <div class="alert alert-error" role="alert"><strong>@Text["Unable to load projects."]</strong> @Model.Error</div>
+    <div class="alert alert-error" role="alert"><strong>@Text["Unable to load projects."]</strong> @Text[Model.Error!]</div>
 }
 <div class="workspace-toolbar">
     <div><span class="toolbar-count">@Model.TotalCount.ToString("N0")</span><span class="toolbar-label">@Text["project records"]</span></div>

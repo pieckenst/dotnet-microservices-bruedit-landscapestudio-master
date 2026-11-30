@@ -31,7 +31,7 @@
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
-    <div class="alert alert-error" role="alert"><strong>@Text["Service request failed."]</strong> @Model.Error</div>
+    <div class="alert alert-error" role="alert"><strong>@Text["Service request failed."]</strong> @Text[Model.Error!]</div>
 }
 <section class="surface-card">
     <div class="section-heading section-heading-table"><div><span class="mini-kicker">@Text["CONNECTED SERVICE DATA"]</span><h2>@Text[Model.Title]</h2><p>@Text["Records returned by the current request:"] @Model.Items.Count.ToString("N0")</p></div><span class="gateway-status"><span class="status-dot"></span>@Text["Gateway"]</span></div>
