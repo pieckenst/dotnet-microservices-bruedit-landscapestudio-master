@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "playwright test adaptive.spec.cjs --browser=chromium --reporter=line"
+    "test": "playwright test adaptive.spec.cjs --browser=chromium --reporter=line",
+    "test:mvc": "playwright test mvc.spec.cjs --browser=chromium --reporter=line"
   },
   "devDependencies": {
     "@playwright/test": "1.51.1"
