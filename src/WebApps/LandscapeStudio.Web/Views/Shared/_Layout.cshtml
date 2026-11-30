@@ -32,12 +32,22 @@
             if (preference === "system") media.addEventListener?.("change", apply);
         })();
     </script>
+    <script>
+        (() => {
+            let mode = "auto";
+            try { mode = localStorage.getItem("landscape.screenMode") || "auto"; } catch {}
+            document.documentElement.dataset.screenPreference = ["auto", "normal", "tv"].includes(mode) ? mode : "auto";
+            document.documentElement.dataset.screen = mode === "tv" ? "tv" : "normal";
+        })();
+    </script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/adaptive.css" asp-append-version="true" />
+    <script src="~/js/adaptive.js" asp-append-version="true" defer></script>
 </head>
 <body class="@(isLogin ? "auth-shell" : "")">
     @if (isAuthenticated)
     {
-        <aside class="sidebar">
+        <aside class="sidebar" id="workspace-navigation" aria-label="@Text["Navigation"]">
             <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Landscape Studio dashboard">
                 <span class="brand-mark" aria-hidden="true">L</span>
                 <span class="brand-copy"><strong>Landscape</strong><small>STUDIO MANAGEMENT</small></span>
@@ -72,10 +82,21 @@
     }
     <div class="app-main @(isAuthenticated ? "" : "app-main-auth")">
         <header class="topbar">
+            @if (isAuthenticated)
+            {
+                <button type="button" class="button button-quiet navigation-toggle" aria-controls="workspace-navigation" aria-expanded="false" aria-label="@Text["Navigation"]"><span aria-hidden="true">☰</span> @Text["Navigation"]</button>
+            }
             <div class="breadcrumb"><span>LANDSCAPE STUDIO</span><span class="crumb-divider">/</span><strong>@sectionLabel</strong></div>
             <div class="topbar-right">
                 @if (isAuthenticated)
                 {
+                    <label class="screen-mode-control" for="screen-mode"><span>@Text["Screen mode"]</span>
+                        <select id="screen-mode">
+                            <option value="auto">@Text["Automatic"]</option>
+                            <option value="normal">@Text["Standard"]</option>
+                            <option value="tv">@Text["TV dashboard"]</option>
+                        </select>
+                    </label>
                     <span class="gateway-status"><span class="status-dot"></span>@Text["API workspace"]</span>
                     <form asp-controller="Auth" asp-action="Logout" method="post" class="logout-form">
                         <button class="button button-quiet button-small" type="submit">@Text["Sign out"] <span aria-hidden="true">↗</span></button>
@@ -87,7 +108,7 @@
                 }
             </div>
         </header>
-        <main class="page-content">
+        <main class="page-content" data-page="@currentController" data-record-actions-label="@Text["Record actions"]">
             @if (TempData["Success"] is string success)
             {
                 <div class="alert alert-success" role="status">@Text[success]</div>

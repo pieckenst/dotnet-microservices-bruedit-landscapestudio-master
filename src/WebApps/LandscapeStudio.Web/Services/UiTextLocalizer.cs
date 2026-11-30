@@ -11,6 +11,16 @@ public sealed class UiTextLocalizer : IUiTextLocalizer
 {
     private static readonly IReadOnlyDictionary<string, string> Russian = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["Navigation"] = "Навигация",
+        ["Screen mode"] = "Режим экрана",
+        ["Automatic"] = "Автоматически",
+        ["Standard"] = "Обычный",
+        ["TV dashboard"] = "ТВ-панель",
+        ["Record actions"] = "Управление записью",
+        ["Estimates"] = "Сметы",
+        ["Plant catalog"] = "Каталог растений",
+        ["Edit"] = "Изменить",
+        ["Open"] = "Открыть",
         ["Workspace"] = "Рабочее пространство",
         ["Overview"] = "Обзор",
         ["Projects"] = "Проекты",
@@ -120,6 +130,16 @@ public sealed class UiTextLocalizer : IUiTextLocalizer
 
     private static readonly IReadOnlyDictionary<string, string> Belarusian = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["Navigation"] = "Навігацыя",
+        ["Screen mode"] = "Рэжым экрана",
+        ["Automatic"] = "Аўтаматычна",
+        ["Standard"] = "Звычайны",
+        ["TV dashboard"] = "ТБ-панэль",
+        ["Record actions"] = "Кіраванне запісам",
+        ["Estimates"] = "Каштарысы",
+        ["Plant catalog"] = "Каталог раслін",
+        ["Edit"] = "Рэдагаваць",
+        ["Open"] = "Адкрыць",
         ["Workspace"] = "Працоўная прастора",
         ["Overview"] = "Агляд",
         ["Projects"] = "Праекты",

@@ -1,3 +1,4 @@
+@inject LandscapeStudio.Web.Services.IUiTextLocalizer Text
 @model EstimatesIndexViewModel
 @{
     ViewData["Title"] = "Estimates";
@@ -23,10 +24,10 @@
         <div class="section-heading section-heading-table"><div><span class="mini-kicker">PROJECT ESTIMATE VERSIONS</span><h2>Estimate records</h2><p>@Model.TotalCount.ToString("N0") record(s) returned for this project.</p></div><a class="text-link" asp-action="Create" asp-route-projectId="@Model.ProjectId">Create version <span>→</span></a></div>
         @if (Model.Estimates.Count > 0)
         {
-            <div class="table-wrap"><table><thead><tr><th>Version</th><th>Status</th><th>Line items</th><th>Estimated total</th><th>Estimated cost</th><th>Created</th><th></th></tr></thead><tbody>
+            <div class="table-wrap"><table><thead><tr><th>Version</th><th>Status</th><th>Line items</th><th>Estimated total</th><th>Estimated cost</th><th>Created</th></tr></thead><tbody>
             @foreach (var estimate in Model.Estimates)
             {
-                <tr><td><div class="entity-cell"><span class="entity-icon">≋</span><span><strong>@estimate.Version</strong><small>@estimate.Notes</small></span></div></td><td><span class="status-pill">@EnumLabel(estimate.Status, new[] { "Draft", "Submitted", "Approved", "Rejected", "Superseded" })</span></td><td>@estimate.LineItems.Count.ToString("N0")</td><td class="mono">@estimate.EstimatedTotal.ToString("N2")</td><td class="mono">@(estimate.EstimatedCost?.ToString("N2") ?? "—")</td><td>@estimate.CreatedDate.ToString("dd MMM yyyy")</td><td><a class="text-link" asp-action="Details" asp-route-id="@estimate.Id">Open <span>→</span></a></td></tr>
+                <tr><td><div class="entity-cell"><span class="entity-icon">≋</span><span><strong>@estimate.Version</strong><small>@estimate.Notes</small></span></div></td><td><span class="status-pill">@EnumLabel(estimate.Status, new[] { "Draft", "Submitted", "Approved", "Rejected", "Superseded" })</span></td><td>@estimate.LineItems.Count.ToString("N0")</td><td class="mono">@estimate.EstimatedTotal.ToString("N2")</td><td class="mono">@(estimate.EstimatedCost?.ToString("N2") ?? "—")</td><td>@estimate.CreatedDate.ToString("dd MMM yyyy")</td></tr><tr class="record-actions-row"><td colspan="6"><div class="record-actions"><span class="record-actions-label">@Text["Record actions"]</span><a class="button button-secondary button-small" asp-action="Details" asp-route-id="@estimate.Id">@Text["Open"] <span>→</span></a></div></td></tr>
             }
             </tbody></table></div>
             <div class="table-footer"><span>Page @Model.Page of @(Math.Max(Model.TotalPages, 1))</span><div class="pagination">

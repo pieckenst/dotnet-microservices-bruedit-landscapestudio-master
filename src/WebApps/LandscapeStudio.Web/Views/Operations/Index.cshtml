@@ -1,3 +1,4 @@
+@inject LandscapeStudio.Web.Services.IUiTextLocalizer Text
 @model OperationListViewModel
 @{
     ViewData["Title"] = Model.Title;
@@ -36,16 +37,17 @@
     <div class="section-heading section-heading-table"><div><span class="mini-kicker">CONNECTED SERVICE DATA</span><h2>@Model.Title</h2><p>@Model.Items.Count.ToString("N0") record(s) returned by the current request.</p></div><span class="gateway-status"><span class="status-dot"></span>Gateway</span></div>
     @if (Model.Items.Count > 0 && Model.Columns.Count > 0)
     {
-        <div class="table-wrap"><table><thead><tr>@foreach (var column in Model.Columns) { <th>@column</th> }@if (canEdit) { <th>Actions</th> }</tr></thead><tbody>
+        <div class="table-wrap"><table><thead><tr>@foreach (var column in Model.Columns) { <th>@column</th> }</tr></thead><tbody>
         @foreach (var item in Model.Items)
         {
             <tr>
                 @foreach (var column in Model.Columns) { <td>@(item.Values.TryGetValue(column, out var value) ? value : "—")</td> }
+            </tr>
                 @if (canEdit)
                 {
                     var idText = item.Values.TryGetValue("Id", out var idValue) ? idValue : string.Empty;
                     var isArchived = item.Values.TryGetValue("Is Archived", out var archivedText) && bool.TryParse(archivedText, out var archived) && archived;
-                    <td class="table-actions">
+                    <tr class="record-actions-row"><td colspan="@Model.Columns.Count"><div class="record-actions"><span class="record-actions-label">@Text["Record actions"]</span>
                         @if (Guid.TryParse(idText, out var id))
                         {
                             <a class="text-link" asp-action="Edit" asp-route-resource="@Model.Resource" asp-route-id="@id">Edit</a>
@@ -81,9 +83,8 @@
                                 </form>
                             }
                         }
-                    </td>
+                    </div></td></tr>
                 }
-            </tr>
         }
         </tbody></table></div>
         <div class="table-footer"><span>Displaying the latest records returned by the service.</span></div>
