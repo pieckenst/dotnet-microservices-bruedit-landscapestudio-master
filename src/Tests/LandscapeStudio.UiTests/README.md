@@ -17,3 +17,5 @@ Manual acceptance: 390×844, 768×1024, 1280×800, 1920×1080, 2560×1440, 3840�
 ## Real MVC integration check
 
 The solution CI runs `npm run test:mvc` against its disposable Compose stack after gateway smoke checks. Unlike the fixture, it uses actual Razor views, authentication, cookies and anti-forgery validation, creates and edits a unique position, checks mobile record grouping, and tests persisted TV mode on navigation. It explicitly verifies that a tokenless form POST is rejected. Only run this test against an isolated test database: it creates a real position record. Set `STUDIO_BASE_URL`, `STUDIO_TEST_USER` and `STUDIO_TEST_PASSWORD` to an authenticated test environment before running; the test skips when any are absent.
+
+The live suite also checks Russian and Belarusian form headings, dynamic stock-grid headers and localized server-side validation. The TV fixture asserts that primary text spans the record card instead of being squeezed into a narrow metadata column.

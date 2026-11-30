@@ -43,7 +43,7 @@
         @foreach (var order in Model.Orders.OrderByDescending(x => x.OrderDate))
         {
             <tr>
-                <td><strong class="order-number">@order.OrderNumber</strong><small class="cell-sub">@order.Lines.Count line(s)</small></td>
+                <td><strong class="order-number">@order.OrderNumber</strong><small class="cell-sub">@string.Format(Text["{0} line items"], order.Lines.Count)</small></td>
                 <td><span class="mono">@order.SupplierId.ToString("N")[..8]</span></td>
                 <td>@order.OrderDate.ToString("dd MMM yyyy")</td>
                 <td>@(order.ExpectedDeliveryDate?.ToString("dd MMM yyyy") ?? "—")</td>
@@ -76,13 +76,13 @@
             }
             <tr class="order-lines-row"><td colspan="6">
                 <details class="order-lines">
-                    <summary>@Text["View line items and receive quantities"] <span>@order.Lines.Count item(s)</span></summary>
+                    <summary>@Text["View line items and receive quantities"] <span>@string.Format(Text["{0} items"], order.Lines.Count)</span></summary>
                     <div class="order-line-list">
                     @foreach (var line in order.Lines)
                     {
                         var remaining = Math.Max(0, line.Quantity - line.ReceivedQuantity);
                         <div class="order-line">
-                            <div class="order-line-main"><strong>@line.Description</strong><small>@ItemType(line.ItemType) · @line.UnitSymbol · @line.UnitPrice.ToString("N2") per unit</small></div>
+                            <div class="order-line-main"><strong>@line.Description</strong><small>@ItemType(line.ItemType) · @line.UnitSymbol · @line.UnitPrice.ToString("N2") @Text["per unit"]</small></div>
                             <div class="order-line-quantity"><strong>@line.ReceivedQuantity.ToString("0.###") / @line.Quantity.ToString("0.###")</strong><small>@Text["received"]</small></div>
                             @if (order.Status is 2 or 3 && remaining > 0)
                             {
