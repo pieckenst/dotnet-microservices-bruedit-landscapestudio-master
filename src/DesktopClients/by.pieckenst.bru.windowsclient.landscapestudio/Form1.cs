@@ -109,9 +109,25 @@ public partial class Form1 : KryptonForm
         };
         theme.Items.AddRange(new object[] { "System", "Light", "Dark" });
         theme.SelectedIndex = DesktopAppearance.Preference switch { "light" => 1, "dark" => 2, _ => 0 };
-        theme.SelectedIndexChanged += (_, _) => DesktopAppearance.SetPreference(theme.SelectedIndex switch
-        { 1 => "light", 2 => "dark", _ => "system" });
-        topbarLayout.Controls.Add(theme, 2, 0);
+        var themeWarning = new Label
+        {
+            Text = "Theme not saved", AutoSize = true, Visible = false,
+            ForeColor = Color.Firebrick, AccessibleDescription = "The selected theme applies now but may reset on restart."
+        };
+        var themePanel = new FlowLayoutPanel
+        {
+            AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.TopDown,
+            WrapContents = false, Anchor = AnchorStyles.Right
+        };
+        themePanel.Controls.Add(theme);
+        themePanel.Controls.Add(themeWarning);
+        theme.SelectedIndexChanged += (_, _) =>
+        {
+            var saved = DesktopAppearance.SetPreference(theme.SelectedIndex switch
+            { 1 => "light", 2 => "dark", _ => "system" });
+            themeWarning.Visible = !saved;
+        };
+        topbarLayout.Controls.Add(themePanel, 2, 0);
         topbarLayout.Controls.Add(_connectButton, 3, 0);
         topbar.Controls.Add(topbarLayout);
         main.Controls.Add(topbar, 0, 0);
@@ -553,6 +569,7 @@ public partial class Form1 : KryptonForm
         }
         catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
         {
+            if (generation != _loadGeneration || body.IsDisposed || lower.IsDisposed) return;
             _metricValues["AUDIT EVENTS"].Text = "—";
             _metricValues["EVENT SOURCES"].Text = "—";
             SetFeedback(lower.Controls[1], "Analytics is currently unavailable.");
@@ -560,6 +577,7 @@ public partial class Form1 : KryptonForm
 
         try
         {
+            if (generation != _loadGeneration || body.IsDisposed || cancellationToken.IsCancellationRequested) return;
             var orders = await _api.GetAsync("/PurchaseOrders?page=1&pageSize=1", cancellationToken);
             if (generation == _loadGeneration)
                 _metricValues["PURCHASE ORDERS"].Text = ReadCount(orders)?.ToString("N0") ?? "0";
@@ -604,6 +622,11 @@ public partial class Form1 : KryptonForm
                 try
                 {
                     var projectResponse = await _api!.GetAsync("/Projects?page=1&pageSize=200", cancellationToken);
+                    if (generation != _loadGeneration || body.IsDisposed || cancellationToken.IsCancellationRequested)
+                    {
+                        projects.Dispose(); load.Dispose(); filterBar.Dispose(); layout.Dispose(); queryPanel.Dispose();
+                        return;
+                    }
                     var rows = CreateEstimateDialog.GetItems(projectResponse);
                     if (rows.ValueKind == JsonValueKind.Array)
                     {
@@ -640,6 +663,8 @@ public partial class Form1 : KryptonForm
                 }
                 catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
                 {
+                    projects.Dispose(); load.Dispose(); filterBar.Dispose(); layout.Dispose(); queryPanel.Dispose();
+                    if (generation != _loadGeneration || body.IsDisposed) return;
                     ShowErrorState(body, $"Projects could not be loaded: {exception.Message}", "Check the Project API and refresh the page.");
                     return;
                 }
@@ -651,6 +676,11 @@ public partial class Form1 : KryptonForm
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         }
 
+        if (generation != _loadGeneration || body.IsDisposed || cancellationToken.IsCancellationRequested)
+        {
+            layout.Dispose(); queryPanel.Dispose();
+            return;
+        }
         var grid = CreateGrid();
         _currentGrid = grid;
         grid.SelectionChanged += (_, _) =>

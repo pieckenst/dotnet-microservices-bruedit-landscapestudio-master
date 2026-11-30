@@ -16,6 +16,7 @@ internal static class DesktopAppearance
     private static readonly Font GridHeaderFont = new("Segoe UI Semibold", 10f, FontStyle.Bold);
     private static readonly Font ButtonFont = new("Segoe UI Semibold", 10f, FontStyle.Bold);
     private static bool _applying;
+    private static readonly ConditionalWeakTable<Form, Action<bool>> FormRefreshers = new();
     public static string Preference { get; private set; } = LoadPreference();
 
     private static string LoadPreference()
@@ -51,40 +52,63 @@ internal static class DesktopAppearance
     private static Color Ink(bool dark) => dark ? Color.FromArgb(232, 241, 234) : Color.FromArgb(33, 47, 40);
     private static Color Muted(bool dark) => dark ? Color.FromArgb(169, 191, 176) : Color.FromArgb(82, 103, 90);
 
-    public static void SetPreference(string value)
+    public static bool SetPreference(string value)
     {
         Preference = value is "dark" or "light" ? value : "system";
+        var saved = true;
+        var temporary = PreferencePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(PreferencePath)!);
-            File.WriteAllText(PreferencePath, Preference);
+            File.WriteAllText(temporary, Preference);
+            File.Move(temporary, PreferencePath, overwrite: true);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* Session preference still works. */ }
-        foreach (Form form in Application.OpenForms.Cast<Form>().ToArray()) Refresh(form);
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            saved = false;
+            System.Diagnostics.Trace.TraceWarning("Appearance preference could not be saved: {0}", ex.Message);
+        }
+        finally
+        {
+            try { File.Delete(temporary); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+        foreach (Form form in Application.OpenForms.Cast<Form>().ToArray())
+        {
+            if (FormRefreshers.TryGetValue(form, out var refresh)) refresh(true);
+            else Refresh(form);
+        }
+        return saved;
     }
 
     public static void Install(Form form)
     {
-        bool? appliedDark = null;
+        (bool Dark, bool HighContrast)? applied = null;
         void ApplyIfNeeded(bool force)
         {
-            var dark = Dark;
-            if (force || appliedDark != dark)
+            if (form.IsDisposed) return;
+            var current = (Dark, SystemInformation.HighContrast);
+            if (force || applied != current)
             {
                 Refresh(form);
-                appliedDark = dark;
+                applied = current;
             }
         }
+        FormRefreshers.Add(form, ApplyIfNeeded);
         form.Load += (_, _) => ApplyIfNeeded(true);
         form.Activated += (_, _) => ApplyIfNeeded(false);
         UserPreferenceChangedEventHandler preferenceChanged = (_, _) =>
         {
-            if (Preference != "system" || form.IsDisposed || !form.IsHandleCreated) return;
+            if (form.IsDisposed || !form.IsHandleCreated) return;
             try { form.BeginInvoke(new Action(() => ApplyIfNeeded(false))); }
             catch (InvalidOperationException) { /* Form closed during notification. */ }
         };
         SystemEvents.UserPreferenceChanged += preferenceChanged;
-        form.Disposed += (_, _) => SystemEvents.UserPreferenceChanged -= preferenceChanged;
+        form.Disposed += (_, _) =>
+        {
+            SystemEvents.UserPreferenceChanged -= preferenceChanged;
+            FormRefreshers.Remove(form);
+        };
     }
 
     private static void Refresh(Control control)
@@ -103,6 +127,7 @@ internal static class DesktopAppearance
         public bool ForeExplicit;
         public bool Primary;
         public bool Danger;
+        public PaletteDrawBorders Borders;
 
         public Original(Control control)
         {
@@ -116,6 +141,7 @@ internal static class DesktopAppearance
                 var fore = b.StateCommon.Content.ShortText.Color1;
                 Primary = !back.IsEmpty && back.G > back.R + 20 && back.G > back.B + 15 && back.GetBrightness() < .55;
                 Danger = IsDanger(fore);
+                Borders = b.StateCommon.Border.DrawBorders;
             }
         }
     }
@@ -165,7 +191,13 @@ internal static class DesktopAppearance
         }
         if (control is Form or Panel or GroupBox or Label or TextBoxBase or ComboBox or NumericUpDown or CheckBox or RadioButton or ListBox)
         {
-            if (dark)
+            if (SystemInformation.HighContrast)
+            {
+                var editor = control is TextBoxBase or ComboBox or NumericUpDown or ListBox;
+                control.BackColor = editor ? SystemColors.Window : SystemColors.Control;
+                control.ForeColor = editor ? SystemColors.WindowText : SystemColors.ControlText;
+            }
+            else if (dark)
             {
                 if (control is TextBoxBase or ComboBox or NumericUpDown or ListBox)
                     control.BackColor = Color.FromArgb(20, 32, 25);
@@ -202,14 +234,14 @@ internal static class DesktopAppearance
         var disabled = dark ? Color.FromArgb(39, 47, 41) : Color.FromArgb(230, 233, 230);
         if (SystemInformation.HighContrast)
         {
-            back = SystemColors.ButtonFace; fore = SystemColors.ButtonText;
+            back = SystemColors.ButtonFace; fore = SystemColors.ControlText;
             hover = pressed = SystemColors.Highlight; disabled = SystemColors.ButtonFace;
         }
         button.StateCommon.Back.Color1 = button.StateCommon.Back.Color2 = back;
         button.StateCommon.Content.ShortText.Color1 = fore;
         button.StateCommon.Content.ShortText.Font = ButtonFont;
-        button.StateCommon.Border.DrawBorders = PaletteDrawBorders.All;
-        button.StateCommon.Border.Color1 = dark ? Color.FromArgb(89, 119, 98) : Color.FromArgb(164, 190, 171);
+        button.StateCommon.Border.DrawBorders = SystemInformation.HighContrast ? PaletteDrawBorders.All : state.Primary ? state.Borders : PaletteDrawBorders.All;
+        button.StateCommon.Border.Color1 = SystemInformation.HighContrast ? SystemColors.ControlText : dark ? Color.FromArgb(89, 119, 98) : Color.FromArgb(164, 190, 171);
         button.StateNormal.Back.Color1 = button.StateNormal.Back.Color2 = back;
         button.StateNormal.Content.ShortText.Color1 = fore;
         button.StateTracking.Back.Color1 = button.StateTracking.Back.Color2 = hover;
@@ -252,6 +284,21 @@ internal static class DesktopAppearance
 
     private static void ApplyGridColors(DataGridView grid, bool dark)
     {
+        if (SystemInformation.HighContrast)
+        {
+            grid.BackgroundColor = SystemColors.Window;
+            grid.GridColor = SystemColors.WindowText;
+            foreach (var style in new[] { grid.DefaultCellStyle, grid.AlternatingRowsDefaultCellStyle, grid.ColumnHeadersDefaultCellStyle })
+            {
+                style.BackColor = SystemColors.Window;
+                style.ForeColor = SystemColors.WindowText;
+                style.SelectionBackColor = SystemColors.Highlight;
+                style.SelectionForeColor = SystemColors.HighlightText;
+            }
+            return;
+        }
+        grid.AlternatingRowsDefaultCellStyle.SelectionBackColor = Color.Empty;
+        grid.AlternatingRowsDefaultCellStyle.SelectionForeColor = Color.Empty;
         var selected = dark ? Color.FromArgb(44, 80, 57) : Color.FromArgb(216, 236, 220);
         var header = dark ? Color.FromArgb(35, 54, 43) : Color.FromArgb(232, 240, 233);
         grid.BackgroundColor = Surface(dark);
