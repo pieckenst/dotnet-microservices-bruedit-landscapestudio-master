@@ -99,6 +99,7 @@
                             <option value="tv">@Text["TV dashboard"]</option>
                         </select>
                     </label>
+                    <span id="screen-mode-warning" class="screen-mode-warning" role="status" hidden>@Text["Screen mode could not be saved. It may reset after reload."]</span>
                     <span class="gateway-status"><span class="status-dot"></span>@Text["API workspace"]</span>
                     <form asp-controller="Auth" asp-action="Logout" method="post" class="logout-form">
                         <button class="button button-quiet button-small" type="submit">@Text["Sign out"] <span aria-hidden="true">↗</span></button>

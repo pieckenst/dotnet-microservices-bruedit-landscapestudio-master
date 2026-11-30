@@ -2,6 +2,7 @@
     "use strict";
     const root = document.documentElement;
     const mode = document.getElementById("screen-mode");
+    const warning = document.getElementById("screen-mode-warning");
     const toggle = document.querySelector(".navigation-toggle");
     const nav = document.getElementById("workspace-navigation");
     const topbar = document.querySelector(".topbar");
@@ -23,7 +24,7 @@
         if (nav) nav.inert = drawer() && !open;
         if (page) page.inert = open;
         if (footer) footer.inert = open;
-        if (open) nav?.querySelector("a.active, a")?.focus({preventScroll:true});
+        if (open) (nav?.querySelector("a.active") || nav?.querySelector("a"))?.focus({preventScroll:true});
         else if (restore) toggle?.focus({preventScroll:true});
     };
     function prepareTable(table) {
@@ -84,7 +85,12 @@
     root.dataset.uiReady = "true";
     mode?.addEventListener("change", () => {
         root.dataset.screenPreference = mode.value;
-        try { localStorage.setItem("landscape.screenMode",mode.value); } catch {}
+        try {
+            localStorage.setItem("landscape.screenMode", mode.value);
+            if (warning) warning.hidden = true;
+        } catch {
+            if (warning) warning.hidden = false;
+        }
         layout();
     });
     toggle?.addEventListener("click", () => setNav(root.dataset.navOpen !== "true", root.dataset.navOpen === "true"));

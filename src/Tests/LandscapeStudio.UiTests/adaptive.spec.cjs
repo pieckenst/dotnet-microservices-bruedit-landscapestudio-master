@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
             return route.fulfill({ contentType:type, body:fs.readFileSync(path.join(assets,file),'utf8') });
         }
         if (pathname === '/edit') return route.fulfill({body:route.request().postData() || ''});
-        return route.fulfill({contentType:'text/html',body:fixture});
+        return route.fulfill({contentType:'text/html; charset=utf-8',body:fixture});
     });
     await page.goto('http://studio.test/');
     await expect(page.locator('html')).toHaveAttribute('data-ui-ready','true');
@@ -24,8 +24,11 @@ test('desktop, phone, tablet and TV resize without page overflow or lost records
         await expect(page.locator('table tbody').first().locator('.record-actions-row')).toHaveCount(1);
         await expect(page.locator('table tbody').first().locator('td[data-label="Description"]')).toContainText('must wrap');
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2)).toBe(true);
-        if(width <= 780) await expect(page.locator('table')).toHaveAttribute('data-presentation','cards');
-        else await expect(page.locator('table')).toHaveAttribute('data-presentation','table');
+        if(width <= 780) {
+            await expect(page.locator('table')).toHaveAttribute('data-presentation','cards');
+            await expect.poll(() => page.locator('.table-wrap').evaluate(el => el.scrollWidth <= el.clientWidth + 2)).toBe(true);
+        } else await expect(page.locator('table')).toHaveAttribute('data-presentation','table');
+        await expect(page.locator('table')).toContainText('Инженер-проектировщик');
     }
     await page.locator('#screen-mode').selectOption('tv');
     await expect(page.locator('html')).toHaveAttribute('data-screen','tv');
@@ -44,7 +47,9 @@ test('record forms survive responsive grouping and preserve their token and reco
     await expect(form.locator('input[name=__RequestVerificationToken]')).toHaveValue('fixture-token');
     const request = page.waitForRequest(r => r.url().endsWith('/edit') && r.method() === 'POST');
     await form.getByRole('button',{name:'Edit'}).click();
-    expect((await request).postData()).toContain('id=gardener');
+    const posted = new URLSearchParams((await request).postData());
+    expect(posted.get('id')).toBe('gardener');
+    expect(posted.get('__RequestVerificationToken')).toBe('fixture-token');
 });
 test('TV arrow focus and mobile navigation drawer isolate underlying data', async ({page}) => {
     await page.setViewportSize({width:1920,height:1080});
@@ -55,6 +60,7 @@ test('TV arrow focus and mobile navigation drawer isolate underlying data', asyn
     const nav = page.locator('.navigation-toggle');
     await nav.click();
     await expect(nav).toHaveAttribute('aria-expanded','true');
+    await expect(page.locator('.main-nav a.active')).toBeFocused();
     await expect(page.locator('.page-content')).toHaveAttribute('inert','');
     await page.keyboard.press('Escape');
     await expect(nav).toHaveAttribute('aria-expanded','false');
@@ -71,10 +77,37 @@ test('button palettes resolve in both themes and reduced motion disables animati
     const edit = page.getByRole('button',{name:'Edit'});
     const light = await edit.evaluate(el=>getComputedStyle(el).backgroundColor);
     await page.evaluate(()=>document.documentElement.dataset.themeResolved='dark');
-    const dark = await edit.evaluate(el=>getComputedStyle(el).backgroundColor);
-    expect(dark).not.toEqual(light);
+    await expect.poll(() => edit.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toEqual(light);
     const danger=page.getByRole('button',{name:'Archive'});
     expect(await danger.evaluate(el=>getComputedStyle(el).color)).not.toEqual(await edit.evaluate(el=>getComputedStyle(el).color));
     await page.emulateMedia({reducedMotion:'reduce'});
     await expect(page.locator('.page-content')).toHaveCSS('animation-name','none');
+});
+test('auto mode uses a large pointerless viewport', async ({page}) => {
+    // Chromium does not expose a general pointer:none emulation. Override just
+    // this media query before startup to test the auto-selection policy.
+    await page.addInitScript(() => {
+        const original = window.matchMedia.bind(window);
+        window.matchMedia = query => query.includes('(pointer: none)')
+            ? new Proxy(original(query), {get(target,key) {
+                if (key === 'matches') return innerWidth >= 1600 && innerHeight >= 800;
+                const value = Reflect.get(target,key,target);
+                return typeof value === 'function' ? value.bind(target) : value;
+            }})
+            : original(query);
+    });
+    await page.setViewportSize({width:1920,height:1080});
+    await page.reload();
+    await expect(page.locator('#screen-mode')).toHaveValue('auto');
+    await expect(page.locator('html')).toHaveAttribute('data-screen','tv');
+    await page.setViewportSize({width:1280,height:800});
+    await expect(page.locator('html')).toHaveAttribute('data-screen','normal');
+});
+test('blocked storage keeps selected mode and reports save failure', async ({page}) => {
+    await page.evaluate(() => {
+        Storage.prototype.setItem = () => { throw new DOMException('Storage blocked','SecurityError'); };
+    });
+    await page.locator('#screen-mode').selectOption('tv');
+    await expect(page.locator('html')).toHaveAttribute('data-screen','tv');
+    await expect(page.locator('#screen-mode-warning')).toBeVisible();
 });

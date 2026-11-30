@@ -1,6 +1,6 @@
 # Adaptive presentation regression checks
 
-The fixture loads the real MVC CSS and JavaScript. It represents the dashboard, seven-column records, and a real HTML POST form with a fixture record ID/token. It does not mock or replace the production views.
+The fixture loads the real MVC CSS and JavaScript. It represents the dashboard, seven-column records, and a real HTML POST form with a fixture record ID/token. It uses representative, handcrafted HTML and does not render production MVC views or validate server-side anti-forgery enforcement.
 
 Run locally:
 ```sh
