@@ -192,3 +192,90 @@ html[data-theme-resolved] .stock-values strong,.order-line-quantity strong,.orde
 
 .screen-mode-warning { font-size:var(--ui-small); color:var(--ui-danger); max-width:18rem; overflow-wrap:anywhere; }
 .screen-mode-warning[hidden] { display:none; }
+
+/* Content-first record cards. Use the actual card width, not viewport width,
+   to choose the metadata columns. Titles and descriptions own the full row. */
+html[data-theme-resolved] .table-wrap table[data-presentation="cards"] {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%, 25em),1fr));
+    align-items:start;
+    gap:clamp(.65rem,1.1vw,1.35rem);
+    padding:clamp(.65rem,1vw,1.2rem);
+}
+html[data-screen="tv"][data-theme-resolved] .table-wrap table[data-presentation="cards"] {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%, 28em),1fr));
+}
+html[data-theme-resolved] table[data-presentation="cards"] tbody {
+    container-type:inline-size;
+    padding:.3em;
+    min-width:0;
+    box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 5%,transparent);
+}
+html[data-theme-resolved] table[data-presentation="cards"] tr:not(.record-actions-row):not(.order-lines-row) {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%, 10em),1fr));
+    align-items:start;
+    gap:.25em .6em;
+}
+html[data-theme-resolved] table[data-presentation="cards"] td[data-card-span="full"] {
+    grid-column:1/-1;
+}
+html[data-theme-resolved] table[data-presentation="cards"] td:has(.entity-cell) {
+    grid-column:1/-1;
+    padding-bottom:.8em;
+    border-bottom:1px solid var(--line);
+}
+html[data-theme-resolved] table[data-presentation="cards"] :is(td,.entity-cell strong,.entity-cell small,.status-pill) {
+    word-break:normal;
+    overflow-wrap:break-word;
+    white-space:normal;
+    hyphens:auto;
+}
+html[data-theme-resolved] table[data-presentation="cards"] td[data-card-kind="identifier"] {
+    overflow-wrap:anywhere;
+    font-variant-numeric:tabular-nums;
+    hyphens:none;
+}
+html[data-theme-resolved] table[data-presentation="cards"] .entity-cell {
+    display:flex;
+    width:100%;
+    gap:.6em;
+}
+html[data-theme-resolved] table[data-presentation="cards"] .entity-cell > span:last-child {
+    flex:1 1 0;
+    min-width:0;
+}
+html[data-theme-resolved] table[data-presentation="cards"] .entity-cell strong {
+    font-size:1.13em;
+    line-height:1.35;
+    text-wrap:pretty;
+}
+html[data-theme-resolved] table[data-presentation="cards"] .entity-cell small {
+    display:block;
+    line-height:1.55;
+    margin-top:.3em;
+    text-wrap:pretty;
+}
+html[data-theme-resolved] table[data-presentation="cards"] .status-pill {
+    max-width:100%;
+    text-wrap:pretty;
+}
+html[data-theme-resolved] table[data-presentation="cards"] td[data-label]::before {
+    white-space:normal;
+    overflow-wrap:break-word;
+    line-height:1.35;
+}
+html[data-theme-resolved] table[data-presentation="cards"] .record-actions {
+    margin-top:.35em;
+}
+@container (max-width: 22em) {
+    html[data-theme-resolved] table[data-presentation="cards"] tr:not(.record-actions-row):not(.order-lines-row) {
+        grid-template-columns: repeat(auto-fit,minmax(min(100%, 9em),1fr));
+    }
+}
+@media(max-width:780px) {
+    html[data-theme-resolved] .table-wrap table[data-presentation="cards"] {
+        grid-template-columns:minmax(0,1fr);
+    }
+}
+.validation-summary-valid { display:none !important; }
+html[data-theme-resolved] .button.button-primary { background:var(--ui-accent); border-color:var(--ui-accent); color:var(--ui-on-accent); }
+html[data-theme-resolved] .button.button-primary:hover { background:var(--ui-accent-hover); }

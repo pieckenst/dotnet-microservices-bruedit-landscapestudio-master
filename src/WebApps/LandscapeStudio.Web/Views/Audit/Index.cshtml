@@ -26,7 +26,7 @@
     {
         var preferred = new[] { "occurredAtUtc", "OccurredAtUtc", "sourceService", "SourceService", "action", "Action", "entityType", "EntityType", "entityId", "EntityId", "actorId", "ActorId", "correlationId", "CorrelationId" };
         var columns = preferred.Where(col => Model.Items[0].ContainsKey(col)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        <div class="table-wrap"><table><thead><tr>@foreach (var column in columns) { <th>@column</th> }</tr></thead><tbody>
+        <div class="table-wrap"><table><thead><tr>@foreach (var column in columns) { <th data-field="@column">@Text[column]</th> }</tr></thead><tbody>
         @foreach (var item in Model.Items)
         {
             <tr>@foreach (var column in columns) { <td>@(item.TryGetValue(column, out var value) ? value : "—")</td> }</tr>

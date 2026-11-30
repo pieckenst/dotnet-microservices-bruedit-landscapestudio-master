@@ -67,7 +67,18 @@
                 row.setAttribute("role","row");
                 Array.from(row.cells).forEach((cell,i) => {
                     cell.setAttribute("role","cell");
-                    if (row === group[0]) cell.dataset.label = headers[i].textContent.trim();
+                    if (row === group[0]) {
+                        cell.dataset.label = headers[i].textContent.trim();
+                        // Semantic hints are supplied by generic grids. Dedicated
+                        // views already identify their primary content with entity-cell.
+                        const key = (headers[i].dataset.field || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+                        const value = cell.textContent.trim();
+                        const primary = cell.querySelector(".entity-cell") ||
+                            /^(name|title|displayname|description|notes|address|billingaddress|siteaddress|storagelocation|latinname|fullname)$/.test(key);
+                        if (primary || value.length > 65) cell.dataset.cardSpan = "full";
+                        if (/^(id|.*id|correlationid)$/.test(key) || /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value))
+                            cell.dataset.cardKind = "identifier";
+                    }
                 });
                 section.append(row);
             }

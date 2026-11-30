@@ -37,7 +37,7 @@
     <div class="section-heading section-heading-table"><div><span class="mini-kicker">@Text["CONNECTED SERVICE DATA"]</span><h2>@Text[Model.Title]</h2><p>@Text["Records returned by the current request:"] @Model.Items.Count.ToString("N0")</p></div><span class="gateway-status"><span class="status-dot"></span>@Text["Gateway"]</span></div>
     @if (Model.Items.Count > 0 && Model.Columns.Count > 0)
     {
-        <div class="table-wrap"><table><thead><tr>@foreach (var column in Model.Columns) { <th>@Text[column]</th> }</tr></thead><tbody>
+        <div class="table-wrap"><table><thead><tr>@foreach (var column in Model.Columns) { <th data-field="@column">@Text[column]</th> }</tr></thead><tbody>
         @foreach (var item in Model.Items)
         {
             <tr>
