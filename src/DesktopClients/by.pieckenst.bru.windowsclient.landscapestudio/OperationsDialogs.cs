@@ -89,6 +89,7 @@ internal abstract class OperationDialogBase : KryptonForm
         root.Controls.Add(footer, 0, 2);
         CancelButton = cancel;
         AcceptButton = SaveButton;
+        DesktopAppearance.Install(this);
     }
 
     protected virtual Task SaveAsync() => Task.CompletedTask;

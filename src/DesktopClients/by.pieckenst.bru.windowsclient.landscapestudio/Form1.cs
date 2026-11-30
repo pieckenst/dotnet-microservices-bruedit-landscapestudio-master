@@ -37,6 +37,11 @@ public partial class Form1 : KryptonForm
     private KryptonButton? _editPositionButton;
     private KryptonButton? _changeAssignmentStatusButton;
     private DataGridView? _currentGrid;
+    private FlowLayoutPanel? _recordActions;
+    private Label? _recordSelection;
+    private KryptonButton? _openEstimateButton;
+    private KryptonButton? _movementButton;
+    private KryptonButton? _manageOrderButton;
     private DesktopApiClient? _api;
     private CancellationTokenSource? _loadCancellation;
     private int _loadGeneration;
@@ -48,6 +53,7 @@ public partial class Form1 : KryptonForm
     {
         InitializeComponent();
         BuildApplicationShell();
+        DesktopAppearance.Install(this);
         Shown += async (_, _) => await ShowPageAsync("Overview");
         FormClosed += (_, _) =>
         {
@@ -80,10 +86,11 @@ public partial class Form1 : KryptonForm
         shell.Controls.Add(main, 1, 0);
 
         var topbar = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(28, 0, 28, 0) };
-        var topbarLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, BackColor = Color.White };
+        var topbarLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, BackColor = Color.White };
         topbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         topbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        topbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
+        topbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        topbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 174));
         var breadcrumb = new Label
         {
             Text = "WORKSPACE   /   LANDSCAPE STUDIO", AutoSize = true, ForeColor = Muted,
@@ -95,7 +102,17 @@ public partial class Form1 : KryptonForm
         ConfigurePrimaryButton(_connectButton, "Connect to API");
         _connectButton.Anchor = AnchorStyles.Right;
         _connectButton.Click += async (_, _) => await OpenConnectionDialogAsync();
-        topbarLayout.Controls.Add(_connectButton, 2, 0);
+        var theme = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList, Width = 112, Anchor = AnchorStyles.Right,
+            AccessibleName = "Appearance theme"
+        };
+        theme.Items.AddRange(new object[] { "System", "Light", "Dark" });
+        theme.SelectedIndex = DesktopAppearance.Preference switch { "light" => 1, "dark" => 2, _ => 0 };
+        theme.SelectedIndexChanged += (_, _) => DesktopAppearance.SetPreference(theme.SelectedIndex switch
+        { 1 => "light", 2 => "dark", _ => "system" });
+        topbarLayout.Controls.Add(theme, 2, 0);
+        topbarLayout.Controls.Add(_connectButton, 3, 0);
         topbar.Controls.Add(topbarLayout);
         main.Controls.Add(topbar, 0, 0);
         main.Controls.Add(_content, 0, 1);
@@ -103,7 +120,7 @@ public partial class Form1 : KryptonForm
 
     private Control BuildSidebar()
     {
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, BackColor = Sidebar, Margin = Padding.Empty };
+        var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, BackColor = Sidebar, Margin = Padding.Empty, Tag = DesktopAppearance.FixedSidebar };
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 104));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
@@ -186,10 +203,12 @@ public partial class Form1 : KryptonForm
         }
 
         _content.SuspendLayout();
+        foreach (Control old in _content.Controls.Cast<Control>().ToArray()) old.Dispose();
         _content.Controls.Clear();
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = Canvas, Margin = Padding.Empty };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, BackColor = Canvas, Margin = Padding.Empty };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 90));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         _editProjectButton = null;
         _editReferenceButton = null;
@@ -197,10 +216,33 @@ public partial class Form1 : KryptonForm
         _editStockItemButton = null;
         _editCatalogButton = null;
         _editSupplierButton = null;
+        _editEmployeeButton = null;
+        _editPositionButton = null;
+        _changeEmployeeStatusButton = null;
+        _changeAssignmentStatusButton = null;
+        _openEstimateButton = null;
+        _movementButton = null;
+        _manageOrderButton = null;
+        _recordActions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = true,
+            AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(12, 8, 12, 8),
+            Margin = Padding.Empty, BackColor = Color.White, AccessibleName = "Selected record actions"
+        };
+        _recordSelection = new Label
+        {
+            Text = "SELECT A RECORD", AutoSize = true, ForeColor = Muted,
+            Font = new Font("Segoe UI Semibold", 10f, FontStyle.Bold), Margin = new Padding(0, 10, 12, 4)
+        };
+        _recordActions.Controls.Add(_recordSelection);
         var header = BuildPageHeader(page);
         layout.Controls.Add(header, 0, 0);
         var body = new Panel { Dock = DockStyle.Fill, BackColor = Canvas, Padding = Padding.Empty };
         layout.Controls.Add(body, 0, 1);
+        if (_recordActions.Controls.Count > 1)
+            layout.Controls.Add(_recordActions, 0, 2);
+        else
+            _recordActions.Dispose();
         _content.Controls.Add(layout);
         _content.ResumeLayout();
 
@@ -259,7 +301,7 @@ public partial class Form1 : KryptonForm
                 edit.Enabled = false;
                 edit.Click += async (_, _) => await EditProjectAsync();
                 _editProjectButton = edit;
-                actions.Controls.Add(edit);
+                _recordActions!.Controls.Add(edit);
             }
             if (_api is not null &&
                 (page.Equals("Clients", StringComparison.OrdinalIgnoreCase) ||
@@ -277,14 +319,14 @@ public partial class Form1 : KryptonForm
                 editReference.Enabled = false;
                 editReference.Click += async (_, _) => await EditReferenceRecordAsync();
                 _editReferenceButton = editReference;
-                actions.Controls.Add(editReference);
+                _recordActions!.Controls.Add(editReference);
 
                 var archiveReference = CreateSecondaryButton("Archive selected");
                 archiveReference.Margin = new Padding(8, 0, 0, 0);
                 archiveReference.Enabled = false;
                 archiveReference.Click += async (_, _) => await ArchiveReferenceRecordAsync();
                 _archiveReferenceButton = archiveReference;
-                actions.Controls.Add(archiveReference);
+                _recordActions!.Controls.Add(archiveReference);
             }
             if (_api is not null && page.Equals("Estimates", StringComparison.OrdinalIgnoreCase))
             {
@@ -292,6 +334,11 @@ public partial class Form1 : KryptonForm
                 create.Margin = new Padding(8, 0, 0, 0);
                 create.Click += async (_, _) => await CreateEstimateAsync();
                 actions.Controls.Add(create);
+                var open = CreateSecondaryButton("Open selected estimate");
+                open.Enabled = false;
+                open.Click += async (_, _) => await OpenSelectedEstimateAsync();
+                _openEstimateButton = open;
+                _recordActions!.Controls.Add(open);
             }
             if (_api is not null && page.Equals("Plant & material catalog", StringComparison.OrdinalIgnoreCase))
             {
@@ -313,7 +360,7 @@ public partial class Form1 : KryptonForm
                 edit.Enabled = false;
                 edit.Click += async (_, _) => await EditCatalogRecordAsync();
                 _editCatalogButton = edit;
-                actions.Controls.Add(edit);
+                _recordActions!.Controls.Add(edit);
             }
             if (_api is not null && page.Equals("Suppliers", StringComparison.OrdinalIgnoreCase))
             {
@@ -329,7 +376,7 @@ public partial class Form1 : KryptonForm
                 edit.Enabled = false;
                 edit.Click += async (_, _) => await EditSupplierAsync();
                 _editSupplierButton = edit;
-                actions.Controls.Add(edit);
+                _recordActions!.Controls.Add(edit);
             }
             if (_api is not null && page.Equals("Inventory", StringComparison.OrdinalIgnoreCase))
             {
@@ -345,14 +392,16 @@ public partial class Form1 : KryptonForm
                 edit.Enabled = false;
                 edit.Click += async (_, _) => await EditStockItemAsync();
                 _editStockItemButton = edit;
-                actions.Controls.Add(edit);
+                _recordActions!.Controls.Add(edit);
             }
             if (_api is not null && page.Equals("Inventory", StringComparison.OrdinalIgnoreCase))
             {
                 var movement = CreateSecondaryButton("Record movement…");
                 movement.Margin = new Padding(8, 0, 0, 0);
+                movement.Enabled = false;
+                _movementButton = movement;
                 movement.Click += async (_, _) => await RecordStockMovementAsync();
-                actions.Controls.Add(movement);
+                _recordActions!.Controls.Add(movement);
             }
             if (_api is not null && page.Equals("Work assignments", StringComparison.OrdinalIgnoreCase))
             {
@@ -366,7 +415,7 @@ public partial class Form1 : KryptonForm
                 changeStatus.Enabled = false;
                 changeStatus.Click += async (_, _) => await ChangeAssignmentStatusAsync();
                 _changeAssignmentStatusButton = changeStatus;
-                actions.Controls.Add(changeStatus);
+                _recordActions!.Controls.Add(changeStatus);
             }
             if (_api is not null && page.Equals("Positions", StringComparison.OrdinalIgnoreCase))
             {
@@ -380,7 +429,7 @@ public partial class Form1 : KryptonForm
                 edit.Enabled = false;
                 edit.Click += async (_, _) => await EditPositionAsync();
                 _editPositionButton = edit;
-                actions.Controls.Add(edit);
+                _recordActions!.Controls.Add(edit);
             }
             if (_api is not null && page.Equals("Organization", StringComparison.OrdinalIgnoreCase))
             {
@@ -394,14 +443,14 @@ public partial class Form1 : KryptonForm
                 edit.Enabled = false;
                 edit.Click += async (_, _) => await EditEmployeeAsync();
                 _editEmployeeButton = edit;
-                actions.Controls.Add(edit);
+                _recordActions!.Controls.Add(edit);
 
                 var changeStatus = CreateSecondaryButton("Change status");
                 changeStatus.Margin = new Padding(8, 0, 0, 0);
                 changeStatus.Enabled = false;
                 changeStatus.Click += async (_, _) => await ChangeEmployeeStatusAsync();
                 _changeEmployeeStatusButton = changeStatus;
-                actions.Controls.Add(changeStatus);
+                _recordActions!.Controls.Add(changeStatus);
             }
             if (_api is not null && page.Equals("Procurement", StringComparison.OrdinalIgnoreCase))
             {
@@ -414,8 +463,10 @@ public partial class Form1 : KryptonForm
             {
                 var manage = CreateSecondaryButton("Manage selected…");
                 manage.Margin = new Padding(8, 0, 0, 0);
+                manage.Enabled = false;
+                _manageOrderButton = manage;
                 manage.Click += async (_, _) => await ManagePurchaseOrderAsync();
-                actions.Controls.Add(manage);
+                _recordActions!.Controls.Add(manage);
             }
         }
         header.Controls.Add(actions, 1, 0);
@@ -602,6 +653,23 @@ public partial class Form1 : KryptonForm
 
         var grid = CreateGrid();
         _currentGrid = grid;
+        grid.SelectionChanged += (_, _) =>
+        {
+            if (_currentGrid != grid || grid.IsDisposed) return;
+            var id = GetSelectedGridRecordId();
+            if (_recordSelection is { IsDisposed: false })
+            {
+                var name = GetSelectedGridValue("name") ?? GetSelectedGridValue("title") ??
+                    GetSelectedGridValue("displayName") ?? GetSelectedGridValue("orderNumber") ??
+                    GetSelectedGridValue("sku") ?? GetSelectedGridValue("version") ?? id?.ToString("D");
+                _recordSelection.Text = id.HasValue ? "RECORD ACTIONS  ·  " + (name is { Length: > 65 } ? name[..65] + "…" : name ?? id.Value.ToString("D")) : "SELECT A RECORD";
+            }
+            if (_openEstimateButton is { IsDisposed: false }) _openEstimateButton.Enabled = id.HasValue;
+            if (_movementButton is { IsDisposed: false }) _movementButton.Enabled = id.HasValue;
+            if (_manageOrderButton is { IsDisposed: false }) _manageOrderButton.Enabled = id.HasValue;
+        };
+        if (isEstimates)
+            grid.CellDoubleClick += async (_, args) => { if (args.RowIndex >= 0) await OpenSelectedEstimateAsync(); };
         if (page.Equals("Projects", StringComparison.OrdinalIgnoreCase))
         {
             grid.SelectionChanged += (_, _) =>
@@ -842,6 +910,14 @@ public partial class Form1 : KryptonForm
             MessageBox.Show(this, exception.Message, "Archive failed",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private async Task OpenSelectedEstimateAsync()
+    {
+        if (_api is null || GetSelectedGridRecordId() is not Guid id) return;
+        using var details = new EstimateDetailsDialog(_api, id);
+        details.ShowDialog(this);
+        await ShowPageAsync("Estimates");
     }
 
     private async Task CreateEstimateAsync()
@@ -1243,7 +1319,7 @@ public partial class Form1 : KryptonForm
 
     private static DataGridView CreateGrid()
     {
-        return new DataGridView
+        return DesktopAppearance.ConfigureGrid(new DataGridView
         {
             Dock = DockStyle.Fill, BackgroundColor = Color.White, BorderStyle = BorderStyle.None,
             GridColor = Color.FromArgb(232, 238, 231), EnableHeadersVisualStyles = false,
@@ -1261,7 +1337,7 @@ public partial class Form1 : KryptonForm
             RowHeadersVisible = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
             AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells, ReadOnly = true, AllowUserToAddRows = false,
             AllowUserToDeleteRows = false, MultiSelect = false, SelectionMode = DataGridViewSelectionMode.FullRowSelect
-        };
+        });
     }
 
     private static DataGridView? FindFirstGrid(Control control)
@@ -1369,6 +1445,7 @@ public partial class Form1 : KryptonForm
     {
         var button = new KryptonButton { Height = 40, ButtonStyle = ButtonStyle.Standalone, Cursor = Cursors.Hand };
         button.Values.Text = label;
+        button.Width = Math.Max(118, TextRenderer.MeasureText(label, new Font("Segoe UI Semibold", 10f)).Width + 32);
         ConfigurePrimaryButton(button, label);
         return button;
     }
@@ -1377,6 +1454,7 @@ public partial class Form1 : KryptonForm
     {
         var button = new KryptonButton { Height = 36, ButtonStyle = ButtonStyle.Standalone, Cursor = Cursors.Hand };
         button.Values.Text = label;
+        button.Width = Math.Max(112, TextRenderer.MeasureText(label, new Font("Segoe UI Semibold", 10f)).Width + 30);
         button.StateCommon.Back.Color1 = Color.White;
         button.StateCommon.Back.Color2 = Color.White;
         button.StateCommon.Border.Color1 = Color.FromArgb(217, 227, 216);
