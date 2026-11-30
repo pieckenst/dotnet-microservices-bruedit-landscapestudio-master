@@ -10,7 +10,7 @@
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Warning))
 {
-    <div class="alert alert-warning" role="status"><strong>@Text["Some data is unavailable."]</strong> @Model.Warning</div>
+    <div class="alert alert-warning" role="status"><strong>@Text["Some data is unavailable."]</strong> @Text[Model.Warning!]</div>
 }
 <section class="tv-launcher" aria-label="@Text["Workspace"]">
     <a class="launcher-tile launcher-featured" asp-controller="Projects" asp-action="Index"><span aria-hidden="true">▦</span><strong>@Text["Projects"]</strong><small>@Text["Project workspace"]</small></a>

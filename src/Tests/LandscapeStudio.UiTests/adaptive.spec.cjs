@@ -111,3 +111,19 @@ test('blocked storage keeps selected mode and reports save failure', async ({pag
     await expect(page.locator('html')).toHaveAttribute('data-screen','tv');
     await expect(page.locator('#screen-mode-warning')).toBeVisible();
 });
+
+test('TV record titles and descriptions occupy the full card width', async ({page}) => {
+    await page.setViewportSize({width:1920,height:1080});
+    await page.locator('#screen-mode').selectOption('tv');
+    const card = page.locator('table tbody').first();
+    const title = card.locator('[data-label="Name"]');
+    const description = card.locator('[data-label="Description"]');
+    await expect(title).toHaveAttribute('data-card-span','full');
+    await expect(description).toHaveAttribute('data-card-span','full');
+    await expect.poll(async () => {
+        const [c,d] = await Promise.all([card.boundingBox(),description.boundingBox()]);
+        return d.width/c.width;
+    }).toBeGreaterThan(.85);
+    await expect(description).toHaveCSS('word-break','normal');
+    await expect(description).toHaveCSS('overflow-wrap','break-word');
+});

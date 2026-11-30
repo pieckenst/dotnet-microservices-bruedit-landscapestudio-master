@@ -20,7 +20,7 @@
         <div class="auth-card-heading"><span class="mini-kicker">@Text["Welcome back"]</span><h2>@Text["Sign in to your studio"]</h2><p>@Text["Use your Landscape Studio Identity account."]</p></div>
         @if (TempData["AuthMessage"] is string authMessage)
         {
-            <div class="auth-note">@authMessage</div>
+            <div class="auth-note">@Text[authMessage]</div>
         }
         <form asp-action="Login" asp-controller="Auth" method="post" class="form-stack">
             @Html.AntiForgeryToken()

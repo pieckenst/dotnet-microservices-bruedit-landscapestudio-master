@@ -2,18 +2,18 @@
 @model WorkAssignmentListViewModel
 @{
     ViewData["Title"] = "Work assignments";
-    ViewData["Section"] = "Organization / Work assignments";
+    ViewData["Section"] = Text["Organization"] + " / " + Text["Work assignments"];
 }
 <div class="page-heading page-heading-compact">
-    <div><span class="eyebrow"><span class="eyebrow-line"></span> ORGANIZATION</span><h1>Work assignments <span>by project.</span></h1><p>Assign an active employee or brigade to a project and track the planned work period.</p></div>
+    <div><span class="eyebrow"><span class="eyebrow-line"></span> @Text["ORGANIZATION"]</span><h1>@Text["Work assignments"]</h1><p>@Text["Assign an active employee or brigade to a project and track the planned work period."]</p></div>
     <a class="button button-primary" asp-action="CreateAssignment">＋ @Text["New assignment"]</a>
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
-    <div class="alert alert-error" role="alert">@Model.Error</div>
+    <div class="alert alert-error" role="alert">@Text[Model.Error!]</div>
 }
 <section class="surface-card">
-    <div class="section-heading section-heading-table"><div><span class="mini-kicker">WORKFORCE SCHEDULE</span><h2>Assignments</h2><p>@Model.Items.Count.ToString("N0") assignment(s) returned by Organization.</p></div></div>
+    <div class="section-heading section-heading-table"><div><span class="mini-kicker">@Text["WORKFORCE SCHEDULE"]</span><h2>@Text["Assignments"]</h2><p>@string.Format(Text["{0} assignment(s) returned by Organization."], Model.Items.Count.ToString("N0"))</p></div></div>
     @if (Model.Items.Count > 0)
     {
         <div class="table-wrap"><table><thead><tr><th>@Text["Project"]</th><th>@Text["Assigned to"]</th><th>@Text["Assignment"]</th><th>@Text["Start"]</th><th>@Text["End"]</th><th>@Text["Status"]</th><th>@Text["Notes"]</th></tr></thead><tbody>
@@ -49,6 +49,6 @@
     }
     else if (string.IsNullOrWhiteSpace(Model.Error))
     {
-        <div class="empty-state"><span class="empty-illustration">♙</span><h3>No work assignments yet</h3><p>Choose a project and assign an employee or brigade to get started.</p><a class="button button-secondary" asp-action="CreateAssignment">Create first assignment</a></div>
+        <div class="empty-state"><span class="empty-illustration">♙</span><h3>@Text["No work assignments yet"]</h3><p>@Text["Choose a project and assign an employee or brigade to get started."]</p><a class="button button-secondary" asp-action="CreateAssignment">@Text["Create first assignment"]</a></div>
     }
 </section>

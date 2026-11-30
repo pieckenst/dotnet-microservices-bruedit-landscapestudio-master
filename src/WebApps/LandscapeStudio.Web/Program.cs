@@ -7,7 +7,11 @@ using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog(SeriLogger.Configure);
-builder.Services.AddControllersWithViews(options => options.Filters.Add<SessionAuthorizationFilter>());
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add<SessionAuthorizationFilter>();
+    options.Filters.Add<LocalizedValidationFilter>();
+});
 builder.Services.AddSingleton<IUiTextLocalizer, UiTextLocalizer>();
 builder.Services.Configure<RequestLocalizationOptions>(options =>
 {

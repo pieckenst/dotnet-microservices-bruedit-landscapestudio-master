@@ -60,3 +60,48 @@ test('real MVC login, mobile records and antiforgery-protected create/edit', asy
     await expect(page.locator('.tv-launcher')).toBeVisible();
     await expect(page.locator('#screen-mode')).toHaveValue('tv');
 });
+
+test('real MVC forms and inventory headers are localized in Russian and Belarusian', async ({page,context}) => {
+    test.skip(!base || !user || !password, 'Requires the isolated test stack.');
+    test.setTimeout(120000);
+    const url = path => new URL(path,base).href;
+    await page.goto(url('/Auth/Login'));
+    await page.locator('#UserName').fill(user);
+    await page.locator('#Password').fill(password);
+    await page.locator('form.form-stack button[type=submit]').click();
+    await expect(page.locator('#screen-mode')).toBeVisible({timeout:30000});
+    const locales = [
+        {lang:'ru', client:'Данные клиента', position:'Описание должности', project:'Данные проекта',
+         estimate:'Данные сметы', assignment:'Проект и исполнитель', order:'Данные заказа', delivery:'Данные поставки',
+         stock:'Количество на складе', required:'Укажите имя клиента.'},
+        {lang:'be', client:'Даныя кліента', position:'Апісанне пасады', project:'Даныя праекта',
+         estimate:'Даныя каштарысу', assignment:'Праект і выканаўца', order:'Даныя заказу', delivery:'Даныя пастаўкі',
+         stock:'Колькасць на складзе', required:'Пазначце імя кліента.'}
+    ];
+    for (const locale of locales) {
+        await context.addCookies([{name:'.AspNetCore.Culture',value:encodeURIComponent('c='+locale.lang+'|uic='+locale.lang),url:base}]);
+        for (const [route,heading] of [
+            ['/Operations/Create?resource=clients',locale.client],
+            ['/Operations/Create?resource=positions',locale.position],
+            ['/Projects/Create',locale.project],
+            ['/Estimates/Create',locale.estimate],
+            ['/Organization/CreateAssignment',locale.assignment],
+            ['/Procurement/CreateOrder',locale.order],
+            ['/Procurement/CreateDelivery',locale.delivery]
+        ]) {
+            await page.goto(url(route));
+            await expect(page.locator('html')).toHaveAttribute('lang',locale.lang);
+            await expect(page.locator('.form-section-heading h2').first()).toHaveText(heading);
+        }
+        await page.goto(url('/Operations/Index?resource=stock-items'));
+        await expect(page.locator('th[data-field="Quantity On Hand"]')).toHaveText(locale.stock);
+        await page.goto(url('/Operations/Create?resource=clients'));
+        const form=page.locator('form.form-workspace');
+        const action=await form.evaluate(el=>el.action);
+        const token=await form.locator('input[name=__RequestVerificationToken]').first().inputValue();
+        const invalid=await page.request.post(action,{form:{Resource:'clients',Name:'',__RequestVerificationToken:token}});
+        const html = await invalid.text();
+        const rendered = await page.evaluate(source => new DOMParser().parseFromString(source,'text/html').body.textContent, html);
+        expect(rendered).toContain(locale.required);
+    }
+});
