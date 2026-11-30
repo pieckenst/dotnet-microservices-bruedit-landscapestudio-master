@@ -11,9 +11,9 @@
     var lowStock = Model.StockItems.Count(x => x.IsBelowReorderLevel);
 }
 <div class="page-heading page-heading-compact procurement-heading">
-    <div><span class="eyebrow"><span class="eyebrow-line"></span> SUPPLY CHAIN</span><h1>Procurement <span>workspace.</span></h1><p>Manage suppliers, purchasing, receipts and inventory from one connected operational view.</p></div>
+    <div><span class="eyebrow"><span class="eyebrow-line"></span> @Text["SUPPLY CHAIN"]</span><h1>@Text["Procurement"]</h1><p>@Text["Manage suppliers, purchasing, receipts and inventory from one connected operational view."]</p></div>
     <div class="heading-actions">
-        <a class="button button-quiet" asp-controller="Operations" asp-action="Index" asp-route-resource="suppliers">Manage suppliers</a>
+        <a class="button button-quiet" asp-controller="Operations" asp-action="Index" asp-route-resource="suppliers">@Text["Manage suppliers"]</a>
         <a class="button button-primary" asp-action="CreateOrder">＋ @Text["New purchase order"]</a>
     </div>
 </div>
@@ -22,20 +22,20 @@
     <div class="alert alert-warning" role="status">@Model.Error</div>
 }
 <section class="metric-grid procurement-metrics">
-    <article class="metric-card metric-card-featured"><div class="metric-top"><span class="metric-label">PURCHASE ORDERS</span><span class="metric-symbol">▣</span></div><div class="metric-value">@Model.Orders.Count.ToString("N0")</div><div class="metric-note">Latest 50 orders</div><div class="metric-bottom">@submitted submitted for approval</div></article>
-    <article class="metric-card"><div class="metric-top"><span class="metric-label">IN PROGRESS</span><span class="metric-symbol metric-symbol-muted">↗</span></div><div class="metric-value">@activeOrders.ToString("N0")</div><div class="metric-note">Approved or partially received</div><div class="metric-bottom">Pending fulfilment</div></article>
-    <article class="metric-card"><div class="metric-top"><span class="metric-label">LOW STOCK</span><span class="metric-symbol metric-symbol-muted">!</span></div><div class="metric-value">@lowStock.ToString("N0")</div><div class="metric-note">At or below reorder level</div><div class="metric-bottom">Across @Model.StockItems.Count.ToString("N0") stock items</div></article>
-    <article class="metric-card"><div class="metric-top"><span class="metric-label">DELIVERIES</span><span class="metric-symbol metric-symbol-muted">⇢</span></div><div class="metric-value">@Model.Deliveries.Count.ToString("N0")</div><div class="metric-note">Scheduled supplier deliveries</div><div class="metric-bottom">@Model.Deliveries.Count(x => x.Status is 0 or 1 or 2 or 4) active</div></article>
+    <article class="metric-card metric-card-featured"><div class="metric-top"><span class="metric-label">@Text["PURCHASE ORDERS"]</span><span class="metric-symbol">▣</span></div><div class="metric-value">@Model.Orders.Count.ToString("N0")</div><div class="metric-note">@Text["Latest 50 orders"]</div><div class="metric-bottom">@string.Format(Text["{0} submitted for approval"], submitted)</div></article>
+    <article class="metric-card"><div class="metric-top"><span class="metric-label">@Text["IN PROGRESS"]</span><span class="metric-symbol metric-symbol-muted">↗</span></div><div class="metric-value">@activeOrders.ToString("N0")</div><div class="metric-note">@Text["Approved or partially received"]</div><div class="metric-bottom">@Text["Pending fulfilment"]</div></article>
+    <article class="metric-card"><div class="metric-top"><span class="metric-label">@Text["LOW STOCK"]</span><span class="metric-symbol metric-symbol-muted">!</span></div><div class="metric-value">@lowStock.ToString("N0")</div><div class="metric-note">@Text["At or below reorder level"]</div><div class="metric-bottom">@string.Format(Text["Across {0} stock items"], Model.StockItems.Count.ToString("N0"))</div></article>
+    <article class="metric-card"><div class="metric-top"><span class="metric-label">@Text["DELIVERIES"]</span><span class="metric-symbol metric-symbol-muted">⇢</span></div><div class="metric-value">@Model.Deliveries.Count.ToString("N0")</div><div class="metric-note">@Text["Scheduled supplier deliveries"]</div><div class="metric-bottom">@string.Format(Text["{0} active"], Model.Deliveries.Count(x => x.Status is 0 or 1 or 2 or 4))</div></article>
 </section>
 
 <section class="surface-card procurement-panel">
     <div class="section-heading section-heading-table">
-        <div><span class="mini-kicker">PURCHASING</span><h2>@Text["Purchase orders"]</h2><p>Submit, approve and receive order lines without leaving the workspace.</p></div>
-        <a class="text-link" asp-action="CreateOrder">Create order <span>↗</span></a>
+        <div><span class="mini-kicker">@Text["PURCHASING"]</span><h2>@Text["Purchase orders"]</h2><p>@Text["Submit, approve and receive order lines without leaving the workspace."]</p></div>
+        <a class="text-link" asp-action="CreateOrder">@Text["Create order"] <span>↗</span></a>
     </div>
     @if (Model.Orders.Count == 0)
     {
-        <div class="empty-state"><span class="empty-illustration">▣</span><h3>No purchase orders yet</h3><p>Create the first purchase order and start tracking supplier fulfilment and material receipts.</p><a class="button button-primary" asp-action="CreateOrder">Create purchase order</a></div>
+        <div class="empty-state"><span class="empty-illustration">▣</span><h3>@Text["No purchase orders yet"]</h3><p>@Text["Create the first purchase order and start tracking supplier fulfilment and material receipts."]</p><a class="button button-primary" asp-action="CreateOrder">@Text["Create purchase order"]</a></div>
     }
     else
     {
@@ -68,7 +68,7 @@
                         }
                         @if (order.Status is 2 or 3)
                         {
-                            <a class="button button-small button-quiet" asp-action="CreateDelivery" title="Schedule a supplier delivery">@Text["Schedule delivery"]</a>
+                            <a class="button button-small button-quiet" asp-action="CreateDelivery" title="@Text["Schedule a supplier delivery"]">@Text["Schedule delivery"]</a>
                         }
                     </div>
                 </div></td>
@@ -76,30 +76,30 @@
             }
             <tr class="order-lines-row"><td colspan="6">
                 <details class="order-lines">
-                    <summary>View line items and receive quantities <span>@order.Lines.Count item(s)</span></summary>
+                    <summary>@Text["View line items and receive quantities"] <span>@order.Lines.Count item(s)</span></summary>
                     <div class="order-line-list">
                     @foreach (var line in order.Lines)
                     {
                         var remaining = Math.Max(0, line.Quantity - line.ReceivedQuantity);
                         <div class="order-line">
                             <div class="order-line-main"><strong>@line.Description</strong><small>@ItemType(line.ItemType) · @line.UnitSymbol · @line.UnitPrice.ToString("N2") per unit</small></div>
-                            <div class="order-line-quantity"><strong>@line.ReceivedQuantity.ToString("0.###") / @line.Quantity.ToString("0.###")</strong><small>received</small></div>
+                            <div class="order-line-quantity"><strong>@line.ReceivedQuantity.ToString("0.###") / @line.Quantity.ToString("0.###")</strong><small>@Text["received"]</small></div>
                             @if (order.Status is 2 or 3 && remaining > 0)
                             {
                                 <form asp-action="ReceiveLine" method="post" class="receive-line-form">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@order.Id" />
                                     <input type="hidden" name="lineId" value="@line.Id" />
-                                    <label class="sr-only" for="qty-@line.Id">Quantity received</label>
+                                    <label class="sr-only" for="qty-@line.Id">@Text["Quantity received"]</label>
                                     <input id="qty-@line.Id" name="quantity" type="number" min="0.001" max="@remaining.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="0.001" value="@remaining.ToString(System.Globalization.CultureInfo.InvariantCulture)" required />
-                                    <label class="sr-only" for="date-@line.Id">Received date</label>
+                                    <label class="sr-only" for="date-@line.Id">@Text["Received date"]</label>
                                     <input id="date-@line.Id" name="receivedDate" type="date" value="@DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd")" required />
                                     <button class="button button-small button-primary" type="submit">@Text["Record receipt"]</button>
                                 </form>
                             }
                             else if (remaining <= 0)
                             {
-                                <span class="receipt-complete">Fully received</span>
+                                <span class="receipt-complete">@Text["Fully received"]</span>
                             }
                         </div>
                     }
@@ -113,26 +113,26 @@
 
 <div class="procurement-lower-grid">
     <section class="surface-card procurement-panel">
-        <div class="section-heading section-heading-table"><div><span class="mini-kicker">INVENTORY CONTROL</span><h2>Stock at a glance</h2><p>Live quantity and reorder thresholds.</p></div><a class="text-link" asp-controller="Operations" asp-action="Index" asp-route-resource="stock-items">All stock <span>↗</span></a></div>
+        <div class="section-heading section-heading-table"><div><span class="mini-kicker">@Text["INVENTORY CONTROL"]</span><h2>@Text["Stock at a glance"]</h2><p>@Text["Live quantity and reorder thresholds."]</p></div><a class="text-link" asp-controller="Operations" asp-action="Index" asp-route-resource="stock-items">@Text["All stock"] <span>↗</span></a></div>
         @if (Model.StockItems.Count == 0)
         {
-            <div class="compact-empty"><strong>No stock records</strong><p>Add stock items in the inventory workspace.</p></div>
+            <div class="compact-empty"><strong>@Text["No stock records"]</strong><p>@Text["Add stock items in the inventory workspace."]</p></div>
         }
         else
         {
             <div class="stock-list">
             @foreach (var item in Model.StockItems.OrderByDescending(x => x.IsBelowReorderLevel).ThenBy(x => x.Sku).Take(10))
             {
-                <div class="stock-list-item"><span class="stock-indicator @(item.IsBelowReorderLevel ? "stock-indicator-low" : "")"></span><div class="stock-item-copy"><strong>@item.Sku</strong><small>@item.Description · @item.StorageLocation</small></div><div class="stock-values"><strong>@item.QuantityOnHand.ToString("0.###") @item.UnitSymbol</strong><small>reorder at @item.ReorderLevel.ToString("0.###")</small></div><span class="stock-state @(item.IsBelowReorderLevel ? "stock-state-low" : "")">@(item.IsBelowReorderLevel ? "Reorder" : "In stock")</span></div>
+                <div class="stock-list-item"><span class="stock-indicator @(item.IsBelowReorderLevel ? "stock-indicator-low" : "")"></span><div class="stock-item-copy"><strong>@item.Sku</strong><small>@item.Description · @item.StorageLocation</small></div><div class="stock-values"><strong>@item.QuantityOnHand.ToString("0.###") @item.UnitSymbol</strong><small>@Text["reorder at"] @item.ReorderLevel.ToString("0.###")</small></div><span class="stock-state @(item.IsBelowReorderLevel ? "stock-state-low" : "")">@(item.IsBelowReorderLevel ? "Reorder" : "In stock")</span></div>
             }
             </div>
         }
     </section>
     <section class="surface-card procurement-panel">
-        <div class="section-heading section-heading-table"><div><span class="mini-kicker">LOGISTICS</span><h2>@Text["Supplier deliveries"]</h2><p>Inbound deliveries associated with approved orders.</p></div><a class="text-link" asp-action="CreateDelivery">Schedule <span>↗</span></a></div>
+        <div class="section-heading section-heading-table"><div><span class="mini-kicker">@Text["LOGISTICS"]</span><h2>@Text["Supplier deliveries"]</h2><p>@Text["Inbound deliveries associated with approved orders."]</p></div><a class="text-link" asp-action="CreateDelivery">@Text["Schedule"] <span>↗</span></a></div>
         @if (Model.Deliveries.Count == 0)
         {
-            <div class="compact-empty"><strong>No deliveries scheduled</strong><p>Schedule a delivery from an approved purchase order.</p></div>
+            <div class="compact-empty"><strong>@Text["No deliveries scheduled"]</strong><p>@Text["Schedule a delivery from an approved purchase order."]</p></div>
         }
         else
         {

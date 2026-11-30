@@ -76,7 +76,7 @@
                 </form>
                 <form asp-action="DeleteAddress" asp-route-id="@address.Id" method="post" class="address-delete-form">
                     @Html.AntiForgeryToken()
-                    <button class="button button-danger button-small" type="submit" onclick="return confirm('@Text["Delete this saved address?"]');">@Text["Delete address"]</button>
+                    <button class="button button-danger button-small" type="submit" data-confirm="@Text["Delete this saved address?"]" onclick="return confirm(this.dataset.confirm);">@Text["Delete address"]</button>
                 </form>
             </article>
         }

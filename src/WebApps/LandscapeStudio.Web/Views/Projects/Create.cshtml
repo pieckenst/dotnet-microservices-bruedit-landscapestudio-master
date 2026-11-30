@@ -4,7 +4,7 @@
     var editId = ViewData["EditId"] is Guid value ? value : Guid.Empty;
     var isEdit = editId != Guid.Empty;
     ViewData["Title"] = isEdit ? "Edit project" : "New project";
-    ViewData["Section"] = isEdit ? "Projects / Edit" : "Projects / New";
+    ViewData["Section"] = Text["Projects"] + " / " + Text[isEdit ? "Edit record" : "New record"];
 }
 <div class="page-heading page-heading-compact">
     <div><span class="eyebrow"><span class="eyebrow-line"></span> @Text["PROJECT WORKSPACE"]</span><h1>@Text[isEdit ? "Edit project" : "New project"]</h1><p>@Text["Choose an existing client and land plot. The service validates the references before saving."]</p></div>

@@ -2,29 +2,29 @@
 @model EstimateDetailsViewModel
 @{
     ViewData["Title"] = "Estimate";
-    ViewData["Section"] = "Estimates / Details";
+    ViewData["Section"] = Text["Estimates"] + " / " + Text["Details"];
     var estimate = Model.Estimate;
     var status = estimate is null ? "Unknown" : EnumLabel(estimate.Status, new[] { "Draft", "Submitted", "Approved", "Rejected", "Superseded" });
     var canEdit = status == "Draft";
 }
 <div class="page-heading page-heading-compact">
-    <div><span class="eyebrow"><span class="eyebrow-line"></span> ESTIMATE DETAIL</span><h1>@(estimate?.Version ?? "Estimate") <span>review.</span></h1><p>@(Model.Project is null ? "Project details could not be resolved." : Model.Project.ProjectNumber + " — " + Model.Project.Name)</p></div>
-    <a class="button button-quiet" asp-action="Index" asp-route-projectId="@estimate?.ProjectId">← Back to estimates</a>
+    <div><span class="eyebrow"><span class="eyebrow-line"></span> @Text["ESTIMATE DETAIL"]</span><h1>@Text["Estimate"] — @(estimate?.Version ?? "—")</h1><p>@(Model.Project is null ? Text["Project details could not be resolved."] : Model.Project.ProjectNumber + " — " + Model.Project.Name)</p></div>
+    <a class="button button-quiet" asp-action="Index" asp-route-projectId="@estimate?.ProjectId">← @Text["Back to estimates"]</a>
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
-    <div class="alert alert-error" role="alert"><strong>Estimate operation failed.</strong> @Model.Error</div>
+    <div class="alert alert-error" role="alert"><strong>@Text["Estimate operation failed."]</strong> @Model.Error</div>
 }
 @if (estimate is not null)
 {
     <section class="metric-grid estimate-metric-grid">
-        <article class="metric-card"><div class="metric-top"><span class="metric-label">ESTIMATE STATUS</span><span class="metric-symbol metric-symbol-muted">◷</span></div><div class="estimate-status-value">@Text[status]</div><div class="metric-note">Lifecycle status returned by Project API</div><div class="metric-bottom">Version @estimate.Version</div></article>
-        <article class="metric-card"><div class="metric-top"><span class="metric-label">ESTIMATED TOTAL</span><span class="metric-symbol metric-symbol-muted">≋</span></div><div class="metric-value">@estimate.EstimatedTotal.ToString("N2")</div><div class="metric-note">Sum of line-item sell prices</div><div class="metric-bottom">@estimate.LineItems.Count.ToString("N0") line items</div></article>
-        <article class="metric-card"><div class="metric-top"><span class="metric-label">ESTIMATED COST</span><span class="metric-symbol metric-symbol-muted">◈</span></div><div class="metric-value">@(estimate.EstimatedCost?.ToString("N2") ?? "—")</div><div class="metric-note">Cost values where supplied</div><div class="metric-bottom">No assumed currency</div></article>
-        <article class="metric-card"><div class="metric-top"><span class="metric-label">CREATED</span><span class="metric-symbol metric-symbol-muted">▦</span></div><div class="estimate-date-value">@estimate.CreatedDate.ToString("dd MMM yyyy")</div><div class="metric-note">Last modified</div><div class="metric-bottom">@(estimate.LastModifiedDate?.ToString("dd MMM yyyy") ?? "Not modified")</div></article>
+        <article class="metric-card"><div class="metric-top"><span class="metric-label">@Text["ESTIMATE STATUS"]</span><span class="metric-symbol metric-symbol-muted">◷</span></div><div class="estimate-status-value">@Text[status]</div><div class="metric-note">@Text["Lifecycle status returned by Project API"]</div><div class="metric-bottom">Version @estimate.Version</div></article>
+        <article class="metric-card"><div class="metric-top"><span class="metric-label">@Text["ESTIMATED TOTAL"]</span><span class="metric-symbol metric-symbol-muted">≋</span></div><div class="metric-value">@estimate.EstimatedTotal.ToString("N2")</div><div class="metric-note">@Text["Sum of line-item sell prices"]</div><div class="metric-bottom">@estimate.LineItems.Count.ToString("N0") line items</div></article>
+        <article class="metric-card"><div class="metric-top"><span class="metric-label">@Text["ESTIMATED COST"]</span><span class="metric-symbol metric-symbol-muted">◈</span></div><div class="metric-value">@(estimate.EstimatedCost?.ToString("N2") ?? "—")</div><div class="metric-note">@Text["Cost values where supplied"]</div><div class="metric-bottom">@Text["No assumed currency"]</div></article>
+        <article class="metric-card"><div class="metric-top"><span class="metric-label">@Text["CREATED"]</span><span class="metric-symbol metric-symbol-muted">▦</span></div><div class="estimate-date-value">@estimate.CreatedDate.ToString("dd MMM yyyy")</div><div class="metric-note">@Text["Last modified"]</div><div class="metric-bottom">@(estimate.LastModifiedDate?.ToString("dd MMM yyyy") ?? Text["Not modified"])</div></article>
     </section>
     <section class="surface-card">
-        <div class="section-heading section-heading-table"><div><span class="mini-kicker">ESTIMATE CONTENT</span><h2>@Text["Line items"]</h2><p>Sell prices determine the total; optional cost values are used for cost reporting.</p></div></div>
+        <div class="section-heading section-heading-table"><div><span class="mini-kicker">@Text["ESTIMATE CONTENT"]</span><h2>@Text["Line items"]</h2><p>@Text["Sell prices determine the total; optional cost values are used for cost reporting."]</p></div></div>
         @if (estimate.LineItems.Count > 0)
         {
             <div class="table-wrap"><table><thead><tr><th>@Text["Type"]</th><th>@Text["Description"]</th><th>@Text["Quantity"]</th><th>@Text["Unit"]</th><th>@Text["Unit price"]</th><th>@Text["Line total"]</th><th>@Text["Cost"]</th></tr></thead><tbody>
@@ -36,7 +36,7 @@
         }
         else
         {
-            <div class="empty-state"><span class="empty-illustration">≋</span><h3>No line items yet</h3><p>Add the work and material lines that make up this estimate before submitting it.</p></div>
+            <div class="empty-state"><span class="empty-illustration">≋</span><h3>@Text["No line items yet"]</h3><p>@Text["Add the work and material lines that make up this estimate before submitting it."]</p></div>
         }
     </section>
     @if (canEdit)
@@ -52,7 +52,7 @@
                 }
                 <div class="form-grid">
                     <div class="field field-full">
-                        <label for="CatalogItemId">Catalog source (optional)</label>
+                        <label for="CatalogItemId">@Text["Catalog source (optional)"]</label>
                         <select id="CatalogItemId" name="CatalogItemId">
                             <option value="">@Text["Custom estimate line — no Catalog link"]</option>
                             @foreach (var option in Model.CatalogItems)
@@ -67,9 +67,9 @@
                                 </option>
                             }
                         </select>
-                        <small>Selecting a Catalog item fills the line type, description, unit and default sell price. The estimate retains a snapshot of its own price and text.</small>
+                        <small>@Text["Selecting a Catalog item fills the line type, description, unit and default sell price. The estimate retains a snapshot of its own price and text."]</small>
                     </div>
-                    <div class="field"><label for="ItemType">Line type</label><select id="ItemType" name="ItemType">
+                    <div class="field"><label for="ItemType">@Text["Line type"]</label><select id="ItemType" name="ItemType">
                         <option value="0" selected="@(Model.NewLineItem.ItemType == 0 ? "selected" : null)">@Text["Work"]</option>
                         <option value="1" selected="@(Model.NewLineItem.ItemType == 1 ? "selected" : null)">@Text["Material"]</option>
                         <option value="2" selected="@(Model.NewLineItem.ItemType == 2 ? "selected" : null)">@Text["Plant"]</option>
@@ -86,20 +86,20 @@
             </form>
         </section>
         <section class="surface-card form-section estimate-transition-section">
-            <div class="form-section-heading"><span class="form-step">↗</span><div><h2>Next step</h2><p>Submit this draft when its content is ready for review.</p></div></div>
+            <div class="form-section-heading"><span class="form-step">↗</span><div><h2>@Text["Next step"]</h2><p>@Text["Submit this draft when its content is ready for review."]</p></div></div>
             <div class="transition-actions">
-                <form asp-action="Submit" asp-route-id="@estimate.Id" method="post">@Html.AntiForgeryToken()<button class="button button-primary" type="submit" @(estimate.LineItems.Count == 0 ? "disabled" : "")>Submit for approval <span aria-hidden="true">→</span></button></form>
-                <span class="transition-note">After submission, the API controls which lifecycle transitions are allowed.</span>
+                <form asp-action="Submit" asp-route-id="@estimate.Id" method="post">@Html.AntiForgeryToken()<button class="button button-primary" type="submit" @(estimate.LineItems.Count == 0 ? "disabled" : "")>@Text["Submit for approval"] <span aria-hidden="true">→</span></button></form>
+                <span class="transition-note">@Text["After submission, the API controls which lifecycle transitions are allowed."]</span>
             </div>
         </section>
     }
     else if (status == "Submitted")
     {
         <section class="surface-card form-section estimate-transition-section">
-            <div class="form-section-heading"><span class="form-step">✓</span><div><h2>Review decision</h2><p>Record the approval decision through the Project API.</p></div></div>
+            <div class="form-section-heading"><span class="form-step">✓</span><div><h2>@Text["Review decision"]</h2><p>@Text["Record the approval decision through the Project API."]</p></div></div>
             <div class="transition-actions">
-                <form asp-action="Approve" asp-route-id="@estimate.Id" method="post">@Html.AntiForgeryToken()<button class="button button-primary" type="submit">Approve estimate</button></form>
-                <form asp-action="Reject" asp-route-id="@estimate.Id" method="post">@Html.AntiForgeryToken()<button class="button button-danger" type="submit">Reject estimate</button></form>
+                <form asp-action="Approve" asp-route-id="@estimate.Id" method="post">@Html.AntiForgeryToken()<button class="button button-primary" type="submit">@Text["Approve estimate"]</button></form>
+                <form asp-action="Reject" asp-route-id="@estimate.Id" method="post">@Html.AntiForgeryToken()<button class="button button-danger" type="submit">@Text["Reject estimate"]</button></form>
             </div>
         </section>
     }

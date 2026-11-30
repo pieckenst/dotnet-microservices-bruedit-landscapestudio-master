@@ -10,7 +10,7 @@
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
-    <div class="alert alert-error" role="alert"><strong>Estimate data unavailable.</strong> @Model.Error</div>
+    <div class="alert alert-error" role="alert"><strong>@Text["Estimate data unavailable."]</strong> @Model.Error</div>
 }
 <section class="surface-card estimate-filter-card">
     <form method="get" asp-action="Index" class="estimate-project-select">
@@ -21,7 +21,7 @@
 @if (Model.ProjectId.HasValue && Model.ProjectId.Value != Guid.Empty)
 {
     <section class="surface-card">
-        <div class="section-heading section-heading-table"><div><span class="mini-kicker">@Text["PROJECT ESTIMATE VERSIONS"]</span><h2>@Text["Estimate records"]</h2><p>@Model.TotalCount.ToString("N0") record(s) returned for this project.</p></div><a class="text-link" asp-action="Create" asp-route-projectId="@Model.ProjectId">@Text["Create version"] <span>→</span></a></div>
+        <div class="section-heading section-heading-table"><div><span class="mini-kicker">@Text["PROJECT ESTIMATE VERSIONS"]</span><h2>@Text["Estimate records"]</h2><p>@string.Format(Text["{0} record(s) returned for this project."], Model.TotalCount.ToString("N0"))</p></div><a class="text-link" asp-action="Create" asp-route-projectId="@Model.ProjectId">@Text["Create version"] <span>→</span></a></div>
         @if (Model.Estimates.Count > 0)
         {
             <div class="table-wrap"><table><thead><tr><th>@Text["Version"]</th><th>@Text["Status"]</th><th>@Text["Line items"]</th><th>@Text["Estimated total"]</th><th>@Text["Estimated cost"]</th><th>@Text["Created"]</th></tr></thead><tbody>
