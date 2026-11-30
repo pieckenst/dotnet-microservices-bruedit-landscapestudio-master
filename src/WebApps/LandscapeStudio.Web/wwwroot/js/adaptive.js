@@ -24,7 +24,20 @@
         if (nav) nav.inert = drawer() && !open;
         if (page) page.inert = open;
         if (footer) footer.inert = open;
-        if (open) (nav?.querySelector("a.active") || nav?.querySelector("a"))?.focus({preventScroll:true});
+        if (open) {
+            // Visibility changes with the drawer transition. Defer focus until
+            // the browser has applied the open state; retry once if necessary.
+            const focusActive = () => {
+                if (root.dataset.navOpen !== "true" || !nav || nav.inert) return true;
+                const target = nav.querySelector("a.active") || nav.querySelector("a");
+                if (!target || nav.contains(document.activeElement)) return true;
+                target.focus({preventScroll:true});
+                return document.activeElement === target;
+            };
+            requestAnimationFrame(() => {
+                if (!focusActive()) setTimeout(focusActive, 260);
+            });
+        }
         else if (restore) toggle?.focus({preventScroll:true});
     };
     function prepareTable(table) {
