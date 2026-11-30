@@ -18,8 +18,7 @@ html[data-theme-resolved="dark"] {
     --ui-danger: #ffb4a9; --ui-danger-bg: #402824; --ui-focus: #a4eab0;
     --ui-muted: #a9bdaf; --ui-surface: #1c2a22; --ui-glass: rgba(20,33,26,.86);
 }
-html { scrollbar-width: thin; scrollbar-color: transparent transparent; }
-html:hover, html:focus-within { scrollbar-color: color-mix(in srgb, var(--ui-muted) 50%, transparent) transparent; }
+html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ui-muted) 25%, transparent) transparent; }
 .sidebar, .table-wrap, .resource-tabs, textarea { scrollbar-width: thin; scrollbar-color: transparent transparent; }
 .sidebar:hover, .sidebar:focus-within { scrollbar-color: #80ae91 transparent; }
 .table-wrap:hover, .table-wrap:focus-within, .resource-tabs:hover, textarea:focus { scrollbar-color: var(--ui-muted) transparent; }
@@ -161,7 +160,8 @@ html[data-screen="tv"] :is(.launcher-tile,.button,.main-nav a):focus-visible { o
 }
 html[data-nav-open="true"] .topbar { z-index:41; }
 html[data-nav-open="true"] .sidebar { top:var(--nav-top,4rem); }
-html[data-nav-open="true"] .app-main::after { content:""; position:fixed; inset:var(--nav-top,4rem) 0 0; background:#0a1a1190; z-index:19; pointer-events:none; }
+.navigation-scrim { display:none; }
+html[data-nav-open="true"] .navigation-scrim { display:block; position:fixed; inset:var(--nav-top,4rem) 0 0; border:0; border-radius:0; background:#07170fb5; backdrop-filter:blur(3px); z-index:39; cursor:default; }
 @media(prefers-reduced-motion:no-preference) {
     .sidebar { transition: transform .24s ease,visibility .24s ease,width .25s ease; }
     .app-main { transition:margin-left .25s ease; }
@@ -172,3 +172,18 @@ html[data-nav-open="true"] .app-main::after { content:""; position:fixed; inset:
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
 @media(forced-colors:active) { html,.sidebar,.table-wrap { scrollbar-color:auto; } .button,.launcher-tile,.record-actions { border:1px solid ButtonText; } }
+
+/* Organic lines and a restrained glass treatment borrow from console and editorial references. */
+.sidebar::before { content:""; pointer-events:none; position:absolute; inset:0; background:radial-gradient(ellipse at -28% 42%,transparent 42%,#9ddbaf13 42.3%,transparent 42.8%,transparent 52%,#9ddbaf0d 52.3%,transparent 53%); }
+.sidebar > * { position:relative; }
+html[data-screen="tv"] body { background:radial-gradient(ellipse at 87% -12%,color-mix(in srgb,var(--ui-accent) 27%,transparent),transparent 55%),radial-gradient(ellipse at 3% 70%,color-mix(in srgb,var(--ui-accent) 12%,transparent),transparent 40%),var(--canvas); }
+.launcher-tile::after { content:""; position:absolute; z-index:-1; inset:0; border-radius:inherit; pointer-events:none; background:radial-gradient(ellipse at 115% -30%,transparent 36%,#ffffff24 36.5%,transparent 37.5%,transparent 51%,#ffffff16 51.5%,transparent 52.5%); }
+html[data-theme-resolved] .record-actions button { min-width:5rem; }
+html[data-theme-resolved] .record-actions button.button-danger, html[data-theme-resolved] .record-actions .text-link-danger { color:var(--ui-danger); }
+html[data-theme-resolved] .money-cell { white-space:normal !important; }
+html[data-theme-resolved] :is(.estimate-status-value,.estimate-date-value,.po-total-bar strong,.empty-state h3,.compact-empty strong) { color:var(--ink); }
+html[data-theme-resolved] :is(.alert,.validation-summary,.field-validation-error,.field-error,.empty-state p,.auth-intro > p,.auth-feature-list strong,.auth-feature-list small,.address-card-heading small,.toggle-line small,.profile-footnote small) { font-size:var(--ui-small); }
+html[data-theme-resolved] .table-wrap td[title] { cursor:help; }
+html[data-theme-resolved] .po-entry :is(input,select),html[data-theme-resolved] .receive-line-form input { font-size:var(--ui-small) !important; }
+html[data-theme-resolved] .po-line-header,.mobile-field-label,.po-line-total,.delivery-status-form select,.delivery-status-form input { font-size:var(--ui-small); }
+html[data-theme-resolved] .stock-values strong,.order-line-quantity strong,.order-line-main strong,.estimate-status-value,.estimate-date-value { font-size:var(--ui-text); }

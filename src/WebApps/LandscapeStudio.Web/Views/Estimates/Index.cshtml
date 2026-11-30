@@ -6,7 +6,7 @@
 }
 <div class="page-heading page-heading-compact">
     <div><span class="eyebrow"><span class="eyebrow-line"></span> COMMERCIAL WORKSPACE</span><h1>Estimates <span>with clear numbers.</span></h1><p>Browse estimate versions for a project, assemble line items and move drafts through approval.</p></div>
-    <a class="button button-primary" asp-action="Create" asp-route-projectId="@Model.ProjectId">＋ New estimate</a>
+    <a class="button button-primary" asp-action="Create" asp-route-projectId="@Model.ProjectId">＋ @Text["New estimate"]</a>
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
@@ -24,7 +24,7 @@
         <div class="section-heading section-heading-table"><div><span class="mini-kicker">PROJECT ESTIMATE VERSIONS</span><h2>Estimate records</h2><p>@Model.TotalCount.ToString("N0") record(s) returned for this project.</p></div><a class="text-link" asp-action="Create" asp-route-projectId="@Model.ProjectId">Create version <span>→</span></a></div>
         @if (Model.Estimates.Count > 0)
         {
-            <div class="table-wrap"><table><thead><tr><th>Version</th><th>Status</th><th>Line items</th><th>Estimated total</th><th>Estimated cost</th><th>Created</th></tr></thead><tbody>
+            <div class="table-wrap"><table><thead><tr><th>@Text["Version"]</th><th>@Text["Status"]</th><th>@Text["Line items"]</th><th>@Text["Estimated total"]</th><th>@Text["Estimated cost"]</th><th>@Text["Created"]</th></tr></thead><tbody>
             @foreach (var estimate in Model.Estimates)
             {
                 <tr><td><div class="entity-cell"><span class="entity-icon">≋</span><span><strong>@estimate.Version</strong><small>@estimate.Notes</small></span></div></td><td><span class="status-pill">@EnumLabel(estimate.Status, new[] { "Draft", "Submitted", "Approved", "Rejected", "Superseded" })</span></td><td>@estimate.LineItems.Count.ToString("N0")</td><td class="mono">@estimate.EstimatedTotal.ToString("N2")</td><td class="mono">@(estimate.EstimatedCost?.ToString("N2") ?? "—")</td><td>@estimate.CreatedDate.ToString("dd MMM yyyy")</td></tr><tr class="record-actions-row"><td colspan="6"><div class="record-actions"><span class="record-actions-label">@Text["Record actions"]</span><a class="button button-secondary button-small" asp-action="Details" asp-route-id="@estimate.Id">@Text["Open"] <span>→</span></a></div></td></tr>

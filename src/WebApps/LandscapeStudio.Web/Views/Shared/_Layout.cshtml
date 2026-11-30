@@ -56,6 +56,7 @@
             <nav class="main-nav" aria-label="Main navigation">
                 <a class="@(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="nav-icon">⌂</span>@Text["Overview"]</a>
                 <a class="@(currentController == "Projects" ? "active" : "")" asp-controller="Projects" asp-action="Index"><span class="nav-icon">▦</span>@Text["Projects"]</a>
+                <a class="@(currentController == "Estimates" ? "active" : "")" asp-controller="Estimates" asp-action="Index"><span class="nav-icon">≋</span>@Text["Estimates"]</a>
                 <a class="@(currentController == "Operations" && (Context.Request.Query["resource"] == "plants" || Context.Request.Query["resource"] == "materials" || Context.Request.Query["resource"] == "work-types") ? "active" : "")" asp-controller="Operations" asp-action="Index" asp-route-resource="plants"><span class="nav-icon">✋</span>@Text["Plant & material catalog"]</a>
             </nav>
             <div class="nav-label">@Text["Clients & sites"]</div>
@@ -79,6 +80,7 @@
                 <a class="profile-link @(currentController == "Profile" ? "active" : "")" asp-controller="Profile" asp-action="Index"><span class="avatar">@userName[..1].ToUpperInvariant()</span><span class="profile-copy"><strong>@userName</strong><small>@Text["Profile & preferences"]</small></span><span class="profile-arrow">›</span></a>
             </div>
         </aside>
+        <button type="button" class="navigation-scrim" tabindex="-1" aria-hidden="true"></button>
     }
     <div class="app-main @(isAuthenticated ? "" : "app-main-auth")">
         <header class="topbar">
@@ -91,7 +93,7 @@
                 @if (isAuthenticated)
                 {
                     <label class="screen-mode-control" for="screen-mode"><span>@Text["Screen mode"]</span>
-                        <select id="screen-mode">
+                        <select id="screen-mode" aria-label="@Text["Screen mode"]">
                             <option value="auto">@Text["Automatic"]</option>
                             <option value="normal">@Text["Standard"]</option>
                             <option value="tv">@Text["TV dashboard"]</option>

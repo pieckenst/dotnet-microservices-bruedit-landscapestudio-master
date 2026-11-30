@@ -5,6 +5,9 @@
     const toggle = document.querySelector(".navigation-toggle");
     const nav = document.getElementById("workspace-navigation");
     const topbar = document.querySelector(".topbar");
+    const scrim = document.querySelector(".navigation-scrim");
+    const page = document.querySelector(".page-content");
+    const footer = document.querySelector(".page-footer");
     const mobile = matchMedia("(max-width: 780px)");
     // A large screen alone is not evidence of a television. Auto only uses a
     // large, pointerless device; TV is always selectable explicitly.
@@ -18,6 +21,8 @@
         root.dataset.navOpen = String(open);
         toggle?.setAttribute("aria-expanded", String(open));
         if (nav) nav.inert = drawer() && !open;
+        if (page) page.inert = open;
+        if (footer) footer.inert = open;
         if (open) nav?.querySelector("a.active, a")?.focus({preventScroll:true});
         else if (restore) toggle?.focus({preventScroll:true});
     };
@@ -65,7 +70,7 @@
         if (mode && mode.value !== preference) mode.value = preference;
         if (topbar) root.style.setProperty("--nav-top", topbar.getBoundingClientRect().bottom + "px");
         const isDrawer = drawer();
-        if (lastDrawer !== isDrawer) setNav(false);
+        if (lastDrawer !== isDrawer) setNav(false, isDrawer && nav?.contains(document.activeElement));
         else if (nav) nav.inert = isDrawer && root.dataset.navOpen !== "true";
         lastDrawer = isDrawer;
         for (const {table,wrap,columns} of tables) {
@@ -84,9 +89,7 @@
     });
     toggle?.addEventListener("click", () => setNav(root.dataset.navOpen !== "true", root.dataset.navOpen === "true"));
     nav?.addEventListener("click", e => { if (e.target.closest("a")) setNav(false); });
-    document.addEventListener("pointerdown", e => {
-        if (root.dataset.navOpen === "true" && !nav?.contains(e.target) && !toggle?.contains(e.target)) setNav(false);
-    });
+    scrim?.addEventListener("click", () => setNav(false, true));
     document.addEventListener("keydown", e => {
         if (e.key === "Escape" && root.dataset.navOpen === "true") {setNav(false,true);return;}
         if (root.dataset.screen !== "tv" || !["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -94,7 +97,7 @@
         const scope = root.dataset.navOpen === "true" ? nav : document;
         const candidates = Array.from(scope.querySelectorAll("a[href],button:not(:disabled),select:not(:disabled),input:not([type=hidden]):not(:disabled),textarea:not(:disabled),summary")).filter(el => !el.closest("[inert]") && el.getClientRects().length && getComputedStyle(el).visibility === "visible");
         const active = document.activeElement;
-        if (!candidates.includes(active)) { candidates[0]?.focus(); return; }
+        if (!candidates.includes(active)) { if (candidates.length) {e.preventDefault();candidates[0].focus();} return; }
         const rect=active.getBoundingClientRect(), x=rect.left+rect.width/2,y=rect.top+rect.height/2;
         const horizontal=e.key==="ArrowLeft"||e.key==="ArrowRight", sign=e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:1;
         let best=null, score=Infinity;

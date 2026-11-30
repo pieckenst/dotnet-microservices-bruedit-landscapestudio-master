@@ -6,7 +6,7 @@
 }
 <div class="page-heading page-heading-compact">
     <div><span class="eyebrow"><span class="eyebrow-line"></span> ORGANIZATION</span><h1>Work assignments <span>by project.</span></h1><p>Assign an active employee or brigade to a project and track the planned work period.</p></div>
-    <a class="button button-primary" asp-action="CreateAssignment">＋ New assignment</a>
+    <a class="button button-primary" asp-action="CreateAssignment">＋ @Text["New assignment"]</a>
 </div>
 @if (!string.IsNullOrWhiteSpace(Model.Error))
 {
@@ -16,7 +16,7 @@
     <div class="section-heading section-heading-table"><div><span class="mini-kicker">WORKFORCE SCHEDULE</span><h2>Assignments</h2><p>@Model.Items.Count.ToString("N0") assignment(s) returned by Organization.</p></div></div>
     @if (Model.Items.Count > 0)
     {
-        <div class="table-wrap"><table><thead><tr><th>Project</th><th>Assigned to</th><th>Assignment</th><th>Start</th><th>End</th><th>Status</th><th>Notes</th></tr></thead><tbody>
+        <div class="table-wrap"><table><thead><tr><th>@Text["Project"]</th><th>@Text["Assigned to"]</th><th>@Text["Assignment"]</th><th>@Text["Start"]</th><th>@Text["End"]</th><th>@Text["Status"]</th><th>@Text["Notes"]</th></tr></thead><tbody>
         @foreach (var item in Model.Items)
         {
             <tr>
@@ -35,12 +35,12 @@
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@item.Id" />
                             <select name="status" aria-label="Assignment status">
-                                <option value="Planned" selected="@(item.Status == "Planned" ? "selected" : null)">Planned</option>
-                                <option value="Active" selected="@(item.Status == "Active" ? "selected" : null)">Active</option>
-                                <option value="Completed">Completed</option>
-                                <option value="Cancelled">Cancelled</option>
+                                <option value="Planned" selected="@(item.Status == "Planned" ? "selected" : null)">@Text["Planned"]</option>
+                                <option value="Active" selected="@(item.Status == "Active" ? "selected" : null)">@Text["Active"]</option>
+                                <option value="Completed">@Text["Completed"]</option>
+                                <option value="Cancelled">@Text["Cancelled"]</option>
                             </select>
-                            <button class="text-link" type="submit">Save</button>
+                            <button class="text-link" type="submit">@Text["Save"]</button>
                         </form>
                 </div></td></tr>
             }
