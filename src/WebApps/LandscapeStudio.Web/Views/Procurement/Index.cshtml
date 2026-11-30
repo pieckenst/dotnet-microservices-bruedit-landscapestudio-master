@@ -50,6 +50,8 @@
                 <td class="money-cell">@order.OrderTotal.ToString("N2")</td>
                 <td><span class="status-pill @(order.Status == 5 ? "status-pill-muted" : order.Status == 1 ? "status-pill-pending" : order.Status == 3 ? "status-pill-progress" : order.Status == 4 ? "status-pill-complete" : "")">@OrderStatus(order.Status)</span></td>
             </tr>
+            @if (order.Status is 0 or 1 or 2 or 3)
+            {
             <tr class="record-actions-row"><td colspan="6"><div class="record-actions"><span class="record-actions-label">@Text["Record actions"]</span>
                     <div class="workflow-actions">
                         @if (order.Status == 0)
@@ -71,6 +73,7 @@
                     </div>
                 </div></td>
             </tr>
+            }
             <tr class="order-lines-row"><td colspan="6">
                 <details class="order-lines">
                     <summary>View line items and receive quantities <span>@order.Lines.Count item(s)</span></summary>

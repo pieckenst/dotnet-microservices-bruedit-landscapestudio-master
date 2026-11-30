@@ -39,9 +39,12 @@ internal static class DesktopAppearance
                 return Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
                     "AppsUseLightTheme", 1) is int value && value == 0;
             }
-            catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException) { return false; }
+            catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return false; }
         }
     }
+
+    public static int MeasureButtonWidth(string label, int minimum) =>
+        Math.Max(minimum, TextRenderer.MeasureText(label, ButtonFont).Width + 32);
 
     private static Color Surface(bool dark) => dark ? Color.FromArgb(29, 42, 34) : Color.White;
     private static Color Canvas(bool dark) => dark ? Color.FromArgb(18, 28, 22) : Color.FromArgb(246, 248, 246);
@@ -74,6 +77,14 @@ internal static class DesktopAppearance
         }
         form.Load += (_, _) => ApplyIfNeeded(true);
         form.Activated += (_, _) => ApplyIfNeeded(false);
+        UserPreferenceChangedEventHandler preferenceChanged = (_, _) =>
+        {
+            if (Preference != "system" || form.IsDisposed || !form.IsHandleCreated) return;
+            try { form.BeginInvoke(new Action(() => ApplyIfNeeded(false))); }
+            catch (InvalidOperationException) { /* Form closed during notification. */ }
+        };
+        SystemEvents.UserPreferenceChanged += preferenceChanged;
+        form.Disposed += (_, _) => SystemEvents.UserPreferenceChanged -= preferenceChanged;
     }
 
     private static void Refresh(Control control)

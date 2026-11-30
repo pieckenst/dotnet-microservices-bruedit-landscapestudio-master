@@ -1445,7 +1445,7 @@ public partial class Form1 : KryptonForm
     {
         var button = new KryptonButton { Height = 40, ButtonStyle = ButtonStyle.Standalone, Cursor = Cursors.Hand };
         button.Values.Text = label;
-        button.Width = Math.Max(118, TextRenderer.MeasureText(label, new Font("Segoe UI Semibold", 10f)).Width + 32);
+        button.Width = DesktopAppearance.MeasureButtonWidth(label, 118);
         ConfigurePrimaryButton(button, label);
         return button;
     }
@@ -1454,7 +1454,7 @@ public partial class Form1 : KryptonForm
     {
         var button = new KryptonButton { Height = 36, ButtonStyle = ButtonStyle.Standalone, Cursor = Cursors.Hand };
         button.Values.Text = label;
-        button.Width = Math.Max(112, TextRenderer.MeasureText(label, new Font("Segoe UI Semibold", 10f)).Width + 30);
+        button.Width = DesktopAppearance.MeasureButtonWidth(label, 112);
         button.StateCommon.Back.Color1 = Color.White;
         button.StateCommon.Back.Color2 = Color.White;
         button.StateCommon.Border.Color1 = Color.FromArgb(217, 227, 216);

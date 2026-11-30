@@ -48,13 +48,10 @@
                     <td title="@(display == value ? null : value)">@display</td>
                 }
             </tr>
-                @if (canEdit)
+                @if (canEdit && item.Values.TryGetValue("Id", out var idText) && Guid.TryParse(idText, out var id))
                 {
-                    var idText = item.Values.TryGetValue("Id", out var idValue) ? idValue : string.Empty;
                     var isArchived = item.Values.TryGetValue("Is Archived", out var archivedText) && bool.TryParse(archivedText, out var archived) && archived;
                     <tr class="record-actions-row"><td colspan="@Model.Columns.Count"><div class="record-actions"><span class="record-actions-label">@Text["Record actions"]</span>
-                        @if (Guid.TryParse(idText, out var id))
-                        {
                             <a class="text-link" asp-action="Edit" asp-route-resource="@Model.Resource" asp-route-id="@id">@Text["Edit"]</a>
                             @if (Model.Resource.Equals("employees", StringComparison.OrdinalIgnoreCase))
                             {
@@ -87,7 +84,6 @@
                                     <button class="text-link text-link-danger" type="submit">@Text["Archive"]</button>
                                 </form>
                             }
-                        }
                     </div></td></tr>
                 }
         }
