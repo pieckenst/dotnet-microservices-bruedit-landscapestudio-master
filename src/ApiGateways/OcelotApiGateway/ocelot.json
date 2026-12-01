@@ -1016,7 +1016,8 @@
       ],
       "UpstreamPathTemplate": "/StockItems/{id}",
       "UpstreamHttpMethod": [
-        "GET"
+        "GET",
+        "PUT"
       ],
       "AuthenticationOptions": {
         "AuthenticationProviderKeys": [

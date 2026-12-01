@@ -5,7 +5,7 @@ const password = process.env.STUDIO_TEST_PASSWORD;
 
 test('real MVC login, mobile records and antiforgery-protected create/edit', async ({page}) => {
     test.skip(!base || !user || !password, 'Requires an isolated, seeded Landscape Studio stack and test credentials.');
-    test.setTimeout(120000);
+    test.setTimeout(180000);
     const url = path => new URL(path, base).href;
     await page.goto(url('/Auth/Login'));
     await page.locator('#UserName').fill(user);
@@ -75,6 +75,24 @@ test('real MVC login, mobile records and antiforgery-protected create/edit', asy
     await employeeEdit.locator('#LastName').fill('Updated');
     await employeeEdit.locator('button[type=submit]').click();
     await expect(employeeRecord).toContainText('Updated',{timeout:30000});
+    // Stock details and writes must both pass the gateway.
+    await page.goto(url('/Operations/Create?resource=stock-items'));
+    const stockForm = page.locator('form.form-workspace');
+    const sku = 'STK-' + Date.now().toString(36).toUpperCase();
+    await stockForm.locator('#Sku').fill(sku);
+    await stockForm.locator('#Description').fill('Regression stock item');
+    await stockForm.locator('#UnitSymbol').fill('pcs');
+    await stockForm.locator('#StorageLocation').fill('Warehouse A');
+    await stockForm.locator('#ReorderLevel').fill('10');
+    await stockForm.locator('button[type=submit]').click();
+    const stockRecord = page.locator('table tbody').filter({has:page.getByText(sku,{exact:true})});
+    await expect(stockRecord).toHaveCount(1,{timeout:30000});
+    await stockRecord.locator('.record-actions-row a').click();
+    const stockEdit = page.locator('form.form-workspace');
+    await expect(stockEdit.locator('#Sku')).toHaveValue(sku);
+    await stockEdit.locator('#StorageLocation').fill('Warehouse B');
+    await stockEdit.locator('button[type=submit]').click();
+    await expect(stockRecord).toContainText('Warehouse B',{timeout:30000});
     await page.locator('#screen-mode').selectOption('tv');
     await expect(page.locator('html')).toHaveAttribute('data-screen','tv');
     await expect(page.locator('table')).toHaveAttribute('data-presentation','cards');
