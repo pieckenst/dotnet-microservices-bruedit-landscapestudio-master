@@ -36,7 +36,7 @@ public sealed class SupplierDeliveriesController(IMediator mediator) : Controlle
     {
         var delivery = await mediator.Send(new CreateSupplierDeliveryCommand(request.PurchaseOrderId,
             request.DeliveryNumber, request.ExpectedDate, request.Carrier, request.TrackingReference), cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = delivery.Id }, delivery);
+        return Created($"/api/v1/deliveries/{delivery.Id:D}", delivery);
     }
 
     [HttpPatch("{id:guid}/status")]

@@ -35,7 +35,7 @@ public sealed class StockItemsController(IMediator mediator) : ControllerBase
     {
         var item = await mediator.Send(new CreateStockItemCommand(request.CatalogItemId, request.Sku,
             request.Description, request.UnitSymbol, request.StorageLocation, request.ReorderLevel), cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = item.Id }, item);
+        return Created($"/api/v1/stock-items/{item.Id:D}", item);
     }
 
     [HttpPut("{id:guid}")]
@@ -56,6 +56,14 @@ public sealed class StockItemsController(IMediator mediator) : ControllerBase
         var movement = await mediator.Send(new RecordStockMovementCommand(id, request.MovementType,
             request.Quantity, request.SourceDocument, request.ProjectId, request.Notes), cancellationToken);
         return Created($"/api/v1/stock-items/{id}/movements/{movement.Id}", movement);
+    }
+
+    [HttpGet("{id:guid}/movements/{movementId:guid}")]
+    [Authorize(Policy = "procurement.read")]
+    public async Task<ActionResult<StockMovementDto>> GetMovementById(Guid id, Guid movementId, CancellationToken cancellationToken)
+    {
+        var movement = await mediator.Send(new GetStockMovementByIdQuery(id, movementId), cancellationToken);
+        return movement is null ? NotFound() : Ok(movement);
     }
 
     [HttpGet("{id:guid}/movements")]

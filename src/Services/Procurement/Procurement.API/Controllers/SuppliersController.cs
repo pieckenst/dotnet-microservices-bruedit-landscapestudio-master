@@ -36,7 +36,7 @@ public sealed class SuppliersController(IMediator mediator) : ControllerBase
         var supplier = await mediator.Send(new CreateSupplierCommand(request.Code, request.Name,
             request.ContactName, request.Email, request.Phone, request.TaxIdentifier, request.Address,
             request.PaymentTermDays, request.CurrencyCode), cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = supplier.Id }, supplier);
+        return Created($"/api/v1/suppliers/{supplier.Id:D}", supplier);
     }
 
     [HttpPut("{id:guid}")]

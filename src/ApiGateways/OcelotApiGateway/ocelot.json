@@ -1629,6 +1629,46 @@
         ],
         "AllowedScopes": []
       }
+    },
+    {
+      "DownstreamPathTemplate": "/api/v1/stock-items/{id}/movements/{movementId}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "procurement.api",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/StockItems/{id}/movements/{movementId}",
+      "UpstreamHttpMethod": [
+        "GET"
+      ],
+      "AuthenticationOptions": {
+        "AuthenticationProviderKeys": [
+          "GatewayJwt"
+        ],
+        "AllowedScopes": []
+      }
+    },
+    {
+      "DownstreamPathTemplate": "/api/v1/stock-items/{id}/movements/{movementId}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "procurement.api",
+          "Port": 8080
+        }
+      ],
+      "UpstreamPathTemplate": "/api/v1/stock-items/{id}/movements/{movementId}",
+      "UpstreamHttpMethod": [
+        "GET"
+      ],
+      "AuthenticationOptions": {
+        "AuthenticationProviderKeys": [
+          "GatewayJwt"
+        ],
+        "AllowedScopes": []
+      }
     }
   ],
   "GlobalConfiguration": {

@@ -32,7 +32,7 @@ public sealed class BrigadesController(IMediator mediator) : ControllerBase
     public async Task<ActionResult<BrigadeDto>> Create(CreateBrigadeCommand command, CancellationToken cancellationToken)
     {
         var brigade = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = brigade.Id }, brigade);
+        return Created($"/api/v1/brigades/{brigade.Id:D}", brigade);
     }
 
     [HttpPost("{id:guid}/members")]

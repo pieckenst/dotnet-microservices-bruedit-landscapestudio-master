@@ -62,7 +62,7 @@ public sealed class WorkAssignmentsController(
                 assignment.StartDate.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc)
         });
 
-        return CreatedAtAction(nameof(GetById), new { id = assignment.Id }, assignment);
+        return Created($"/api/v1/work-assignments/{assignment.Id:D}", assignment);
     }
 
     [HttpPatch("{id:guid}/status")]
