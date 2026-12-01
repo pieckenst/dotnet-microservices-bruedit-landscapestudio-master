@@ -45,7 +45,7 @@ public sealed class CreateLandPlotViewModel
     public string Name { get; set; } = string.Empty;
     [System.ComponentModel.DataAnnotations.Required, System.ComponentModel.DataAnnotations.StringLength(300, MinimumLength = 1)]
     public string Address { get; set; } = string.Empty;
-    [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0.01", "1000000000")]
+    [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0.01", "1000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal AreaSquareMetres { get; set; }
     [System.ComponentModel.DataAnnotations.StringLength(100)]
     public string? SoilType { get; set; }
@@ -109,13 +109,13 @@ public sealed class AddEstimateLineItemViewModel
     public int ItemType { get; set; } = 1;
     [System.ComponentModel.DataAnnotations.Required, System.ComponentModel.DataAnnotations.StringLength(500, MinimumLength = 1)]
     public string Description { get; set; } = string.Empty;
-    [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0.001", "1000000000")]
+    [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0.001", "1000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal Quantity { get; set; } = 1;
     [System.ComponentModel.DataAnnotations.Required, System.ComponentModel.DataAnnotations.StringLength(24, MinimumLength = 1)]
     public string UnitSymbol { get; set; } = "pcs";
-    [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0", "1000000000000")]
+    [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0", "1000000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal UnitPrice { get; set; }
-    [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0", "1000000000000")]
+    [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0", "1000000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal? UnitCost { get; set; }
     public Guid? CatalogItemId { get; set; }
 

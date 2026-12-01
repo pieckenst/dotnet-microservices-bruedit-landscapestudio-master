@@ -52,10 +52,10 @@ public sealed class OperationFormViewModel
 
     public Guid MeasurementUnitId { get; set; }
 
-    [Range(typeof(decimal), "0", "1000000000")]
+    [Range(typeof(decimal), "0", "1000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal UnitPrice { get; set; }
 
-    [Range(typeof(decimal), "0", "1000000000")]
+    [Range(typeof(decimal), "0", "1000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal BasePrice { get; set; }
 
     public bool IsActive { get; set; } = true;
@@ -92,7 +92,7 @@ public sealed class OperationFormViewModel
     [StringLength(100)]
     public string StorageLocation { get; set; } = string.Empty;
 
-    [Range(typeof(decimal), "0", "1000000000")]
+    [Range(typeof(decimal), "0", "1000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal ReorderLevel { get; set; }
 
     public IReadOnlyList<MeasurementUnitOption> MeasurementUnits { get; set; } = Array.Empty<MeasurementUnitOption>();
