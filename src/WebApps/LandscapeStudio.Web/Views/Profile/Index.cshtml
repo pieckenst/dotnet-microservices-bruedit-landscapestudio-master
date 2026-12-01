@@ -12,7 +12,7 @@
     var preferences = Model.PreferencesDraft ?? new UpdatePreferencesViewModel
     {
         Theme = Model.Preferences?.Theme ?? "system", Language = Model.Preferences?.Language ?? "en",
-        TimeZone = Model.Preferences?.TimeZone ?? "UTC", EmailNotificationsEnabled = Model.Preferences?.EmailNotificationsEnabled ?? true,
+        TimeZone = Model.Preferences?.TimeZone ?? "UTC", EmailNotificationsEnabled = Model.Preferences?.EmailNotificationsEnabled ?? false,
         SmsNotificationsEnabled = Model.Preferences?.SmsNotificationsEnabled ?? false
     };
     var newAddress = Model.NewAddressDraft ?? new AddressFormViewModel();
@@ -58,7 +58,7 @@
             <input type="hidden" name="EmailNotificationsEnabled" value="false" />
             <label class="toggle-line"><input type="checkbox" name="SmsNotificationsEnabled" value="true" checked="@(preferences.SmsNotificationsEnabled == true ? "checked" : null)" /><span><strong>@Text["SMS notifications"]</strong><small>@Text["Receive selected updates by SMS where configured."]</small></span></label>
             <input type="hidden" name="SmsNotificationsEnabled" value="false" />
-            <div class="form-actions form-actions-start"><button class="button button-primary" type="submit">@Text["Save preferences"] <span aria-hidden="true">→</span></button></div>
+            <div class="form-actions form-actions-start"><button class="button button-primary" type="submit" disabled="@(Model.Preferences is null)">@Text["Save preferences"] <span aria-hidden="true">→</span></button></div>
         </form>
     </section>
 </div>

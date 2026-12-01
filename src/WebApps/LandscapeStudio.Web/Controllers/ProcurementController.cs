@@ -158,9 +158,14 @@ public sealed class ProcurementController(
     public async Task<IActionResult> ReceiveLine(
         Guid id, Guid lineId, decimal quantity, DateOnly receivedDate, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid || id == Guid.Empty || lineId == Guid.Empty || quantity <= 0 || receivedDate == default)
+        if (quantity <= 0 && ModelState.IsValid)
         {
             TempData["Error"] = "Receipt quantity must be greater than zero.";
+            return RedirectToAction(nameof(Index));
+        }
+        if (!ModelState.IsValid || id == Guid.Empty || lineId == Guid.Empty || receivedDate == default)
+        {
+            TempData["Error"] = "Invalid receipt request. Check the order, line, quantity and receipt date.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -228,7 +233,12 @@ public sealed class ProcurementController(
     public async Task<IActionResult> ChangeDeliveryStatus(
         Guid id, int status, DateOnly? actualDate, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid || id == Guid.Empty || status is < 0 or > 5)
+        if (!ModelState.IsValid || id == Guid.Empty)
+        {
+            TempData["Error"] = "Invalid delivery update request. Check the delivery, status and date.";
+            return RedirectToAction(nameof(Index));
+        }
+        if (status is < 0 or > 5)
         {
             TempData["Error"] = "Unknown delivery status.";
             return RedirectToAction(nameof(Index));

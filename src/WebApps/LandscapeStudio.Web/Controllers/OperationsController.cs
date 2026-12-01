@@ -195,7 +195,7 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
                 model.PositionRank = (int)ReadDecimal(item, "rank");
                 model.ExpectedVersionUtc = ReadString(item, "lastModifiedDate") ?? ReadString(item, "createdDate");
             }
-            await LoadLookupsAsync(model, cancellationToken);
+            await LoadLookupsAsync(model, cancellationToken, id, item);
             ViewData["EditId"] = id;
             return View("Create", model);
         }
@@ -221,7 +221,7 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
         model.Resource = resource;
         model.Title = Resources[resource].Title;
         // All lookup choices are server-owned. Load once before validating the POST.
-        await LoadLookupsAsync(model, cancellationToken);
+        await LoadLookupsAsync(model, cancellationToken, id);
         ValidateForResource(model);
         ViewData["EditId"] = id;
         if (resource.Equals("positions", StringComparison.OrdinalIgnoreCase) &&
@@ -377,7 +377,8 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
             _ => throw new InvalidOperationException($"Editing '{model.Resource}' is not supported.")
         };
 
-    private async Task LoadLookupsAsync(OperationFormViewModel model, CancellationToken cancellationToken)
+    private async Task LoadLookupsAsync(OperationFormViewModel model, CancellationToken cancellationToken,
+        Guid? editId = null, JsonElement? existing = null)
     {
         if (model.Resource.Equals("employees", StringComparison.OrdinalIgnoreCase))
         {
@@ -386,12 +387,14 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
                 var page = await api.GetAsync<ApiPage<PositionOption>>(
                     "/Positions?page=1&pageSize=200", cancellationToken);
                 var positions = page.Items.Where(position => position.IsActive).ToList();
-                // Preserve the saved/posted reference even if it is inactive or outside page 1.
-                // The API permits keeping an existing inactive position, never assigning a new one.
+                model.Positions = positions.OrderBy(position => position.Rank).ThenBy(position => position.Title).ToArray();
+                // Only retain an inactive reference if it is the existing server-side assignment.
                 if (model.PositionId != Guid.Empty && positions.All(position => position.Id != model.PositionId))
                 {
                     var selected = await api.GetAsync<PositionOption>($"/Positions/{model.PositionId:D}", cancellationToken);
-                    positions.Add(selected);
+                    if (selected.IsActive || await IsRetainedLookupAsync(model.Resource, editId, existing,
+                            "positionId", selected.Id, cancellationToken))
+                        positions.Add(selected);
                 }
                 model.Positions = positions.OrderBy(position => position.Rank).ThenBy(position => position.Title).ToArray();
                 if (model.Positions.Count == 0)
@@ -401,7 +404,6 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
             {
                 logger.LogWarning(exception, "Positions could not be loaded for employee management.");
                 model.LookupError = "Positions could not be loaded. Check the Organization service and your organization.read permission.";
-                model.Positions = Array.Empty<PositionOption>();
             }
             return;
         }
@@ -411,8 +413,14 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
             var page = await api.GetAsync<ApiPage<MeasurementUnitOption>>(
                 "/Catalog/MeasurementUnits?page=1&pageSize=200", cancellationToken);
             var units = page.Items.Where(unit => unit.IsActive).ToList();
+            model.MeasurementUnits = units.OrderBy(unit => unit.Name).ToArray();
             if (model.MeasurementUnitId != Guid.Empty && units.All(unit => unit.Id != model.MeasurementUnitId))
-                units.Add(await api.GetAsync<MeasurementUnitOption>($"/Catalog/MeasurementUnits/{model.MeasurementUnitId:D}", cancellationToken));
+            {
+                var selected = await api.GetAsync<MeasurementUnitOption>($"/Catalog/MeasurementUnits/{model.MeasurementUnitId:D}", cancellationToken);
+                if (selected.IsActive || await IsRetainedLookupAsync(model.Resource, editId, existing,
+                        "measurementUnitId", selected.Id, cancellationToken))
+                    units.Add(selected);
+            }
             model.MeasurementUnits = units.OrderBy(unit => unit.Name).ToArray();
             if (model.MeasurementUnits.Count == 0)
                 model.LookupError = "No active measurement units exist. Create a measurement unit in Catalog before adding this record.";
@@ -421,8 +429,15 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
         {
             logger.LogWarning(exception, "Measurement units could not be loaded for {Resource}.", model.Resource);
             model.LookupError = "Measurement units could not be loaded. Check Catalog service availability and your catalog.read permission.";
-            model.MeasurementUnits = Array.Empty<MeasurementUnitOption>();
         }
+    }
+
+    private async Task<bool> IsRetainedLookupAsync(string resource, Guid? editId, JsonElement? existing,
+        string property, Guid selectedId, CancellationToken cancellationToken)
+    {
+        if (editId is not Guid id || id == Guid.Empty) return false;
+        var saved = existing ?? await api.GetAsync<JsonElement>($"{UpdateEndpoints[resource]}/{id:D}", cancellationToken);
+        return ReadGuid(saved, property) == selectedId;
     }
 
     private void ValidateForResource(OperationFormViewModel model)
@@ -442,16 +457,19 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
                 break;
             case "plants":
                 if (Missing(model.Name)) ModelState.AddModelError(nameof(model.Name), "Plant name is required.");
-                if (model.MeasurementUnitId == Guid.Empty) ModelState.AddModelError(nameof(model.MeasurementUnitId), "Choose an active measurement unit.");
+                if (model.MeasurementUnitId == Guid.Empty || !model.MeasurementUnits.Any(unit => unit.Id == model.MeasurementUnitId))
+                    ModelState.AddModelError(nameof(model.MeasurementUnitId), "Choose an active measurement unit.");
                 break;
             case "materials":
                 if (Missing(model.Name)) ModelState.AddModelError(nameof(model.Name), "Material name is required.");
                 if (Missing(model.Sku)) ModelState.AddModelError(nameof(model.Sku), "Material SKU is required.");
-                if (model.MeasurementUnitId == Guid.Empty) ModelState.AddModelError(nameof(model.MeasurementUnitId), "Choose an active measurement unit.");
+                if (model.MeasurementUnitId == Guid.Empty || !model.MeasurementUnits.Any(unit => unit.Id == model.MeasurementUnitId))
+                    ModelState.AddModelError(nameof(model.MeasurementUnitId), "Choose an active measurement unit.");
                 break;
             case "work-types":
                 if (Missing(model.Name)) ModelState.AddModelError(nameof(model.Name), "Work type name is required.");
-                if (model.MeasurementUnitId == Guid.Empty) ModelState.AddModelError(nameof(model.MeasurementUnitId), "Choose an active measurement unit.");
+                if (model.MeasurementUnitId == Guid.Empty || !model.MeasurementUnits.Any(unit => unit.Id == model.MeasurementUnitId))
+                    ModelState.AddModelError(nameof(model.MeasurementUnitId), "Choose an active measurement unit.");
                 break;
             case "suppliers":
                 if (Missing(model.Code)) ModelState.AddModelError(nameof(model.Code), "Supplier code is required.");
