@@ -40,19 +40,20 @@ test('real MVC login, mobile records and antiforgery-protected create/edit', asy
     expect(posted.get('Code')).toBe(code);
     expect(posted.get('__RequestVerificationToken')).toBeTruthy();
 
-    const record = page.locator('table tbody').filter({has:page.getByText(code,{exact:true})});
+    const record = page.locator('table tbody tr:not(.record-actions-row)').filter({has:page.getByText(code,{exact:true})});
     await expect(record).toHaveCount(1,{timeout:30000});
     await expect(page.locator('table')).toHaveAttribute('data-presentation','cards');
-    await expect(record.locator('.record-actions-row')).toBeVisible();
+    await expect(record.locator('xpath=following-sibling::tr[1]')).toHaveClass(/record-actions-row/);
+    await expect(record.locator('xpath=following-sibling::tr[1]')).toBeVisible();
     await expect.poll(() => page.locator('.table-wrap').evaluate(el=>el.scrollWidth <= el.clientWidth + 2)).toBe(true);
-    await record.locator('.record-actions-row a').click();
+    await record.locator('xpath=following-sibling::tr[1]//a').click();
     const edit = page.locator('form.form-workspace');
     await expect(edit.locator('#Code')).toHaveValue(code);
     await expect(edit.locator('input[name=__RequestVerificationToken]').first()).not.toHaveValue('');
     const updated = title + ' updated';
     await edit.locator('#Name').fill(updated);
     await edit.locator('button[type=submit]').click();
-    await expect(page.locator('table tbody').filter({has:page.getByText(code,{exact:true})})).toContainText(updated,{timeout:30000});
+    await expect(page.locator('table tbody tr:not(.record-actions-row)').filter({has:page.getByText(code,{exact:true})})).toContainText(updated,{timeout:30000});
     // Exercise employee creation and editing through MVC, not a mock API.
     await page.goto(url('/Operations/Create?resource=employees'));
     const employeeForm = page.locator('form.form-workspace');
@@ -65,9 +66,9 @@ test('real MVC login, mobile records and antiforgery-protected create/edit', asy
     await employeeForm.locator('#LastName').fill('Employee');
     await employeeForm.locator('#HireDate').fill('2020-03-15');
     await employeeForm.locator('button[type=submit]').click();
-    const employeeRecord = page.locator('table tbody').filter({has:page.getByText(employeeNumber,{exact:true})});
+    const employeeRecord = page.locator('table tbody tr:not(.record-actions-row)').filter({has:page.getByText(employeeNumber,{exact:true})});
     await expect(employeeRecord).toHaveCount(1,{timeout:30000});
-    await employeeRecord.locator('.record-actions-row a').click();
+    await employeeRecord.locator('xpath=following-sibling::tr[1]//a').click();
     const employeeEdit = page.locator('form.form-workspace');
     await expect(employeeEdit.locator('#EmployeeNumber')).toHaveValue(employeeNumber);
     await expect(employeeEdit.locator('#PositionId')).toHaveValue(positionValue);
@@ -85,9 +86,9 @@ test('real MVC login, mobile records and antiforgery-protected create/edit', asy
     await stockForm.locator('#StorageLocation').fill('Warehouse A');
     await stockForm.locator('#ReorderLevel').fill('10');
     await stockForm.locator('button[type=submit]').click();
-    const stockRecord = page.locator('table tbody').filter({has:page.getByText(sku,{exact:true})});
+    const stockRecord = page.locator('table tbody tr:not(.record-actions-row)').filter({has:page.getByText(sku,{exact:true})});
     await expect(stockRecord).toHaveCount(1,{timeout:30000});
-    await stockRecord.locator('.record-actions-row a').click();
+    await stockRecord.locator('xpath=following-sibling::tr[1]//a').click();
     const stockEdit = page.locator('form.form-workspace');
     await expect(stockEdit.locator('#Sku')).toHaveValue(sku);
     await stockEdit.locator('#StorageLocation').fill('Warehouse B');

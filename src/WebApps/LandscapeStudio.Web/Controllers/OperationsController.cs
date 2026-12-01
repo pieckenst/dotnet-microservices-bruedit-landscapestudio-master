@@ -111,14 +111,11 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
 
         model.Resource = resource;
         model.Title = Resources[resource].Title;
-        // Position options are server-owned and are not posted by the form.
-        if (resource.Equals("employees", StringComparison.OrdinalIgnoreCase))
-            await LoadLookupsAsync(model, cancellationToken);
+        // All lookup choices are server-owned. Load once before validating the POST.
+        await LoadLookupsAsync(model, cancellationToken);
         ValidateForResource(model);
         if (!ModelState.IsValid)
         {
-            if (!resource.Equals("employees", StringComparison.OrdinalIgnoreCase))
-                await LoadLookupsAsync(model, cancellationToken);
             return View(model);
         }
 
@@ -140,7 +137,6 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
             ModelState.AddModelError(string.Empty, "The service could not be reached or returned an invalid response. The record was not confirmed as created.");
         }
 
-        await LoadLookupsAsync(model, cancellationToken);
         return View(model);
     }
 
@@ -223,15 +219,12 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
 
         model.Resource = resource;
         model.Title = Resources[resource].Title;
-        // Position options are server-owned and are not posted by the form.
-        if (resource.Equals("employees", StringComparison.OrdinalIgnoreCase))
-            await LoadLookupsAsync(model, cancellationToken);
+        // All lookup choices are server-owned. Load once before validating the POST.
+        await LoadLookupsAsync(model, cancellationToken);
         ValidateForResource(model);
         ViewData["EditId"] = id;
         if (!ModelState.IsValid)
         {
-            if (!resource.Equals("employees", StringComparison.OrdinalIgnoreCase))
-                await LoadLookupsAsync(model, cancellationToken);
             return View("Create", model);
         }
 
@@ -253,7 +246,6 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
             ModelState.AddModelError(string.Empty, "The service could not confirm the update. Refresh the list before retrying.");
         }
 
-        await LoadLookupsAsync(model, cancellationToken);
         return View("Create", model);
     }
 
@@ -387,8 +379,15 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
             {
                 var page = await api.GetAsync<ApiPage<PositionOption>>(
                     "/Positions?page=1&pageSize=200", cancellationToken);
-                model.Positions = page.Items.Where(position => position.IsActive)
-                    .OrderBy(position => position.Rank).ThenBy(position => position.Title).ToArray();
+                var positions = page.Items.Where(position => position.IsActive).ToList();
+                // Preserve the saved/posted reference even if it is inactive or outside page 1.
+                // The API permits keeping an existing inactive position, never assigning a new one.
+                if (model.PositionId != Guid.Empty && positions.All(position => position.Id != model.PositionId))
+                {
+                    var selected = await api.GetAsync<PositionOption>($"/Positions/{model.PositionId:D}", cancellationToken);
+                    positions.Add(selected);
+                }
+                model.Positions = positions.OrderBy(position => position.Rank).ThenBy(position => position.Title).ToArray();
                 if (model.Positions.Count == 0)
                     model.LookupError = "No active positions exist. Create an active position before adding an employee.";
             }

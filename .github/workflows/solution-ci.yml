@@ -93,8 +93,16 @@ jobs:
             "${compose[@]}" logs --tail=120 identity.api ocelotapigateway
             exit 1
           fi
-          token="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["accessToken"])' <<<"$login_response")"
-          if [ -z "$token" ]; then
+          # Bootstrap identities must change their temporary password before receiving a JWT.
+          if [ "$(python3 -c 'import json,sys; print(str(json.load(sys.stdin).get("requiresPasswordChange", False)).lower())' <<<"$login_response")" = true ]; then
+            change_payload="$(python3 -c 'import json,sys,os; r=json.load(sys.stdin); p=os.environ["IDENTITY_ADMIN_PASSWORD"]; print(json.dumps({"token":r["passwordChangeToken"],"newPassword":p,"confirmPassword":p}))' <<<"$login_response")"
+            curl --silent --show-error --fail -H "Content-Type: application/json" \
+              -d "$change_payload" http://localhost:8010/Auth/change-password >/dev/null
+            login_response="$(curl --silent --show-error --fail -H "Content-Type: application/json" \
+              -d "$login_payload" http://localhost:8010/Auth/login)"
+          fi
+          token="$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("accessToken") or "")' <<<"$login_response")"
+          if [[ ! "$token" =~ ^[^.]+\.[^.]+\.[^.]+$ ]]; then
             echo "Identity login did not return an access token."
             exit 1
           fi

@@ -119,7 +119,7 @@ public sealed class UpdateEmployeeCommandHandler(IRepositoryBase<Employee> emplo
         if (await employees.GetAsync(other => other.Id != entity.Id && other.EmployeeNumber == number) is not null)
             throw new InvalidOperationException("An employee with that number already exists.");
         var position = await positions.GetByIdAsync(request.PositionId);
-        if (position is null || !position.IsActive) throw new NotFoundException(nameof(Position), request.PositionId);
+        if (position is null || (!position.IsActive && entity.PositionId != request.PositionId)) throw new NotFoundException(nameof(Position), request.PositionId);
         if (request.IdentityUserId.HasValue &&
             await employees.GetAsync(other => other.Id != entity.Id && other.IdentityUserId == request.IdentityUserId) is not null)
             throw new InvalidOperationException("That Identity user is already linked to an employee.");

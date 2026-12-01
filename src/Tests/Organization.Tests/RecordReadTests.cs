@@ -1,3 +1,5 @@
+using MediatR;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
@@ -58,5 +60,19 @@ public sealed class RecordReadTests
         Assert.Equal(new DateOnly(2020, 3, 15), savedEmployee.HireDate);
         Assert.Null(await positions.Handle(new GetPositionByIdQuery(Guid.NewGuid()), CancellationToken.None));
         Assert.Null(await employees.Handle(new GetEmployeeByIdQuery(Guid.NewGuid()), CancellationToken.None));
+
+        // Invoke the actual controller actions with registered handlers and the same database.
+        var services = new ServiceCollection();
+        services.AddMediatR(config => config.RegisterServicesFromAssemblyContaining<GetEmployeeByIdQuery>());
+        services.AddSingleton<IRepositoryBase<Employee>>(new RepositoryBase<Employee>(context));
+        services.AddSingleton<IRepositoryBase<Position>>(new RepositoryBase<Position>(context));
+        await using var provider = services.BuildServiceProvider();
+        var mediator = provider.GetRequiredService<IMediator>();
+        var employeeController = new EmployeesController(mediator);
+        var positionController = new PositionsController(mediator);
+        Assert.IsType<NotFoundResult>((await employeeController.GetById(Guid.NewGuid(), CancellationToken.None)).Result);
+        Assert.IsType<NotFoundResult>((await positionController.GetById(Guid.NewGuid(), CancellationToken.None)).Result);
+        Assert.IsType<OkObjectResult>((await employeeController.GetById(employee.Id, CancellationToken.None)).Result);
+        Assert.IsType<OkObjectResult>((await positionController.GetById(position.Id, CancellationToken.None)).Result);
     }
 }
