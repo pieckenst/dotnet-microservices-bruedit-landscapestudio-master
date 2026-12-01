@@ -16,6 +16,7 @@ public sealed record UpdateMyPreferencesCommand(
     bool EmailNotificationsEnabled, bool SmsNotificationsEnabled) : IRequest<AccountPreference>;
 
 public sealed record GetMyAddressesQuery(Guid UserId, string? IdentityDisplayName) : IRequest<IReadOnlyList<AccountAddress>>;
+public sealed record GetMyAddressQuery(Guid UserId, Guid AddressId) : IRequest<AccountAddress?>;
 public sealed record CreateMyAddressCommand(
     Guid UserId, string? IdentityDisplayName, string Label, string Line1, string? Line2,
     string City, string? Region, string? PostalCode, string Country, bool IsDefault) : IRequest<AccountAddress>;
@@ -122,6 +123,13 @@ public sealed class GetMyAddressesQueryHandler(IAccountProfileRepository reposit
             repository, request.UserId, request.IdentityDisplayName, cancellationToken);
         return await repository.GetAddressesAsync(request.UserId, cancellationToken);
     }
+}
+
+public sealed class GetMyAddressQueryHandler(IAccountProfileRepository repository)
+    : IRequestHandler<GetMyAddressQuery, AccountAddress?>
+{
+    public Task<AccountAddress?> Handle(GetMyAddressQuery request, CancellationToken cancellationToken) =>
+        repository.GetAddressAsync(request.AddressId, request.UserId, cancellationToken);
 }
 
 public sealed class CreateMyAddressCommandHandler(IAccountProfileRepository repository)

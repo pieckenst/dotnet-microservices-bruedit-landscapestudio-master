@@ -28,8 +28,7 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
                 ArgumentException argument => (400, "Invalid request", argument.Message, (object?)null),
                 DbUpdateConcurrencyException => (409, "Persistence conflict", "This record was changed by another user. Reload it before editing again.", (object?)null),
                 DbUpdateException update when IsDuplicateIdentityLink(update) =>
-                    (400, "Validation failed", "That Identity user is already linked to an employee.",
-                        (object)new Dictionary<string, string[]> { ["IdentityUserId"] = ["That Identity user is already linked to an employee."] }),
+                    (409, "Operation cannot be completed", "That Identity user is already linked to an employee.", (object?)null),
                 DbUpdateException => (409, "Persistence conflict", "The change conflicts with existing organization data.", (object?)null),
                 InvalidOperationException operation => (409, "Operation cannot be completed", operation.Message, (object?)null),
                 _ => (500, "Internal server error", "The server could not complete the request.", (object?)null)

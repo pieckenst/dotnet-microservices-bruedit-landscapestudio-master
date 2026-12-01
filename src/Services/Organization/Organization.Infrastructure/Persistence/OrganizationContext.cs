@@ -90,11 +90,21 @@ public sealed class OrganizationContext(DbContextOptions<OrganizationContext> op
     }
     private void StampAuditFields()
     {
-        var now = DateTime.UtcNow;
+        // PostgreSQL stores timestamps at microsecond precision. Use the same precision
+        // in returned DTOs and persisted values, with strictly advancing edit versions.
+        var now = new DateTime(DateTime.UtcNow.Ticks / 10 * 10, DateTimeKind.Utc);
         foreach (var entry in ChangeTracker.Entries<EntityBase>())
         {
-            if (entry.State == EntityState.Added && entry.Entity.CreatedDate == default) entry.Entity.CreatedDate = now;
-            else if (entry.State == EntityState.Modified) entry.Entity.LastModifiedDate = now;
+            if (entry.State == EntityState.Added && entry.Entity.CreatedDate == default)
+                entry.Entity.CreatedDate = now;
+            else if (entry.State == EntityState.Modified)
+            {
+                var previous = entry.OriginalValues.GetValue<DateTime?>(nameof(EntityBase.LastModifiedDate))
+                    ?? entry.OriginalValues.GetValue<DateTime>(nameof(EntityBase.CreatedDate));
+                entry.Entity.LastModifiedDate = previous >= now
+                    ? new DateTime(previous.Ticks / 10 * 10 + 10, DateTimeKind.Utc)
+                    : now;
+            }
         }
     }
     public override int SaveChanges() { StampAuditFields(); return base.SaveChanges(); }

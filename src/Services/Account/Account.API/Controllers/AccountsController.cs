@@ -110,8 +110,7 @@ public sealed class AccountsController(
     {
         var userId = GetUserId();
         if (userId is null) return Unauthorized();
-        var addresses = await mediator.Send(new GetMyAddressesQuery(userId.Value, User.Identity?.Name), cancellationToken);
-        var address = addresses.SingleOrDefault(item => item.Id == addressId);
+        var address = await mediator.Send(new GetMyAddressQuery(userId.Value, addressId), cancellationToken);
         return address is null ? NotFound() : Ok(AccountAddressDto.From(address));
     }
 
