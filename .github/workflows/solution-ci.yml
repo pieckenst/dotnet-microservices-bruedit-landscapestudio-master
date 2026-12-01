@@ -138,6 +138,7 @@ jobs:
         working-directory: src/Tests/LandscapeStudio.UiTests
         env:
           STUDIO_BASE_URL: http://localhost:8008
+          STUDIO_GATEWAY_URL: http://localhost:8010
           STUDIO_TEST_USER: ci-admin
           STUDIO_TEST_PASSWORD: Ci-Only-Password-2026!
         run: npm run test:mvc

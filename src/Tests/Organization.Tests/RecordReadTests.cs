@@ -30,6 +30,54 @@ public sealed class RecordReadTests
     }
 
     [Fact]
+    public async Task EmployeeIdentityUniquenessUpgradePreservesRowsAndRejectsDuplicateLinks()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<OrganizationContext>().UseSqlite(connection).Options;
+        await using var context = new OrganizationContext(options);
+        await context.Database.EnsureCreatedAsync();
+        await context.Database.ExecuteSqlRawAsync("DROP INDEX UX_employees_IdentityUserId");
+        var position = new Position(Guid.NewGuid(), "DESIGN", "Designer", "", 1);
+        var identity = Guid.NewGuid();
+        context.Positions.Add(position);
+        context.Employees.AddRange(
+            new Employee(Guid.NewGuid(), "LINK-1", "First", "Employee", position.Id, new DateOnly(2020, 1, 1), identity),
+            new Employee(Guid.NewGuid(), "LINK-2", "Second", "Employee", position.Id, new DateOnly(2020, 1, 1)),
+            new Employee(Guid.NewGuid(), "LINK-3", "Third", "Employee", position.Id, new DateOnly(2020, 1, 1)));
+        await context.SaveChangesAsync();
+        await context.EnsureEmployeeIdentityUniquenessAsync();
+        await context.EnsureEmployeeIdentityUniquenessAsync();
+        Assert.Equal(3, await context.Employees.CountAsync());
+        context.Employees.Add(new Employee(Guid.NewGuid(), "LINK-4", "Fourth", "Employee", position.Id,
+            new DateOnly(2020, 1, 1), identity));
+        await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
+        context.ChangeTracker.Clear();
+        Assert.Equal(3, await context.Employees.CountAsync());
+    }
+
+    [Fact]
+    public async Task StalePositionEditCannotUndoDeactivation()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<OrganizationContext>().UseSqlite(connection).Options;
+        await using var context = new OrganizationContext(options);
+        await context.Database.EnsureCreatedAsync();
+        var position = new Position(Guid.NewGuid(), "DESIGN", "Designer", "", 1);
+        context.Positions.Add(position);
+        await context.SaveChangesAsync();
+        var originalVersion = position.CreatedDate;
+        context.ChangeTracker.Clear();
+        var handler = new UpdatePositionCommandHandler(new RepositoryBase<Position>(context));
+        await handler.Handle(new UpdatePositionCommand(position.Id, "DESIGN", "Designer", "", 1, false, originalVersion), CancellationToken.None);
+        context.ChangeTracker.Clear();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => handler.Handle(
+            new UpdatePositionCommand(position.Id, "DESIGN", "Changed title", "", 1, true, originalVersion), CancellationToken.None));
+        Assert.False((await context.Positions.AsNoTracking().SingleAsync()).IsActive);
+    }
+
+    [Fact]
     public async Task EmployeeAndPositionDetailsReadExistingRecordsAndReturnNullForMissingIds()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
