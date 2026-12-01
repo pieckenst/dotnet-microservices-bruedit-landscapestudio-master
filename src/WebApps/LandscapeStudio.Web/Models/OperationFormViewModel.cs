@@ -38,7 +38,7 @@ public sealed class OperationFormViewModel
     public string Sku { get; set; } = string.Empty;
 
     [StringLength(4000)]
-    public string Description { get; set; } = string.Empty;
+    public string? Description { get; set; }
 
     // Validated only for land-plot forms; a global Range attribute would reject
     // unrelated client, catalog, supplier and employee forms whose unused value is zero.
@@ -76,7 +76,7 @@ public sealed class OperationFormViewModel
     public string? TaxIdentifier { get; set; }
 
     [StringLength(500)]
-    public string Address { get; set; } = string.Empty;
+    public string? Address { get; set; }
 
     [Range(0, 365)]
     public int PaymentTermDays { get; set; } = 30;

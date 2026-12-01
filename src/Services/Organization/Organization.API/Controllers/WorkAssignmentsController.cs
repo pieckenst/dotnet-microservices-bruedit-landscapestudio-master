@@ -26,6 +26,14 @@ public sealed class WorkAssignmentsController(
         [FromQuery] AssignmentStatus? status = null, CancellationToken cancellationToken = default) =>
         Ok(await mediator.Send(new GetWorkAssignmentsQuery(page, pageSize, projectId, status), cancellationToken));
 
+    [HttpGet("{id:guid}")]
+    [Authorize(Policy = "organization.read")]
+    public async Task<ActionResult<WorkAssignmentDto>> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetWorkAssignmentByIdQuery(id), cancellationToken);
+        return result is null ? NotFound() : Ok(result);
+    }
+
     [HttpPost]
     [Authorize(Policy = "organization.write")]
     public async Task<ActionResult<WorkAssignmentDto>> Create(CreateWorkAssignmentCommand command, CancellationToken cancellationToken)
@@ -54,7 +62,7 @@ public sealed class WorkAssignmentsController(
                 assignment.StartDate.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc)
         });
 
-        return CreatedAtAction(nameof(Get), new { projectId = assignment.ProjectId }, assignment);
+        return CreatedAtAction(nameof(GetById), new { id = assignment.Id }, assignment);
     }
 
     [HttpPatch("{id:guid}/status")]

@@ -316,7 +316,7 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
             },
             "land-plots" => new
             {
-                id, name = model.Name.Trim(), address = model.Address.Trim(),
+                id, name = model.Name.Trim(), address = (model.Address?.Trim() ?? string.Empty),
                 areaSquareMetres = model.AreaSquareMetres, soilType = Clean(model.SoilType), notes = Clean(model.Notes)
             },
             "plants" => new
@@ -340,14 +340,14 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
             {
                 code = model.Code.Trim().ToUpperInvariant(), name = model.Name.Trim(),
                 contactName = model.ContactName.Trim(), email = Clean(model.Email), phone = Clean(model.Phone),
-                taxIdentifier = Clean(model.TaxIdentifier), address = model.Address.Trim(),
+                taxIdentifier = Clean(model.TaxIdentifier), address = (model.Address?.Trim() ?? string.Empty),
                 paymentTermDays = model.PaymentTermDays, currencyCode = model.CurrencyCode.Trim().ToUpperInvariant(),
                 isActive = model.IsActive
             },
             "stock-items" => new
             {
                 sku = model.Sku.Trim().ToUpperInvariant(),
-                description = model.Description.Trim(),
+                description = (model.Description?.Trim() ?? string.Empty),
                 unitSymbol = model.UnitSymbol.Trim(),
                 storageLocation = model.StorageLocation.Trim(),
                 reorderLevel = model.ReorderLevel
@@ -369,7 +369,7 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
                 id,
                 code = model.Code.Trim().ToUpperInvariant(),
                 title = model.Name.Trim(),
-                description = model.Description.Trim(),
+                description = (model.Description?.Trim() ?? string.Empty),
                 rank = model.PositionRank,
                 isActive = model.IsActive,
                 expectedVersionUtc = model.ExpectedVersionUtc
@@ -507,7 +507,7 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
             "land-plots" => new
             {
                 name = model.Name.Trim(),
-                address = model.Address.Trim(),
+                address = (model.Address?.Trim() ?? string.Empty),
                 areaSquareMetres = model.AreaSquareMetres,
                 soilType = Clean(model.SoilType),
                 notes = Clean(model.Notes)
@@ -533,13 +533,13 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
             {
                 code = model.Code.Trim().ToUpperInvariant(), name = model.Name.Trim(),
                 contactName = model.ContactName.Trim(), email = Clean(model.Email), phone = Clean(model.Phone),
-                taxIdentifier = Clean(model.TaxIdentifier), address = model.Address.Trim(),
+                taxIdentifier = Clean(model.TaxIdentifier), address = (model.Address?.Trim() ?? string.Empty),
                 paymentTermDays = model.PaymentTermDays, currencyCode = model.CurrencyCode.Trim().ToUpperInvariant()
             },
             "stock-items" => new
             {
                 catalogItemId = model.CatalogItemId, sku = model.Sku.Trim().ToUpperInvariant(),
-                description = model.Description.Trim(), unitSymbol = model.UnitSymbol.Trim(),
+                description = (model.Description?.Trim() ?? string.Empty), unitSymbol = model.UnitSymbol.Trim(),
                 storageLocation = model.StorageLocation.Trim(), reorderLevel = model.ReorderLevel
             },
             "employees" => new
@@ -552,7 +552,7 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
             "positions" => new
             {
                 code = model.Code.Trim().ToUpperInvariant(), title = model.Name.Trim(),
-                description = model.Description.Trim(), rank = model.PositionRank
+                description = (model.Description?.Trim() ?? string.Empty), rank = model.PositionRank
             },
             _ => throw new InvalidOperationException("The selected operation is not supported.")
         };

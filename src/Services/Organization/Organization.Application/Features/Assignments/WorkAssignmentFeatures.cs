@@ -11,6 +11,7 @@ namespace Organization.Application.Features.Assignments;
 
 public sealed record GetWorkAssignmentsQuery(int Page = 1, int PageSize = 50, Guid? ProjectId = null,
     AssignmentStatus? Status = null) : IRequest<PagedResponse<WorkAssignmentDto>>;
+public sealed record GetWorkAssignmentByIdQuery(Guid Id) : IRequest<WorkAssignmentDto?>;
 public sealed record CreateWorkAssignmentCommand(Guid? EmployeeId, Guid? BrigadeId, Guid ProjectId, Guid? ProjectTaskId,
     string Title, DateOnly StartDate, DateOnly? EndDate, string Notes) : IRequest<WorkAssignmentDto>;
 public sealed record ChangeWorkAssignmentStatusCommand(Guid Id, AssignmentStatus Status) : IRequest<WorkAssignmentDto?>;
@@ -59,6 +60,16 @@ public sealed class GetWorkAssignmentsQueryHandler(IRepositoryBase<WorkAssignmen
                 (request.Status == null || item.Status == request.Status),
             orderBy: query => query.OrderBy(item => item.StartDate).ThenBy(item => item.Title));
         return new PagedResponse<WorkAssignmentDto>(page.Items.Select(WorkAssignmentMapping.ToDto).ToArray(), page.Page, page.PageSize, page.TotalCount, page.TotalPages);
+    }
+}
+public sealed class GetWorkAssignmentByIdQueryHandler(IRepositoryBase<WorkAssignment> assignments)
+    : IRequestHandler<GetWorkAssignmentByIdQuery, WorkAssignmentDto?>
+{
+    public async Task<WorkAssignmentDto?> Handle(GetWorkAssignmentByIdQuery request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var entity = await assignments.GetByIdAsync(request.Id);
+        return entity is null ? null : WorkAssignmentMapping.ToDto(entity);
     }
 }
 public sealed class CreateWorkAssignmentCommandHandler(

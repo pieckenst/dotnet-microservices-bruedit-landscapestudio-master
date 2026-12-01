@@ -27,7 +27,7 @@ public sealed class WorkAssignmentFormViewModel
     public string Title { get; set; } = string.Empty;
     public DateOnly StartDate { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
     public DateOnly? EndDate { get; set; }
-    public string Notes { get; set; } = string.Empty;
+    public string? Notes { get; set; }
     public IReadOnlyList<AssignmentProjectOption> Projects { get; set; } = Array.Empty<AssignmentProjectOption>();
     public IReadOnlyList<AssignmentEmployeeOption> Employees { get; set; } = Array.Empty<AssignmentEmployeeOption>();
     public IReadOnlyList<AssignmentBrigadeOption> Brigades { get; set; } = Array.Empty<AssignmentBrigadeOption>();

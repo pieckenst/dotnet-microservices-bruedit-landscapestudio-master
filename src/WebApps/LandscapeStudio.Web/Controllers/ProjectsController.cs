@@ -116,7 +116,7 @@ public sealed class ProjectsController(LandscapeApiClient api, ILogger<ProjectsC
                     name = model.Name.Trim(),
                     clientId = model.ClientId,
                     landPlotId = model.LandPlotId,
-                    description = model.Description.Trim(),
+                    description = model.Description?.Trim() ?? string.Empty,
                     plannedStartDate = model.PlannedStartDate,
                     plannedEndDate = model.PlannedEndDate
                 },
@@ -171,8 +171,14 @@ public sealed class ProjectsController(LandscapeApiClient api, ILogger<ProjectsC
         {
             var clients = await api.GetAsync<JsonElement>("/Clients?page=1&pageSize=200", cancellationToken);
             var plots = await api.GetAsync<JsonElement>("/LandPlots?page=1&pageSize=200", cancellationToken);
-            model.Clients = ReadItems<ClientDto>(clients).Where(x => !x.IsArchived).ToArray();
-            model.LandPlots = ReadItems<LandPlotDto>(plots).Where(x => !x.IsArchived).ToArray();
+            var availableClients = ReadItems<ClientDto>(clients).Where(x => !x.IsArchived).ToList();
+            var availablePlots = ReadItems<LandPlotDto>(plots).Where(x => !x.IsArchived).ToList();
+            if (model.ClientId != Guid.Empty && availableClients.All(x => x.Id != model.ClientId))
+                availableClients.Add(await api.GetAsync<ClientDto>($"/Clients/{model.ClientId:D}", cancellationToken));
+            if (model.LandPlotId != Guid.Empty && availablePlots.All(x => x.Id != model.LandPlotId))
+                availablePlots.Add(await api.GetAsync<LandPlotDto>($"/LandPlots/{model.LandPlotId:D}", cancellationToken));
+            model.Clients = availableClients;
+            model.LandPlots = availablePlots;
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException or JsonException)
         {

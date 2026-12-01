@@ -85,7 +85,7 @@ public sealed class CreateEstimateViewModel
     [System.ComponentModel.DataAnnotations.Required, System.ComponentModel.DataAnnotations.StringLength(40, MinimumLength = 1)]
     public string Version { get; set; } = "V1";
     [System.ComponentModel.DataAnnotations.StringLength(4000)]
-    public string Notes { get; set; } = string.Empty;
+    public string? Notes { get; set; }
     public IReadOnlyList<LandscapeProjectDto> Projects { get; set; } = Array.Empty<LandscapeProjectDto>();
 }
 
@@ -195,7 +195,7 @@ public sealed class CreateProjectViewModel
     public string Name { get; set; } = string.Empty;
     public Guid ClientId { get; set; }
     public Guid LandPlotId { get; set; }
-    public string Description { get; set; } = string.Empty;
+    public string? Description { get; set; }
     public DateOnly? PlannedStartDate { get; set; }
     public DateOnly? PlannedEndDate { get; set; }
     public IReadOnlyList<ClientDto> Clients { get; set; } = Array.Empty<ClientDto>();

@@ -10,6 +10,7 @@ using Shared.Common.Persistence;
 namespace Organization.Application.Features.Brigades;
 
 public sealed record GetBrigadesQuery(int Page = 1, int PageSize = 50, bool IncludeInactive = false) : IRequest<PagedResponse<BrigadeDto>>;
+public sealed record GetBrigadeByIdQuery(Guid Id) : IRequest<BrigadeDto?>;
 public sealed record CreateBrigadeCommand(string Code, string Name, string Specialization, string Description, Guid? ForepersonEmployeeId) : IRequest<BrigadeDto>;
 public sealed record AddBrigadeMemberCommand(Guid BrigadeId, Guid EmployeeId, BrigadeMemberRole Role, DateOnly JoinedDate) : IRequest<BrigadeDto?>;
 public sealed record RemoveBrigadeMemberCommand(Guid BrigadeId, Guid EmployeeId, DateOnly LeaveDate) : IRequest<BrigadeDto?>;
@@ -63,6 +64,16 @@ public sealed class GetBrigadesQueryHandler(IBrigadeRepository brigades)
         cancellationToken.ThrowIfCancellationRequested();
         var page = await brigades.GetBrigadesAsync(request.Page, request.PageSize, request.IncludeInactive, cancellationToken);
         return new PagedResponse<BrigadeDto>(page.Items.Select(BrigadeMapping.ToDto).ToArray(), page.Page, page.PageSize, page.TotalCount, page.TotalPages);
+    }
+}
+public sealed class GetBrigadeByIdQueryHandler(IBrigadeRepository brigades)
+    : IRequestHandler<GetBrigadeByIdQuery, BrigadeDto?>
+{
+    public async Task<BrigadeDto?> Handle(GetBrigadeByIdQuery request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var entity = await brigades.GetByIdWithMembersAsync(request.Id, tracking: false, cancellationToken);
+        return entity is null ? null : BrigadeMapping.ToDto(entity);
     }
 }
 public sealed class CreateBrigadeCommandHandler(

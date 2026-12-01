@@ -19,12 +19,20 @@ public sealed class BrigadesController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken = default) =>
         Ok(await mediator.Send(new GetBrigadesQuery(page, pageSize, includeInactive), cancellationToken));
 
+    [HttpGet("{id:guid}")]
+    [Authorize(Policy = "organization.read")]
+    public async Task<ActionResult<BrigadeDto>> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetBrigadeByIdQuery(id), cancellationToken);
+        return result is null ? NotFound() : Ok(result);
+    }
+
     [HttpPost]
     [Authorize(Policy = "organization.write")]
     public async Task<ActionResult<BrigadeDto>> Create(CreateBrigadeCommand command, CancellationToken cancellationToken)
     {
         var brigade = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(Get), new { page = 1, pageSize = 50 }, brigade);
+        return CreatedAtAction(nameof(GetById), new { id = brigade.Id }, brigade);
     }
 
     [HttpPost("{id:guid}/members")]

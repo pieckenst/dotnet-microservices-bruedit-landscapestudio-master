@@ -29,12 +29,20 @@ public sealed class ProjectStagesController(
         CancellationToken cancellationToken = default) =>
         Ok(await mediator.Send(new GetProjectStagesQuery(projectId, page, pageSize), cancellationToken));
 
+    [HttpGet("{id:guid}")]
+    [Authorize(Policy = "projects.read")]
+    public async Task<ActionResult<ProjectStageDto>> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetProjectStageByIdQuery(id), cancellationToken);
+        return result is null ? NotFound() : Ok(result);
+    }
+
     [HttpPost]
     [Authorize(Policy = "projects.write")]
     public async Task<ActionResult<ProjectStageDto>> Create(CreateProjectStageCommand command, CancellationToken cancellationToken)
     {
         var stage = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(Get), new { projectId = stage.ProjectId }, stage);
+        return CreatedAtAction(nameof(GetById), new { id = stage.Id }, stage);
     }
 
     [HttpPut("{id:guid}")]
