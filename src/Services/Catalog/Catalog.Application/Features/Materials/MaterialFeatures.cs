@@ -140,7 +140,7 @@ public sealed class UpdateMaterialCommandHandler(
         if (entity is null) return null;
         var unit = await units.GetByIdAsync(request.MeasurementUnitId);
         if (unit is null) throw new NotFoundException(nameof(MeasurementUnit), request.MeasurementUnitId);
-        if (!unit.IsActive)
+        if (!unit.IsActive && entity.MeasurementUnitId != request.MeasurementUnitId)
             throw new InvalidOperationException("An inactive measurement unit cannot be assigned to a material.");
 
         entity.Update(request.Name, request.Sku, request.Description,

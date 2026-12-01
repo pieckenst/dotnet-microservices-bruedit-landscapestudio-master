@@ -77,6 +77,7 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<OrganizationContext>();
     await context.Database.EnsureCreatedAsync();
+    await context.EnsureEmployeeIdentityUniquenessAsync();
     await context.Database.EnsureIntegrationOutboxSchemaAsync();
 
     var seedLogger = scope.ServiceProvider.GetRequiredService<ILogger<OrganizationContextSeed>>();

@@ -147,7 +147,7 @@ public sealed class UpdatePlantCommandHandler(
         var unit = await units.GetByIdAsync(request.MeasurementUnitId);
         if (unit is null)
             throw new NotFoundException(nameof(MeasurementUnit), request.MeasurementUnitId);
-        if (!unit.IsActive)
+        if (!unit.IsActive && entity.MeasurementUnitId != request.MeasurementUnitId)
             throw new InvalidOperationException("An inactive measurement unit cannot be assigned to a plant.");
 
         entity.Update(request.Name, request.LatinName, request.Description,

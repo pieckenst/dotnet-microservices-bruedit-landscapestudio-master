@@ -21,6 +21,7 @@
 <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? editId : (Guid?)null)" method="post" class="form-workspace">
     @Html.AntiForgeryToken()
     <input asp-for="Resource" type="hidden" />
+    @if (isEdit && isPosition) { <input asp-for="ExpectedVersionUtc" type="hidden" /> }
     <div asp-validation-summary="All" class="validation-summary"></div>
     @if (!string.IsNullOrWhiteSpace(Model.LookupError))
     {
@@ -66,7 +67,7 @@
                     <div class="field"><label asp-for="Sku">@Text["SKU"] <span class="required">*</span></label><input asp-for="Sku" maxlength="64" placeholder="MAT-0001" /><span asp-validation-for="Sku" class="field-error"></span></div>
                 }
                 <div class="field field-full"><label asp-for="Description">@Text["Description"]</label><textarea asp-for="Description" rows="3" maxlength="4000" placeholder="@Text["Specification, grade, size or other useful details"]"></textarea><span asp-validation-for="Description" class="field-error"></span></div>
-                <div class="field"><label asp-for="MeasurementUnitId">@Text["Measurement unit"] <span class="required">*</span></label><select asp-for="MeasurementUnitId"><option value="">@Text["Select a unit"]</option>@foreach (var unit in Model.MeasurementUnits) { <option value="@unit.Id">@unit.Name (@unit.Symbol)</option> }</select><span asp-validation-for="MeasurementUnitId" class="field-error"></span></div>
+                <div class="field"><label asp-for="MeasurementUnitId">@Text["Measurement unit"] <span class="required">*</span></label><select asp-for="MeasurementUnitId"><option value="">@Text["Select a unit"]</option>@foreach (var unit in Model.MeasurementUnits) { <option value="@unit.Id">@unit.Name (@unit.Symbol) @(!unit.IsActive ? $"({Text["Inactive"]})" : "")</option> }</select><span asp-validation-for="MeasurementUnitId" class="field-error"></span></div>
                 <div class="field">
                     @if (resource == "work-types")
                     {

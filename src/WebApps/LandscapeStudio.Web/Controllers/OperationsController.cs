@@ -193,6 +193,7 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
                 model.Code = ReadString(item, "code") ?? string.Empty;
                 model.Description = ReadString(item, "description") ?? string.Empty;
                 model.PositionRank = (int)ReadDecimal(item, "rank");
+                model.ExpectedVersionUtc = ReadString(item, "lastModifiedDate") ?? ReadString(item, "createdDate");
             }
             await LoadLookupsAsync(model, cancellationToken);
             ViewData["EditId"] = id;
@@ -223,6 +224,10 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
         await LoadLookupsAsync(model, cancellationToken);
         ValidateForResource(model);
         ViewData["EditId"] = id;
+        if (resource.Equals("positions", StringComparison.OrdinalIgnoreCase) &&
+            !DateTime.TryParse(model.ExpectedVersionUtc, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.RoundtripKind, out _))
+            ModelState.AddModelError(string.Empty, "This record was changed by another user. Reload it before editing again.");
         if (!ModelState.IsValid)
         {
             return View("Create", model);
@@ -366,7 +371,8 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
                 title = model.Name.Trim(),
                 description = model.Description.Trim(),
                 rank = model.PositionRank,
-                isActive = model.IsActive
+                isActive = model.IsActive,
+                expectedVersionUtc = model.ExpectedVersionUtc
             },
             _ => throw new InvalidOperationException($"Editing '{model.Resource}' is not supported.")
         };
@@ -404,8 +410,10 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
         {
             var page = await api.GetAsync<ApiPage<MeasurementUnitOption>>(
                 "/Catalog/MeasurementUnits?page=1&pageSize=200", cancellationToken);
-            model.MeasurementUnits = page.Items.Where(unit => unit.IsActive)
-                .OrderBy(unit => unit.Name).ToArray();
+            var units = page.Items.Where(unit => unit.IsActive).ToList();
+            if (model.MeasurementUnitId != Guid.Empty && units.All(unit => unit.Id != model.MeasurementUnitId))
+                units.Add(await api.GetAsync<MeasurementUnitOption>($"/Catalog/MeasurementUnits/{model.MeasurementUnitId:D}", cancellationToken));
+            model.MeasurementUnits = units.OrderBy(unit => unit.Name).ToArray();
             if (model.MeasurementUnits.Count == 0)
                 model.LookupError = "No active measurement units exist. Create a measurement unit in Catalog before adding this record.";
         }

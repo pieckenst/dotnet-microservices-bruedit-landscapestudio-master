@@ -6,6 +6,7 @@ public sealed class OperationFormViewModel
 {
     public string Resource { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
+    public string? ExpectedVersionUtc { get; set; }
 
     [StringLength(32)]
     public string EmployeeNumber { get; set; } = string.Empty;

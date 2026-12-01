@@ -29,6 +29,7 @@ public sealed class OrganizationContext(DbContextOptions<OrganizationContext> op
             entity.Property(x => x.Code).HasMaxLength(32).IsRequired();
             entity.Property(x => x.Title).HasMaxLength(120).IsRequired();
             entity.Property(x => x.Description).HasMaxLength(1000).IsRequired();
+            entity.Property(x => x.LastModifiedDate).IsConcurrencyToken();
             entity.HasIndex(x => x.Code).IsUnique();
             entity.HasIndex(x => new { x.IsActive, x.Rank });
         });
@@ -43,7 +44,8 @@ public sealed class OrganizationContext(DbContextOptions<OrganizationContext> op
             entity.Property(x => x.Phone).HasMaxLength(40);
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(24);
             entity.HasIndex(x => x.EmployeeNumber).IsUnique();
-            entity.HasIndex(x => x.IdentityUserId);
+            entity.HasIndex(x => x.IdentityUserId).HasDatabaseName("UX_employees_IdentityUserId")
+                .IsUnique().HasFilter("\"IdentityUserId\" IS NOT NULL");
             entity.HasOne(x => x.Position).WithMany().HasForeignKey(x => x.PositionId).OnDelete(DeleteBehavior.Restrict);
         });
         modelBuilder.Entity<Brigade>(entity =>
