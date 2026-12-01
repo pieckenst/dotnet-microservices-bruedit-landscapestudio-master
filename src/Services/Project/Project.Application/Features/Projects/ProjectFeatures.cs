@@ -125,9 +125,9 @@ public sealed class UpdateProjectCommandHandler(
             project.ProjectNumber == request.ProjectNumber.Trim().ToUpperInvariant()) is not null)
             throw new InvalidOperationException("A project with that number already exists.");
         var client = await clients.GetByIdAsync(request.ClientId);
-        if (client is null || client.IsArchived) throw new NotFoundException(nameof(Client), request.ClientId);
+        if (client is null || (client.IsArchived && entity.ClientId != request.ClientId)) throw new NotFoundException(nameof(Client), request.ClientId);
         var plot = await plots.GetByIdAsync(request.LandPlotId);
-        if (plot is null || plot.IsArchived) throw new NotFoundException(nameof(LandPlot), request.LandPlotId);
+        if (plot is null || (plot.IsArchived && entity.LandPlotId != request.LandPlotId)) throw new NotFoundException(nameof(LandPlot), request.LandPlotId);
         entity.UpdateDetails(request.ProjectNumber, request.Name, request.ClientId, request.LandPlotId,
             request.Description, request.PlannedStartDate, request.PlannedEndDate);
         await projects.UpdateAsync(entity);

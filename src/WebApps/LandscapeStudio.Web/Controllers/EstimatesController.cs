@@ -53,7 +53,7 @@ public sealed class EstimatesController(LandscapeApiClient api, ILogger<Estimate
         try
         {
             var estimate = await api.PostAsync<CreateEstimateRequest, EstimateDto>("Estimates",
-                new CreateEstimateRequest(model.ProjectId, model.Version.Trim(), model.Notes.Trim()),
+                new CreateEstimateRequest(model.ProjectId, model.Version.Trim(), model.Notes?.Trim() ?? string.Empty),
                 cancellationToken: cancellationToken);
             TempData["Success"] = $"Estimate {estimate.Version} was created.";
             return RedirectToAction(nameof(Details), new { id = estimate.Id });

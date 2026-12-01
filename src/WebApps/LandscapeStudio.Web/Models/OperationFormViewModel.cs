@@ -6,6 +6,7 @@ public sealed class OperationFormViewModel
 {
     public string Resource { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
+    public string? ExpectedVersionUtc { get; set; }
 
     [StringLength(32)]
     public string EmployeeNumber { get; set; } = string.Empty;
@@ -37,7 +38,7 @@ public sealed class OperationFormViewModel
     public string Sku { get; set; } = string.Empty;
 
     [StringLength(4000)]
-    public string Description { get; set; } = string.Empty;
+    public string? Description { get; set; }
 
     // Validated only for land-plot forms; a global Range attribute would reject
     // unrelated client, catalog, supplier and employee forms whose unused value is zero.
@@ -51,10 +52,10 @@ public sealed class OperationFormViewModel
 
     public Guid MeasurementUnitId { get; set; }
 
-    [Range(typeof(decimal), "0", "1000000000")]
+    [Range(typeof(decimal), "0", "1000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal UnitPrice { get; set; }
 
-    [Range(typeof(decimal), "0", "1000000000")]
+    [Range(typeof(decimal), "0", "1000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal BasePrice { get; set; }
 
     public bool IsActive { get; set; } = true;
@@ -75,7 +76,7 @@ public sealed class OperationFormViewModel
     public string? TaxIdentifier { get; set; }
 
     [StringLength(500)]
-    public string Address { get; set; } = string.Empty;
+    public string? Address { get; set; }
 
     [Range(0, 365)]
     public int PaymentTermDays { get; set; } = 30;
@@ -91,7 +92,7 @@ public sealed class OperationFormViewModel
     [StringLength(100)]
     public string StorageLocation { get; set; } = string.Empty;
 
-    [Range(typeof(decimal), "0", "1000000000")]
+    [Range(typeof(decimal), "0", "1000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal ReorderLevel { get; set; }
 
     public IReadOnlyList<MeasurementUnitOption> MeasurementUnits { get; set; } = Array.Empty<MeasurementUnitOption>();

@@ -116,7 +116,7 @@ public sealed class ProjectsController(LandscapeApiClient api, ILogger<ProjectsC
                     name = model.Name.Trim(),
                     clientId = model.ClientId,
                     landPlotId = model.LandPlotId,
-                    description = model.Description.Trim(),
+                    description = model.Description?.Trim() ?? string.Empty,
                     plannedStartDate = model.PlannedStartDate,
                     plannedEndDate = model.PlannedEndDate
                 },
@@ -170,14 +170,28 @@ public sealed class ProjectsController(LandscapeApiClient api, ILogger<ProjectsC
         try
         {
             var clients = await api.GetAsync<JsonElement>("/Clients?page=1&pageSize=200", cancellationToken);
-            var plots = await api.GetAsync<JsonElement>("/LandPlots?page=1&pageSize=200", cancellationToken);
-            model.Clients = ReadItems<ClientDto>(clients).Where(x => !x.IsArchived).ToArray();
-            model.LandPlots = ReadItems<LandPlotDto>(plots).Where(x => !x.IsArchived).ToArray();
+            var availableClients = ReadItems<ClientDto>(clients).Where(x => !x.IsArchived).ToList();
+            model.Clients = availableClients;
+            if (model.ClientId != Guid.Empty && availableClients.All(x => x.Id != model.ClientId))
+                availableClients.Add(await api.GetAsync<ClientDto>($"/Clients/{model.ClientId:D}", cancellationToken));
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException or JsonException)
         {
             ModelState.AddModelError(string.Empty, "Clients or land plots could not be loaded. Verify the Project API and your read permissions.");
-            logger.LogWarning(exception, "Project form dependencies were unavailable.");
+            logger.LogWarning(exception, "Project client dependencies were unavailable.");
+        }
+        try
+        {
+            var plots = await api.GetAsync<JsonElement>("/LandPlots?page=1&pageSize=200", cancellationToken);
+            var availablePlots = ReadItems<LandPlotDto>(plots).Where(x => !x.IsArchived).ToList();
+            model.LandPlots = availablePlots;
+            if (model.LandPlotId != Guid.Empty && availablePlots.All(x => x.Id != model.LandPlotId))
+                availablePlots.Add(await api.GetAsync<LandPlotDto>($"/LandPlots/{model.LandPlotId:D}", cancellationToken));
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException or JsonException)
+        {
+            ModelState.AddModelError(string.Empty, "Clients or land plots could not be loaded. Verify the Project API and your read permissions.");
+            logger.LogWarning(exception, "Project land plot dependencies were unavailable.");
         }
         return model;
     }

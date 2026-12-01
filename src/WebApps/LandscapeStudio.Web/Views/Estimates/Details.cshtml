@@ -46,6 +46,9 @@
             <form asp-action="AddLineItem" asp-route-id="@estimate.Id" method="post" class="form-stack">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="EstimateId" value="@estimate.Id" />
+                <input type="hidden" name="__Invariant" value="Quantity" />
+                <input type="hidden" name="__Invariant" value="UnitPrice" />
+                <input type="hidden" name="__Invariant" value="UnitCost" />
                 @if (!string.IsNullOrWhiteSpace(Model.CatalogError))
                 {
                     <div class="alert alert-warning" role="status">@Text[Model.CatalogError!]</div>

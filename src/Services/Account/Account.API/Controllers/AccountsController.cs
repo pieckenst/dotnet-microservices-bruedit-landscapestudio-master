@@ -105,6 +105,15 @@ public sealed class AccountsController(
         return Ok(addresses.Select(AccountAddressDto.From).ToArray());
     }
 
+    [HttpGet("me/addresses/{addressId:guid}")]
+    public async Task<ActionResult<AccountAddressDto>> GetMyAddress(Guid addressId, CancellationToken cancellationToken)
+    {
+        var userId = GetUserId();
+        if (userId is null) return Unauthorized();
+        var address = await mediator.Send(new GetMyAddressQuery(userId.Value, addressId), cancellationToken);
+        return address is null ? NotFound() : Ok(AccountAddressDto.From(address));
+    }
+
     [HttpPost("me/addresses")]
     [ProducesResponseType(typeof(AccountAddressDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -120,7 +129,7 @@ public sealed class AccountsController(
                 userId.Value, User.Identity?.Name, request.Label, request.Line1, request.Line2,
                 request.City, request.Region, request.PostalCode, request.Country, request.IsDefault),
                 cancellationToken);
-            return Created($"/api/v1/accounts/me/addresses/{address.Id}", AccountAddressDto.From(address));
+            return Created($"/api/v1/accounts/me/addresses/{address.Id:D}", AccountAddressDto.From(address));
         }
         catch (Exception exception) when (exception is ArgumentException or FluentValidation.ValidationException)
         {

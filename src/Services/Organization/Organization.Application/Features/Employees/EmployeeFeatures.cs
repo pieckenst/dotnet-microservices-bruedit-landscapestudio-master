@@ -9,6 +9,7 @@ using Shared.Common.Persistence;
 namespace Organization.Application.Features.Employees;
 
 public sealed record GetEmployeesQuery(int Page = 1, int PageSize = 50, EmployeeStatus? Status = null) : IRequest<PagedResponse<EmployeeDto>>;
+public sealed record GetEmployeeByIdQuery(Guid Id) : IRequest<EmployeeDto?>;
 public sealed record CreateEmployeeCommand(string EmployeeNumber, string FirstName, string LastName, Guid PositionId,
     DateOnly HireDate, Guid? IdentityUserId, string? Email, string? Phone) : IRequest<EmployeeDto>;
 public sealed record UpdateEmployeeCommand(Guid Id, string EmployeeNumber, string FirstName, string LastName,
@@ -75,6 +76,16 @@ public sealed class GetEmployeesQueryHandler(IRepositoryBase<Employee> employees
         return new PagedResponse<EmployeeDto>(page.Items.Select(EmployeeMapping.ToDto).ToArray(), page.Page, page.PageSize, page.TotalCount, page.TotalPages);
     }
 }
+public sealed class GetEmployeeByIdQueryHandler(IRepositoryBase<Employee> employees)
+    : IRequestHandler<GetEmployeeByIdQuery, EmployeeDto?>
+{
+    public async Task<EmployeeDto?> Handle(GetEmployeeByIdQuery request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var entity = await employees.GetByIdAsync(request.Id);
+        return entity is null ? null : EmployeeMapping.ToDto(entity);
+    }
+}
 public sealed class CreateEmployeeCommandHandler(IRepositoryBase<Employee> employees, IRepositoryBase<Position> positions)
     : IRequestHandler<CreateEmployeeCommand, EmployeeDto>
 {
@@ -85,7 +96,9 @@ public sealed class CreateEmployeeCommandHandler(IRepositoryBase<Employee> emplo
         if (await employees.GetAsync(item => item.EmployeeNumber == number) is not null)
             throw new InvalidOperationException("An employee with that number already exists.");
         var position = await positions.GetByIdAsync(request.PositionId);
-        if (position is null || !position.IsActive) throw new NotFoundException(nameof(Position), request.PositionId);
+        if (position is null) throw new NotFoundException(nameof(Position), request.PositionId);
+        if (!position.IsActive)
+            throw new InvalidOperationException("Inactive positions cannot be newly assigned to an employee.");
         if (request.IdentityUserId.HasValue &&
             await employees.GetAsync(item => item.IdentityUserId == request.IdentityUserId) is not null)
             throw new InvalidOperationException("That Identity user is already linked to an employee.");
@@ -108,7 +121,9 @@ public sealed class UpdateEmployeeCommandHandler(IRepositoryBase<Employee> emplo
         if (await employees.GetAsync(other => other.Id != entity.Id && other.EmployeeNumber == number) is not null)
             throw new InvalidOperationException("An employee with that number already exists.");
         var position = await positions.GetByIdAsync(request.PositionId);
-        if (position is null || !position.IsActive) throw new NotFoundException(nameof(Position), request.PositionId);
+        if (position is null) throw new NotFoundException(nameof(Position), request.PositionId);
+        if (!position.IsActive && entity.PositionId != request.PositionId)
+            throw new InvalidOperationException("Inactive positions cannot be newly assigned to an employee.");
         if (request.IdentityUserId.HasValue &&
             await employees.GetAsync(other => other.Id != entity.Id && other.IdentityUserId == request.IdentityUserId) is not null)
             throw new InvalidOperationException("That Identity user is already linked to an employee.");

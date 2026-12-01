@@ -52,7 +52,7 @@ public sealed class PurchaseOrdersController(
             OrderDate = ToUtcDateTime(order.OrderDate),
             ExpectedDeliveryDate = order.ExpectedDeliveryDate is null ? null : ToUtcDateTime(order.ExpectedDeliveryDate.Value)
         });
-        return CreatedAtAction(nameof(GetById), new { id = order.Id }, order);
+        return Created($"/api/v1/purchase-orders/{order.Id:D}", order);
     }
 
     [HttpPost("{id:guid}/submit")]

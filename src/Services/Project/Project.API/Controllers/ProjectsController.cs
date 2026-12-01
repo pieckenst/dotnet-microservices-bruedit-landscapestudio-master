@@ -33,7 +33,7 @@ public sealed class ProjectsController(IMediator mediator) : ControllerBase
     public async Task<ActionResult<LandscapeProjectDto>> Create(CreateProjectCommand command, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        return Created($"/api/v1/projects/{result.Id:D}", result);
     }
 
     [HttpPut("{id:guid}")]

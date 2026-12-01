@@ -26,6 +26,9 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
                     (object)validation.Errors.GroupBy(x => x.PropertyName).ToDictionary(g => g.Key, g => g.Select(x => x.ErrorMessage).ToArray())),
                 DomainValidationException validation => (400, "Validation failed", "One or more fields are invalid.", (object?)validation.Errors),
                 ArgumentException argument => (400, "Invalid request", argument.Message, (object?)null),
+                DbUpdateConcurrencyException => (409, "Persistence conflict", "This record was changed by another user. Reload it before editing again.", (object?)null),
+                DbUpdateException update when IsDuplicateIdentityLink(update) =>
+                    (409, "Operation cannot be completed", "That Identity user is already linked to an employee.", (object?)null),
                 DbUpdateException => (409, "Persistence conflict", "The change conflicts with existing organization data.", (object?)null),
                 InvalidOperationException operation => (409, "Operation cannot be completed", operation.Message, (object?)null),
                 _ => (500, "Internal server error", "The server could not complete the request.", (object?)null)
@@ -38,4 +41,15 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
             await JsonSerializer.SerializeAsync(context.Response.Body, problem, cancellationToken: context.RequestAborted);
         }
     }
+
+    private static bool IsDuplicateIdentityLink(DbUpdateException exception) =>
+        exception.InnerException switch
+        {
+            Npgsql.PostgresException pg => pg.SqlState == "23505" && pg.ConstraintName == "UX_employees_IdentityUserId",
+            Microsoft.Data.Sqlite.SqliteException sqlite => sqlite.SqliteExtendedErrorCode == 2067 &&
+                sqlite.Message.Contains("employees.IdentityUserId", StringComparison.OrdinalIgnoreCase),
+            Microsoft.Data.SqlClient.SqlException sql => (sql.Number is 2601 or 2627) &&
+                sql.Message.Contains("UX_employees_IdentityUserId", StringComparison.OrdinalIgnoreCase),
+            _ => false
+        };
 }

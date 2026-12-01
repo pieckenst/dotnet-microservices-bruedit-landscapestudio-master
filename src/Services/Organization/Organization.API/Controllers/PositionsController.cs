@@ -18,12 +18,22 @@ public sealed class PositionsController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken = default) =>
         Ok(await mediator.Send(new GetPositionsQuery(page, pageSize, includeInactive), cancellationToken));
 
+    [HttpGet("{id:guid}")]
+    [Authorize(Policy = "organization.read")]
+    [ProducesResponseType(typeof(PositionDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<PositionDto>> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetPositionByIdQuery(id), cancellationToken);
+        return result is null ? NotFound() : Ok(result);
+    }
+
     [HttpPost]
     [Authorize(Policy = "organization.write")]
     public async Task<ActionResult<PositionDto>> Create(CreatePositionCommand command, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(Get), new { page = 1, pageSize = 50 }, result);
+        return Created($"/api/v1/positions/{result.Id:D}", result);
     }
 
     [HttpPut("{id:guid}")]

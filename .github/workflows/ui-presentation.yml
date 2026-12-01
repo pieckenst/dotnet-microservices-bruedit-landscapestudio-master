@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "src/WebApps/LandscapeStudio.Web/**"
+      - "src/ApiGateways/OcelotApiGateway/**"
       - "src/Tests/LandscapeStudio.UiTests/**"
       - ".github/workflows/ui-presentation.yml"
   workflow_dispatch:

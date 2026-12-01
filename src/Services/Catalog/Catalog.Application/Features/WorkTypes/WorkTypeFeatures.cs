@@ -134,7 +134,7 @@ public sealed class UpdateWorkTypeCommandHandler(
         if (entity is null) return null;
         var unit = await units.GetByIdAsync(request.MeasurementUnitId);
         if (unit is null) throw new NotFoundException(nameof(MeasurementUnit), request.MeasurementUnitId);
-        if (!unit.IsActive)
+        if (!unit.IsActive && entity.MeasurementUnitId != request.MeasurementUnitId)
             throw new InvalidOperationException("An inactive measurement unit cannot be assigned to a work type.");
 
         entity.Update(request.Name, request.Description, request.MeasurementUnitId,

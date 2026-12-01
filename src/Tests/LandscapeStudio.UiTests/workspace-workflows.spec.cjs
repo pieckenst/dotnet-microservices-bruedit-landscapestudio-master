@@ -1,0 +1,140 @@
+const {test, expect} = require('@playwright/test');
+const base = process.env.STUDIO_BASE_URL;
+const gateway = process.env.STUDIO_GATEWAY_URL;
+const user = process.env.STUDIO_TEST_USER;
+const password = process.env.STUDIO_TEST_PASSWORD;
+
+test('estimate, assignment, procurement and profile forms persist data through the real gateway', async ({page,context,request}) => {
+    test.skip(!base || !gateway || !user || !password, 'Requires the isolated test stack.');
+    test.setTimeout(240000);
+    const url = path => new URL(path,base).href;
+    const at = path => new URL(path,gateway).href;
+    const login = await request.post(at('/Auth/login'),{data:{userName:user,password}});
+    expect(login.ok()).toBeTruthy();
+    const token = (await login.json()).accessToken;
+    expect(token).toBeTruthy();
+    const headers = {Authorization:'Bearer '+token};
+    const get = async path => {
+        const response = await request.get(at(path),{headers});
+        expect(response.status(),path).toBe(200);
+        return response.json();
+    };
+    const stamp = Date.now().toString(36).toUpperCase();
+    await page.goto(url('/Auth/Login'));
+    await page.locator('#UserName').fill(user);
+    await page.locator('#Password').fill(password);
+    await page.locator('form.form-stack button[type=submit]').click();
+    await expect(page.locator('#screen-mode')).toBeVisible({timeout:30000});
+    await context.addCookies([{name:'.AspNetCore.Culture',value:encodeURIComponent('c=be|uic=be'),url:base}]);
+    const pick = async selector => {
+        const input = page.locator(selector);
+        const value = await input.locator('option[value]:not([value=""])').first().getAttribute('value');
+        expect(value).toBeTruthy();
+        await input.selectOption(value);
+        return value;
+    };
+    const save = async form => {
+        const action = await form.evaluate(el => el.action);
+        const response = page.waitForResponse(r=>r.url()===action && r.request().method()==='POST');
+        await form.locator('button[type=submit]').click();
+        expect((await response).status(),action).toBe(302);
+    };
+
+    await test.step('estimate creation and fractional line item in Belarusian', async () => {
+        await page.goto(url('/Estimates/Create'));
+        const projectId = await pick('#ProjectId');
+        const version = 'REG-'+stamp;
+        await page.locator('#Version').fill(version);
+        await page.locator('#Notes').fill('');
+        await save(page.locator('form.form-workspace'));
+        const estimate = (await get('/Estimates?projectId='+projectId+'&page=1&pageSize=200')).items.find(x=>x.version===version);
+        expect(estimate).toBeTruthy();
+        const form=page.locator('form[action*="AddLineItem"]');
+        await form.locator('#Description').fill('Regression line');
+        await form.locator('#Quantity').fill('1.25');
+        await form.locator('#UnitPrice').fill('3.40');
+        await form.locator('#UnitCost').fill('2.10');
+        await save(form);
+        const saved=await get('/Estimates/'+estimate.id);
+        expect(saved.lineItems).toHaveLength(1);
+        expect(saved.lineItems[0].quantity).toBe(1.25);
+        expect(saved.lineItems[0].unitPrice).toBe(3.4);
+        expect(saved.lineItems[0].unitCost).toBe(2.1);
+    });
+
+    await test.step('employee assignment with optional empty notes', async () => {
+        await page.goto(url('/Organization/CreateAssignment'));
+        const projectId=await pick('#ProjectId');
+        const employeeId=await pick('#EmployeeId');
+        const title='Assignment '+stamp;
+        await page.locator('#Title').fill(title);
+        await page.locator('#Notes').fill('');
+        await save(page.locator('form.form-workspace'));
+        const assignment=(await get('/WorkAssignments?page=1&pageSize=200')).items.find(x=>x.title===title);
+        expect(assignment).toBeTruthy();
+        const saved=await get('/WorkAssignments/'+assignment.id);
+        expect(saved.employeeId).toBe(employeeId);
+        expect(saved.projectId).toBe(projectId);
+    });
+
+    await test.step('purchase order creation, submission, approval and delivery', async () => {
+        await page.goto(url('/Procurement/CreateOrder'));
+        await pick('#SupplierId');
+        const number='PO-'+stamp;
+        await page.locator('#OrderNumber').fill(number);
+        await page.locator('[name="Lines[0].Description"]').fill('Regression purchase');
+        await page.locator('[name="Lines[0].Quantity"]').fill('1.25');
+        await page.locator('[name="Lines[0].UnitPrice"]').fill('4.80');
+        await page.locator('#add-po-line').click();
+        await save(page.locator('#purchase-order-form'));
+        const order=(await get('/PurchaseOrders?page=1&pageSize=200')).items.find(x=>x.orderNumber===number);
+        expect(order).toBeTruthy();
+        expect(order.lines).toHaveLength(1);
+        expect(order.lines[0].quantity).toBe(1.25);
+        expect(order.lines[0].unitPrice).toBe(4.8);
+        const action = name => page.locator('form[action*="'+name+'"]').filter({has:page.locator('input[name=id][value="'+order.id+'"]')});
+        await save(action('SubmitOrder'));
+        expect((await get('/PurchaseOrders/'+order.id)).status).toBe(1);
+        await save(action('ApproveOrder'));
+        expect((await get('/PurchaseOrders/'+order.id)).status).toBe(2);
+        await page.goto(url('/Procurement/CreateDelivery'));
+        await page.locator('#PurchaseOrderId').selectOption(order.id);
+        const deliveryNumber='DEL-'+stamp;
+        await page.locator('#DeliveryNumber').fill(deliveryNumber);
+        await page.locator('#Carrier').fill('Regression carrier');
+        await save(page.locator('form.form-workspace'));
+        const delivery=(await get('/Deliveries?page=1&pageSize=200')).items.find(x=>x.deliveryNumber===deliveryNumber);
+        expect(delivery).toBeTruthy();
+        const saved=await get('/Deliveries/'+delivery.id);
+        expect(saved.purchaseOrderId).toBe(order.id);
+        expect(saved.carrier).toBe('Regression carrier');
+    });
+
+    await test.step('profile validation retains draft, successful update and address detail', async () => {
+        await page.goto(url('/Profile'));
+        const form=page.locator('form[action*="UpdateProfile"]');
+        const action=await form.evaluate(el=>el.action);
+        const token=await form.locator('input[name=__RequestVerificationToken]').first().inputValue();
+        const displayName='Profile '+stamp;
+        const invalid=await page.request.post(action,{form:{DisplayName:displayName,Email:'not-an-email',__RequestVerificationToken:token},maxRedirects:0});
+        expect(invalid.status()).toBe(200);
+        const draft=await page.evaluate(html=>new DOMParser().parseFromString(html,'text/html').querySelector('#DisplayName').value,await invalid.text());
+        expect(draft).toBe(displayName);
+        await form.locator('#DisplayName').fill(displayName);
+        await form.locator('#Email').fill('regression@example.test');
+        await save(form);
+        expect((await get('/Accounts/me')).displayName).toBe(displayName);
+        const newForm=page.locator('form[action*="CreateAddress"]');
+        const label='Address '+stamp;
+        await newForm.locator('#NewLabel').fill(label);
+        await newForm.locator('#NewLine1').fill('Test street');
+        await newForm.locator('#NewCity').fill('Test city');
+        await save(newForm);
+        const address=(await get('/Accounts/me/addresses')).find(x=>x.label===label);
+        expect(address).toBeTruthy();
+        const edit=page.locator('form.address-edit-form').filter({has:page.locator('input[name=Label][value="'+label+'"]')});
+        await edit.locator('[name=City]').fill('Updated city');
+        await save(edit);
+        expect((await get('/Accounts/me/addresses/'+address.id)).city).toBe('Updated city');
+    });
+});

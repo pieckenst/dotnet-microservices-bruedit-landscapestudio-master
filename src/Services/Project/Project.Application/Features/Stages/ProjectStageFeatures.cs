@@ -10,6 +10,7 @@ namespace Project.Application.Features.Stages;
 
 public sealed record GetProjectStagesQuery(Guid ProjectId, int Page = 1, int PageSize = 50)
     : IRequest<PagedResponse<ProjectStageDto>>;
+public sealed record GetProjectStageByIdQuery(Guid Id) : IRequest<ProjectStageDto?>;
 public sealed record CreateProjectStageCommand(Guid ProjectId, string Name, int Sequence, string Description,
     DateOnly? PlannedStartDate, DateOnly? PlannedEndDate) : IRequest<ProjectStageDto>;
 public sealed record UpdateProjectStageCommand(Guid Id, string Name, int Sequence, string Description,
@@ -76,6 +77,16 @@ public sealed class GetProjectStagesQueryHandler(
     internal static ProjectStageDto Map(ProjectStage stage) => new(stage.Id, stage.ProjectId, stage.Name, stage.Sequence,
         stage.Description, stage.Status, stage.PlannedStartDate, stage.PlannedEndDate, stage.ActualStartDate,
         stage.ActualEndDate, stage.CreatedDate, stage.LastModifiedDate);
+}
+public sealed class GetProjectStageByIdQueryHandler(IRepositoryBase<ProjectStage> stages)
+    : IRequestHandler<GetProjectStageByIdQuery, ProjectStageDto?>
+{
+    public async Task<ProjectStageDto?> Handle(GetProjectStageByIdQuery request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var entity = await stages.GetByIdAsync(request.Id);
+        return entity is null ? null : GetProjectStagesQueryHandler.Map(entity);
+    }
 }
 public sealed class CreateProjectStageCommandHandler(
     IRepositoryBase<LandscapeProject> projects, IRepositoryBase<ProjectStage> stages)

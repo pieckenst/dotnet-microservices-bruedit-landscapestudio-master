@@ -48,6 +48,6 @@ public sealed class UsersController(
             RegisteredAt = user.CreatedDate
         });
 
-        return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
+        return Created($"/api/v1/users/{user.Id:D}", user);
     }
 }

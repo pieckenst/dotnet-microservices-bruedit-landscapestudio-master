@@ -34,7 +34,7 @@ public sealed class LandPlotsController(IMediator mediator) : ControllerBase
     public async Task<ActionResult<LandPlotDto>> Create(CreateLandPlotCommand command, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        return Created($"/api/v1/land-plots/{result.Id:D}", result);
     }
 
     [HttpPut("{id:guid}")]

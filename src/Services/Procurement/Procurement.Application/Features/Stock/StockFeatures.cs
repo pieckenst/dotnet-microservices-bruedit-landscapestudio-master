@@ -17,6 +17,7 @@ public sealed record UpdateStockItemCommand(Guid Id, string Sku, string Descript
     string UnitSymbol, string StorageLocation, decimal ReorderLevel) : IRequest<StockItemDto?>;
 public sealed record RecordStockMovementCommand(Guid StockItemId, StockMovementType MovementType,
     decimal Quantity, string SourceDocument, Guid? ProjectId = null, string? Notes = null) : IRequest<StockMovementDto>;
+public sealed record GetStockMovementByIdQuery(Guid StockItemId, Guid MovementId) : IRequest<StockMovementDto?>;
 public sealed record GetStockMovementsQuery(Guid StockItemId, int Page = 1, int PageSize = 50)
     : IRequest<PagedResult<StockMovementDto>>;
 
@@ -197,5 +198,16 @@ public sealed class GetStockMovementsQueryHandler(
             orderBy: query => query.OrderByDescending(movement => movement.CreatedDate).ThenByDescending(movement => movement.Id));
         return new PagedResult<StockMovementDto>(page.Items.Select(StockMapping.ToDto).ToArray(),
             page.Page, page.PageSize, page.TotalCount);
+    }
+}
+
+public sealed class GetStockMovementByIdQueryHandler(IRepositoryBase<StockMovement> movements)
+    : IRequestHandler<GetStockMovementByIdQuery, StockMovementDto?>
+{
+    public async Task<StockMovementDto?> Handle(GetStockMovementByIdQuery request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var movement = await movements.GetByIdAsync(request.MovementId);
+        return movement is null || movement.StockItemId != request.StockItemId ? null : StockMapping.ToDto(movement);
     }
 }

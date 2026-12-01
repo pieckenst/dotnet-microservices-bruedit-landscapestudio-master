@@ -21,6 +21,7 @@
 <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? editId : (Guid?)null)" method="post" class="form-workspace">
     @Html.AntiForgeryToken()
     <input asp-for="Resource" type="hidden" />
+    @if (isEdit && isPosition) { <input asp-for="ExpectedVersionUtc" type="hidden" /> }
     <div asp-validation-summary="All" class="validation-summary"></div>
     @if (!string.IsNullOrWhiteSpace(Model.LookupError))
     {
@@ -66,7 +67,7 @@
                     <div class="field"><label asp-for="Sku">@Text["SKU"] <span class="required">*</span></label><input asp-for="Sku" maxlength="64" placeholder="MAT-0001" /><span asp-validation-for="Sku" class="field-error"></span></div>
                 }
                 <div class="field field-full"><label asp-for="Description">@Text["Description"]</label><textarea asp-for="Description" rows="3" maxlength="4000" placeholder="@Text["Specification, grade, size or other useful details"]"></textarea><span asp-validation-for="Description" class="field-error"></span></div>
-                <div class="field"><label asp-for="MeasurementUnitId">@Text["Measurement unit"] <span class="required">*</span></label><select asp-for="MeasurementUnitId"><option value="">@Text["Select a unit"]</option>@foreach (var unit in Model.MeasurementUnits) { <option value="@unit.Id">@unit.Name (@unit.Symbol)</option> }</select><span asp-validation-for="MeasurementUnitId" class="field-error"></span></div>
+                <div class="field"><label asp-for="MeasurementUnitId">@Text["Measurement unit"] <span class="required">*</span></label><select asp-for="MeasurementUnitId"><option value="">@Text["Select a unit"]</option>@foreach (var unit in Model.MeasurementUnits) { <option value="@unit.Id">@unit.Name (@unit.Symbol) @(!unit.IsActive ? $"({Text["Inactive"]})" : "")</option> }</select><span asp-validation-for="MeasurementUnitId" class="field-error"></span></div>
                 <div class="field">
                     @if (resource == "work-types")
                     {
@@ -133,7 +134,7 @@
             <div class="form-section-heading"><span class="form-step">01</span><div><h2>@Text["Employee record"]</h2><p>@Text["Organization owns employment details; Identity credentials remain a separate service concern."]</p></div></div>
             <div class="form-grid">
                 <div class="field"><label asp-for="EmployeeNumber">@Text["Employee number"] <span class="required">*</span></label><input asp-for="EmployeeNumber" maxlength="32" placeholder="EMP-001" /><span asp-validation-for="EmployeeNumber" class="field-error"></span></div>
-                <div class="field"><label asp-for="PositionId">@Text["Position"] <span class="required">*</span></label><select asp-for="PositionId"><option value="">@Text["Select an active position"]</option>@foreach (var position in Model.Positions) { <option value="@position.Id">@position.Code — @position.Title</option> }</select><span asp-validation-for="PositionId" class="field-error"></span></div>
+                <div class="field"><label asp-for="PositionId">@Text["Position"] <span class="required">*</span></label><select asp-for="PositionId"><option value="">@Text["Select an active position"]</option>@foreach (var position in Model.Positions) { <option value="@position.Id">@position.Code — @position.Title @(!position.IsActive ? $"({Text["Inactive"]})" : "")</option> }</select><span asp-validation-for="PositionId" class="field-error"></span></div>
                 <div class="field"><label asp-for="FirstName">@Text["First name"] <span class="required">*</span></label><input asp-for="FirstName" maxlength="100" /><span asp-validation-for="FirstName" class="field-error"></span></div>
                 <div class="field"><label asp-for="LastName">@Text["Last name"] <span class="required">*</span></label><input asp-for="LastName" maxlength="100" /><span asp-validation-for="LastName" class="field-error"></span></div>
                 <div class="field"><label asp-for="HireDate">@Text["Hire date"] <span class="required">*</span></label><input asp-for="HireDate" type="date" /><span asp-validation-for="HireDate" class="field-error"></span></div>

@@ -3,7 +3,7 @@ using Organization.Domain.Enums;
 namespace Organization.Application.DTOs;
 
 public sealed record PagedResponse<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount, int TotalPages);
-public sealed record PositionDto(Guid Id, string Code, string Title, string Description, int Rank, bool IsActive, DateTime CreatedDate);
+public sealed record PositionDto(Guid Id, string Code, string Title, string Description, int Rank, bool IsActive, DateTime CreatedDate, DateTime? LastModifiedDate = null);
 public sealed record EmployeeDto(Guid Id, string EmployeeNumber, string FirstName, string LastName, string FullName,
     Guid PositionId, Guid? IdentityUserId, string? Email, string? Phone, DateOnly HireDate, DateOnly? TerminationDate,
     EmployeeStatus Status, DateTime CreatedDate, DateTime? LastModifiedDate);

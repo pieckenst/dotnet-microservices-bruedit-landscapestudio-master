@@ -59,15 +59,15 @@ public sealed class CreatePurchaseOrderLineViewModel
     public Guid? CatalogItemId { get; set; }
 
     [StringLength(500)]
-    public string Description { get; set; } = string.Empty;
+    public string? Description { get; set; }
 
     [StringLength(24)]
     public string UnitSymbol { get; set; } = "pcs";
 
-    [Range(typeof(decimal), "0.001", "1000000000")]
+    [Range(typeof(decimal), "0.001", "1000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal Quantity { get; set; } = 1m;
 
-    [Range(typeof(decimal), "0", "1000000000000")]
+    [Range(typeof(decimal), "0", "1000000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal UnitPrice { get; set; }
 }
 

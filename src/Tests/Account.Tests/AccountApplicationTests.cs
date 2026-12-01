@@ -87,6 +87,10 @@ public sealed class AccountApplicationTests
         var deleted = await new DeleteMyAddressCommandHandler(repository).Handle(
             new DeleteMyAddressCommand(otherUserId, address.Id), CancellationToken.None);
 
+        var query = new GetMyAddressQueryHandler(repository);
+        Assert.Null(await query.Handle(new GetMyAddressQuery(otherUserId, address.Id), CancellationToken.None));
+        Assert.Null(await query.Handle(new GetMyAddressQuery(ownerId, Guid.NewGuid()), CancellationToken.None));
+        Assert.Equal(address.Id, (await query.Handle(new GetMyAddressQuery(ownerId, address.Id), CancellationToken.None))!.Id);
         Assert.Null(update);
         Assert.False(deleted);
         var unchanged = await context.AccountAddresses.AsNoTracking().SingleAsync();
