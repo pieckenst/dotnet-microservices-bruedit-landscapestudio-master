@@ -21,3 +21,5 @@ The solution CI runs `npm run test:mvc` against its disposable Compose stack aft
 The live suite also checks Russian and Belarusian form headings, dynamic stock-grid headers and localized server-side validation. The TV fixture asserts that primary text spans the record card instead of being squeezed into a narrow metadata column.
 
 The live suite now creates and edits all nine Operations resource types plus Projects, checks optional empty fields and fractional values in Russian, verifies the gateway Location header and 404 detail contracts. It also checks the gateway route configuration in the default fixture CI. Set STUDIO_GATEWAY_URL (e.g. http://localhost:8010) to enable the direct gateway scenario. All live tests require a disposable database; never run against course/demo data.
+
+Additional workspace integration scenarios exercise estimate line quantities/prices in Belarusian, assignment creation, purchase-order submission and approval, delivery scheduling, profile validation draft retention and account address creation/editing.
