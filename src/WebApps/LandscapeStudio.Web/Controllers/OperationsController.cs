@@ -111,10 +111,14 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
 
         model.Resource = resource;
         model.Title = Resources[resource].Title;
+        // Position options are server-owned and are not posted by the form.
+        if (resource.Equals("employees", StringComparison.OrdinalIgnoreCase))
+            await LoadLookupsAsync(model, cancellationToken);
         ValidateForResource(model);
         if (!ModelState.IsValid)
         {
-            await LoadLookupsAsync(model, cancellationToken);
+            if (!resource.Equals("employees", StringComparison.OrdinalIgnoreCase))
+                await LoadLookupsAsync(model, cancellationToken);
             return View(model);
         }
 
@@ -219,11 +223,15 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
 
         model.Resource = resource;
         model.Title = Resources[resource].Title;
+        // Position options are server-owned and are not posted by the form.
+        if (resource.Equals("employees", StringComparison.OrdinalIgnoreCase))
+            await LoadLookupsAsync(model, cancellationToken);
         ValidateForResource(model);
         ViewData["EditId"] = id;
         if (!ModelState.IsValid)
         {
-            await LoadLookupsAsync(model, cancellationToken);
+            if (!resource.Equals("employees", StringComparison.OrdinalIgnoreCase))
+                await LoadLookupsAsync(model, cancellationToken);
             return View("Create", model);
         }
 
@@ -349,6 +357,7 @@ public sealed class OperationsController(LandscapeApiClient api, ILogger<Operati
             },
             "employees" => new
             {
+                id,
                 employeeNumber = model.EmployeeNumber.Trim().ToUpperInvariant(),
                 firstName = model.FirstName.Trim(),
                 lastName = model.LastName.Trim(),

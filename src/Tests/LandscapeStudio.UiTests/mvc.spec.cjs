@@ -53,6 +53,28 @@ test('real MVC login, mobile records and antiforgery-protected create/edit', asy
     await edit.locator('#Name').fill(updated);
     await edit.locator('button[type=submit]').click();
     await expect(page.locator('table tbody').filter({has:page.getByText(code,{exact:true})})).toContainText(updated,{timeout:30000});
+    // Exercise employee creation and editing through MVC, not a mock API.
+    await page.goto(url('/Operations/Create?resource=employees'));
+    const employeeForm = page.locator('form.form-workspace');
+    const employeeNumber = 'EMP-' + Date.now().toString(36).toUpperCase();
+    await employeeForm.locator('#EmployeeNumber').fill(employeeNumber);
+    const positionValue = await employeeForm.locator('#PositionId option').filter({hasText:code}).getAttribute('value');
+    expect(positionValue).toBeTruthy();
+    await employeeForm.locator('#PositionId').selectOption(positionValue);
+    await employeeForm.locator('#FirstName').fill('Regression');
+    await employeeForm.locator('#LastName').fill('Employee');
+    await employeeForm.locator('#HireDate').fill('2020-03-15');
+    await employeeForm.locator('button[type=submit]').click();
+    const employeeRecord = page.locator('table tbody').filter({has:page.getByText(employeeNumber,{exact:true})});
+    await expect(employeeRecord).toHaveCount(1,{timeout:30000});
+    await employeeRecord.locator('.record-actions-row a').click();
+    const employeeEdit = page.locator('form.form-workspace');
+    await expect(employeeEdit.locator('#EmployeeNumber')).toHaveValue(employeeNumber);
+    await expect(employeeEdit.locator('#PositionId')).toHaveValue(positionValue);
+    await expect(employeeEdit.locator('#HireDate')).toHaveValue('2020-03-15');
+    await employeeEdit.locator('#LastName').fill('Updated');
+    await employeeEdit.locator('button[type=submit]').click();
+    await expect(employeeRecord).toContainText('Updated',{timeout:30000});
     await page.locator('#screen-mode').selectOption('tv');
     await expect(page.locator('html')).toHaveAttribute('data-screen','tv');
     await expect(page.locator('table')).toHaveAttribute('data-presentation','cards');

@@ -19,12 +19,22 @@ public sealed class EmployeesController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken = default) =>
         Ok(await mediator.Send(new GetEmployeesQuery(page, pageSize, status), cancellationToken));
 
+    [HttpGet("{id:guid}")]
+    [Authorize(Policy = "organization.read")]
+    [ProducesResponseType(typeof(EmployeeDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<EmployeeDto>> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new GetEmployeeByIdQuery(id), cancellationToken);
+        return result is null ? NotFound() : Ok(result);
+    }
+
     [HttpPost]
     [Authorize(Policy = "organization.write")]
     public async Task<ActionResult<EmployeeDto>> Create(CreateEmployeeCommand command, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(Get), new { page = 1, pageSize = 50 }, result);
+        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
     }
 
     [HttpPut("{id:guid}")]

@@ -9,6 +9,7 @@ using Shared.Common.Persistence;
 namespace Organization.Application.Features.Employees;
 
 public sealed record GetEmployeesQuery(int Page = 1, int PageSize = 50, EmployeeStatus? Status = null) : IRequest<PagedResponse<EmployeeDto>>;
+public sealed record GetEmployeeByIdQuery(Guid Id) : IRequest<EmployeeDto?>;
 public sealed record CreateEmployeeCommand(string EmployeeNumber, string FirstName, string LastName, Guid PositionId,
     DateOnly HireDate, Guid? IdentityUserId, string? Email, string? Phone) : IRequest<EmployeeDto>;
 public sealed record UpdateEmployeeCommand(Guid Id, string EmployeeNumber, string FirstName, string LastName,
@@ -73,6 +74,16 @@ public sealed class GetEmployeesQueryHandler(IRepositoryBase<Employee> employees
             predicate: item => request.Status == null || item.Status == request.Status,
             orderBy: query => query.OrderBy(item => item.EmployeeNumber));
         return new PagedResponse<EmployeeDto>(page.Items.Select(EmployeeMapping.ToDto).ToArray(), page.Page, page.PageSize, page.TotalCount, page.TotalPages);
+    }
+}
+public sealed class GetEmployeeByIdQueryHandler(IRepositoryBase<Employee> employees)
+    : IRequestHandler<GetEmployeeByIdQuery, EmployeeDto?>
+{
+    public async Task<EmployeeDto?> Handle(GetEmployeeByIdQuery request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var entity = await employees.GetByIdAsync(request.Id);
+        return entity is null ? null : EmployeeMapping.ToDto(entity);
     }
 }
 public sealed class CreateEmployeeCommandHandler(IRepositoryBase<Employee> employees, IRepositoryBase<Position> positions)

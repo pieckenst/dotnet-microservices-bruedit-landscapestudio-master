@@ -7,6 +7,7 @@ using Shared.Common.Persistence;
 namespace Organization.Application.Features.Positions;
 
 public sealed record GetPositionsQuery(int Page = 1, int PageSize = 50, bool IncludeInactive = false) : IRequest<PagedResponse<PositionDto>>;
+public sealed record GetPositionByIdQuery(Guid Id) : IRequest<PositionDto?>;
 public sealed record CreatePositionCommand(string Code, string Title, string Description, int Rank) : IRequest<PositionDto>;
 public sealed record UpdatePositionCommand(Guid Id, string Code, string Title, string Description, int Rank, bool IsActive) : IRequest<PositionDto?>;
 
@@ -52,6 +53,16 @@ public sealed class GetPositionsQueryHandler(IRepositoryBase<Position> positions
         var page = await positions.GetPagedAsync(request.Page, request.PageSize,
             predicate: item => request.IncludeInactive || item.IsActive, orderBy: query => query.OrderBy(item => item.Rank).ThenBy(item => item.Title));
         return new PagedResponse<PositionDto>(page.Items.Select(PositionMapping.ToDto).ToArray(), page.Page, page.PageSize, page.TotalCount, page.TotalPages);
+    }
+}
+public sealed class GetPositionByIdQueryHandler(IRepositoryBase<Position> positions)
+    : IRequestHandler<GetPositionByIdQuery, PositionDto?>
+{
+    public async Task<PositionDto?> Handle(GetPositionByIdQuery request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var entity = await positions.GetByIdAsync(request.Id);
+        return entity is null ? null : PositionMapping.ToDto(entity);
     }
 }
 public sealed class CreatePositionCommandHandler(IRepositoryBase<Position> positions)
