@@ -165,14 +165,25 @@ html[data-nav-open="true"] .navigation-scrim { display:block; position:fixed; in
 @media(prefers-reduced-motion:no-preference) {
     .sidebar { transition: transform .24s ease,visibility .24s ease,width .25s ease; }
     .app-main { transition:margin-left .25s ease; }
-    .page-content,.metric-card,.surface-card { animation: studio-enter .32s ease-out both; }
-    .launcher-tile { animation: studio-fade .32s ease-out; }
-    @keyframes studio-fade { from { opacity:.65; } to { opacity:1; } }
+    /* Every server-rendered page gets a visible entrance. Fade only the page,
+       not its nested cards, and release animation styles when it completes. */
+    .page-content { animation: studio-enter .55s cubic-bezier(.22,1,.36,1) backwards; }
+    .metric-card,.surface-card,.auth-card,.launcher-tile {
+        animation: studio-card-enter .48s cubic-bezier(.22,1,.36,1) .06s backwards;
+    }
     .launcher-tile { transition:transform .18s ease,box-shadow .18s ease; }
     .launcher-tile:hover,.launcher-tile:focus-visible { transform:translateY(-3px); }
-    @keyframes studio-enter { from { opacity:.65; transform:translateY(5px); } to { opacity:1; transform:none; } }
+    @keyframes studio-enter {
+        from { opacity:.12; transform:translateY(14px); }
+        to { opacity:1; transform:none; }
+    }
+    @keyframes studio-card-enter {
+        from { transform:translateY(7px); }
+        to { transform:none; }
+    }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+@media print { .page-content,.metric-card,.surface-card,.auth-card,.launcher-tile { animation:none !important; } }
 @media(forced-colors:active) { html,.sidebar,.table-wrap { scrollbar-color:auto; } .button,.launcher-tile,.record-actions { border:1px solid ButtonText; } }
 
 /* Organic lines and a restrained glass treatment borrow from console and editorial references. */

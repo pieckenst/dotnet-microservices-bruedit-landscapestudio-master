@@ -127,3 +127,34 @@ test('TV record titles and descriptions occupy the full card width', async ({pag
     await expect(description).toHaveCSS('word-break','normal');
     await expect(description).toHaveCSS('overflow-wrap','break-word');
 });
+
+test('page entrance actually plays on full navigation in normal and TV modes', async ({page}) => {
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.addInitScript(() => {
+        window.studioPageMotion = [];
+        document.addEventListener('animationstart', event => {
+            if (event.target.matches('.page-content')) window.studioPageMotion.push('start:' + event.animationName);
+        });
+        document.addEventListener('animationend', event => {
+            if (event.target.matches('.page-content')) window.studioPageMotion.push('end:' + event.animationName);
+        });
+    });
+    for (const mode of ['normal','tv']) {
+        await page.locator('#screen-mode').selectOption(mode);
+        // Exercise a new document rather than a resize or in-page hash change.
+        await page.goto('http://studio.test/' + mode);
+        await expect(page.locator('html')).toHaveAttribute('data-screen',mode);
+        const content = page.locator('.page-content');
+        await expect(content).toHaveCSS('animation-name','studio-enter');
+        await expect(content).toHaveCSS('animation-duration','0.55s');
+        await expect.poll(() => page.evaluate(() => window.studioPageMotion)).toEqual([
+            'start:studio-enter','end:studio-enter'
+        ]);
+        await expect(content).toHaveCSS('opacity','1');
+        await expect(content).toHaveCSS('transform','none');
+    }
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.reload();
+    await expect(page.locator('.page-content')).toHaveCSS('animation-name','none');
+    expect(await page.evaluate(() => window.studioPageMotion)).toEqual([]);
+});
