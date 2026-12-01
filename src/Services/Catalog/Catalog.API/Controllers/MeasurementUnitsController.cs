@@ -39,7 +39,7 @@ public sealed class MeasurementUnitsController(IMediator mediator) : ControllerB
         CancellationToken cancellationToken)
     {
         var result = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        return Created($"/api/v1/measurement-units/{result.Id:D}", result);
     }
 
     [HttpPut("{id:guid}")]

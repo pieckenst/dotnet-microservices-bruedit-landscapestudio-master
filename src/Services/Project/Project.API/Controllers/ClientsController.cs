@@ -31,7 +31,7 @@ public sealed class ClientsController(IMediator mediator) : ControllerBase
     public async Task<ActionResult<ClientDto>> Create(CreateClientCommand command, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        return Created($"/api/v1/clients/{result.Id:D}", result);
     }
 
     [HttpPut("{id:guid}")]

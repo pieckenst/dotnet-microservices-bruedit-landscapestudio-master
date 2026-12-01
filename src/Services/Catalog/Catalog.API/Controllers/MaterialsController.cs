@@ -39,7 +39,7 @@ public sealed class MaterialsController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        return Created($"/api/v1/materials/{result.Id:D}", result);
     }
 
     [HttpPut("{id:guid}")]

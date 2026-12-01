@@ -42,7 +42,7 @@ public sealed class ProjectStagesController(
     public async Task<ActionResult<ProjectStageDto>> Create(CreateProjectStageCommand command, CancellationToken cancellationToken)
     {
         var stage = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = stage.Id }, stage);
+        return Created($"/api/v1/project-stages/{stage.Id:D}", stage);
     }
 
     [HttpPut("{id:guid}")]

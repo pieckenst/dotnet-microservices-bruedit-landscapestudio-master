@@ -42,7 +42,7 @@ public sealed class EstimatesController(
     public async Task<ActionResult<EstimateDto>> Create(CreateEstimateCommand command, CancellationToken cancellationToken)
     {
         var estimate = await mediator.Send(command, cancellationToken);
-        return CreatedAtAction(nameof(GetById), new { id = estimate.Id }, estimate);
+        return Created($"/api/v1/estimates/{estimate.Id:D}", estimate);
     }
 
     [HttpPut("{id:guid}")]
