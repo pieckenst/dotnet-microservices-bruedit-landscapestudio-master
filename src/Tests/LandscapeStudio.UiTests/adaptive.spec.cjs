@@ -6,7 +6,7 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixture.html'), 'utf8');
 test.beforeEach(async ({ page }) => {
     await page.route('http://studio.test/**', async route => {
         const pathname = new URL(route.request().url()).pathname;
-        const map = {'/site.css': ['css/site.css','text/css'], '/adaptive.css': ['css/adaptive.css','text/css'], '/adaptive.js': ['js/adaptive.js','application/javascript']};
+        const map = {'/site.css': ['css/site.css','text/css'], '/adaptive.css': ['css/adaptive.css','text/css'], '/adaptive.js': ['js/adaptive.js','application/javascript'], '/page-loading.js': ['js/page-loading.js','application/javascript']};
         if (map[pathname]) {
             const [file, type] = map[pathname];
             return route.fulfill({ contentType:type, body:fs.readFileSync(path.join(assets,file),'utf8') });
@@ -157,4 +157,69 @@ test('page entrance actually plays on full navigation in normal and TV modes', a
     await page.reload();
     await expect(page.locator('.page-content')).toHaveCSS('animation-name','none');
     expect(await page.evaluate(() => window.studioPageMotion)).toEqual([]);
+});
+
+test('navigation overlay shows during real pending page loads and form submissions', async ({page}) => {
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    const overlay = page.locator('#page-loading-overlay');
+    await expect(overlay).toBeHidden();
+    for (const [mode,method] of [['normal','GET'],['tv','POST']]) {
+        await page.locator('#screen-mode').selectOption(mode);
+        const destination = 'http://studio.test/slow-' + mode;
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        await page.route(destination, async route => {
+            await gate;
+            await route.fulfill({contentType:'text/html; charset=utf-8',body:fixture});
+        });
+        try {
+            await page.evaluate(({destination,method}) => {
+                const el = document.createElement(method === 'GET' ? 'a' : 'form');
+                el.id = 'slow-navigation';
+                if (method === 'GET') {
+                    el.href = destination; el.textContent = 'Open slow page';
+                } else {
+                    el.action = destination; el.method = 'post';
+                    const button = document.createElement('button');
+                    button.type = 'submit'; button.textContent = 'Submit slow request';
+                    el.append(button);
+                }
+                document.querySelector('.page-content').prepend(el);
+            }, {destination,method});
+            const request = page.waitForRequest(r => r.url() === destination && r.method() === method);
+            await page.locator(method === 'GET' ? '#slow-navigation' : '#slow-navigation button').click({noWaitAfter:true});
+            await request;
+            await expect(overlay).toBeVisible();
+            await expect(overlay.locator('.page-loading-label')).toHaveText(method === 'GET' ? 'Loading page…' : 'Processing request…');
+            await expect(overlay.locator('.page-loading-spinner')).toHaveCSS('animation-name','studio-loading-spin');
+            await expect(page.locator('.page-content')).toHaveAttribute('aria-busy','true');
+            release();
+            await page.waitForURL(destination);
+            await expect(page.locator('html')).toHaveAttribute('data-ui-ready','true');
+            await expect(overlay).toBeHidden();
+            await expect(page.locator('.page-content')).not.toHaveAttribute('aria-busy','true');
+        } finally { release(); }
+    }
+});
+
+test('navigation overlay ignores local UI actions, invalid forms and cancelled navigation', async ({page}) => {
+    const overlay = page.locator('#page-loading-overlay');
+    await page.evaluate(() => {
+        document.querySelector('.page-content').insertAdjacentHTML('afterbegin',
+            '<a id="local-action" href="#local">Local</a> <a id="skip-loading" href="/export" data-no-page-loading>Export</a> <a id="cancel-link" href="/cancelled">Cancel</a> <form id="invalid-form" action="/invalid" method="post"><input required><button>Save</button></form>');
+        document.getElementById('skip-loading').addEventListener('click', event => event.preventDefault());
+        document.getElementById('cancel-link').addEventListener('click', event => event.preventDefault());
+    });
+    for (const selector of ['#local-action','#skip-loading','#cancel-link','#invalid-form button']) {
+        await page.locator(selector).click();
+        await expect(overlay).toBeHidden();
+    }
+    await page.waitForTimeout(200);
+    await expect(overlay).toBeHidden();
+    await expect(page.locator('.page-content')).not.toHaveAttribute('aria-busy','true');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.evaluate(() => { document.getElementById('page-loading-overlay').hidden = false; });
+    await expect(overlay.locator('.page-loading-spinner')).toHaveCSS('animation-name','none');
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+    await expect(overlay).toBeHidden();
 });

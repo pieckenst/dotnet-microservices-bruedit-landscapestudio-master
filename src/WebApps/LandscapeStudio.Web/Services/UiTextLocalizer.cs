@@ -12,6 +12,9 @@ public sealed class UiTextLocalizer : IUiTextLocalizer
 {
     private static readonly IReadOnlyDictionary<string, string> Russian = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["Loading page…"] = "Загрузка страницы…",
+        ["Processing request…"] = "Обработка запроса…",
+        ["Waiting for the server…"] = "Ожидание ответа сервера…",
         ["{0} line items"] = "Позиций: {0}",
         ["{0} items"] = "Позиций: {0}",
         ["per unit"] = "за единицу",
@@ -828,6 +831,9 @@ public sealed class UiTextLocalizer : IUiTextLocalizer
 
     private static readonly IReadOnlyDictionary<string, string> Belarusian = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["Loading page…"] = "Загрузка старонкі…",
+        ["Processing request…"] = "Апрацоўка запыту…",
+        ["Waiting for the server…"] = "Чаканне адказу сервера…",
         ["{0} line items"] = "Пазіцый: {0}",
         ["{0} items"] = "Пазіцый: {0}",
         ["per unit"] = "за адзінку",

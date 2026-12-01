@@ -290,3 +290,36 @@ html[data-theme-resolved] table[data-presentation="cards"] .record-actions {
 .validation-summary-valid { display:none !important; }
 html[data-theme-resolved] .button.button-primary { background:var(--ui-accent); border-color:var(--ui-accent); color:var(--ui-on-accent); }
 html[data-theme-resolved] .button.button-primary:hover { background:var(--ui-accent-hover); }
+
+/* Navigation feedback for real server-rendered GET and POST requests. */
+.page-loading-overlay[hidden] { display:none !important; }
+.page-loading-overlay {
+    position:fixed; inset:0; z-index:1000; display:grid; place-items:center;
+    padding:var(--ui-pad); background:color-mix(in srgb,var(--canvas) 72%,transparent);
+    pointer-events:none; color:var(--ink);
+}
+.page-loading-card {
+    display:grid; justify-items:center; gap:.75rem; text-align:center;
+    width:min(100%,24rem); padding:clamp(1.3rem,3vw,2.4rem);
+    background:var(--paper); border:1px solid var(--line); border-radius:1.25rem;
+    box-shadow:0 12px 45px color-mix(in srgb,var(--ink) 18%,transparent);
+}
+.page-loading-label { font-size:var(--ui-text); }
+.page-loading-card small { font-size:var(--ui-small); color:var(--ui-muted); }
+.page-loading-spinner {
+    width:2.6rem; height:2.6rem; border:.23rem solid var(--line);
+    border-top-color:var(--ui-accent); border-radius:50%;
+}
+.page-loading-progress { position:absolute; inset:0 0 auto; height:3px; overflow:hidden; background:var(--line); }
+.page-loading-progress::after { content:""; display:block; height:100%; width:35%; background:var(--ui-accent); }
+html[data-screen="tv"] .page-loading-card { width:min(100%,32rem); padding:2.5rem; }
+html[data-screen="tv"] .page-loading-spinner { width:3.5rem; height:3.5rem; border-width:.3rem; }
+@media(prefers-reduced-motion:no-preference) {
+    .page-loading-overlay { animation:studio-loading-reveal .18s ease-out; }
+    .page-loading-spinner { animation:studio-loading-spin .8s linear infinite; }
+    .page-loading-progress::after { animation:studio-loading-progress 1.3s ease-in-out infinite; }
+    @keyframes studio-loading-reveal { from { opacity:0; } to { opacity:1; } }
+    @keyframes studio-loading-spin { to { transform:rotate(360deg); } }
+    @keyframes studio-loading-progress { from { transform:translateX(-100%); } to { transform:translateX(300%); } }
+}
+@media print { .page-loading-overlay { display:none !important; } }

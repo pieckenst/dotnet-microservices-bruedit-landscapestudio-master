@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/adaptive.css" asp-append-version="true" />
     <script src="~/js/adaptive.js" asp-append-version="true" defer></script>
+    <script src="~/js/page-loading.js" asp-append-version="true" defer></script>
 </head>
 <body class="@(isLogin ? "auth-shell" : "")">
     @if (isAuthenticated)
@@ -123,6 +124,16 @@
             @RenderBody()
         </main>
         <footer class="page-footer"><span>LANDSCAPE STUDIO</span><span>@Text["Project operations · Inventory · Analytics"]</span></footer>
+    </div>
+    <div id="page-loading-overlay" class="page-loading-overlay" hidden
+         role="status" aria-live="polite" aria-atomic="true"
+         data-loading-text="@Text["Loading page…"]" data-submitting-text="@Text["Processing request…"]">
+        <div class="page-loading-progress" aria-hidden="true"></div>
+        <div class="page-loading-card">
+            <span class="page-loading-spinner" aria-hidden="true"></span>
+            <strong class="page-loading-label">@Text["Loading page…"]</strong>
+            <small>@Text["Waiting for the server…"]</small>
+        </div>
     </div>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

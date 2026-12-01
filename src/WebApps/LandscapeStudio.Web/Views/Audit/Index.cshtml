@@ -6,7 +6,7 @@
 }
 <div class="page-heading page-heading-compact">
     <div><span class="eyebrow"><span class="eyebrow-line"></span> @Text["TRACEABLE OPERATIONS"]</span><h1>@Text["Audit log"]</h1><p>@Text["Review event records from connected services. Export is filtered and capped by the analytics service."]</p></div>
-    <a class="button button-primary" asp-action="Export" asp-route-fromUtc="@Model.FromUtc?.ToString("O")" asp-route-toUtc="@Model.ToUtc?.ToString("O")" asp-route-sourceService="@Model.SourceService" asp-route-action="@Model.Action">↓ @Text["Export CSV"]</a>
+    <a class="button button-primary" data-no-page-loading asp-action="Export" asp-route-fromUtc="@Model.FromUtc?.ToString("O")" asp-route-toUtc="@Model.ToUtc?.ToString("O")" asp-route-sourceService="@Model.SourceService" asp-route-action="@Model.Action">↓ @Text["Export CSV"]</a>
 </div>
 <section class="surface-card filter-card">
     <form method="get" asp-action="Index" class="filter-grid">
