@@ -59,7 +59,7 @@ public sealed class CreatePurchaseOrderLineViewModel
     public Guid? CatalogItemId { get; set; }
 
     [StringLength(500)]
-    public string Description { get; set; } = string.Empty;
+    public string? Description { get; set; }
 
     [StringLength(24)]
     public string UnitSymbol { get; set; } = "pcs";

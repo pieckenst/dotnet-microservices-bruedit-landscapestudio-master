@@ -41,6 +41,8 @@
                 <div class="po-line-total">—</div>
             </div>
             <input type="hidden" name="Lines[@i].CatalogItemId" value="@Model.Lines[i].CatalogItemId" />
+            <input type="hidden" name="__Invariant" value="Lines[@i].Quantity" />
+            <input type="hidden" name="__Invariant" value="Lines[@i].UnitPrice" />
         }
         </div>
         <button class="button button-secondary" type="button" id="add-po-line">＋ @Text["Add line item"]</button>
@@ -78,7 +80,9 @@
             <div class="field"><label class="mobile-field-label">@Text["Unit price"]</label><input name="Lines[${index}].UnitPrice" type="number" min="0" max="1000000000000" step="0.01" value="0" /></div>
             <div class="po-line-total">—</div>
         </div>
-        <input type="hidden" name="Lines[${index}].CatalogItemId" value="" />`;
+        <input type="hidden" name="Lines[${index}].CatalogItemId" value="" />
+        <input type="hidden" name="__Invariant" value="Lines[${index}].Quantity" />
+        <input type="hidden" name="__Invariant" value="Lines[${index}].UnitPrice" />`;
     addButton.addEventListener('click', () => {
         container.insertAdjacentHTML('beforeend', template(nextIndex++));
         updateTotals();

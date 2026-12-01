@@ -91,6 +91,7 @@
                                     <input type="hidden" name="id" value="@order.Id" />
                                     <input type="hidden" name="lineId" value="@line.Id" />
                                     <label class="sr-only" for="qty-@line.Id">@Text["Quantity received"]</label>
+                                    <input type="hidden" name="__Invariant" value="quantity" />
                                     <input id="qty-@line.Id" name="quantity" type="number" min="0.001" max="@remaining.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="0.001" value="@remaining.ToString(System.Globalization.CultureInfo.InvariantCulture)" required />
                                     <label class="sr-only" for="date-@line.Id">@Text["Received date"]</label>
                                     <input id="date-@line.Id" name="receivedDate" type="date" value="@DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd")" required />
