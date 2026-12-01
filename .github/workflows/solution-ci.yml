@@ -146,7 +146,7 @@ jobs:
           STUDIO_BASE_URL: http://localhost:8008
           STUDIO_GATEWAY_URL: http://localhost:8010
           STUDIO_TEST_USER: ci-admin
-         run: npm run test:mvc
+        run: npm run test:mvc
       - name: Show service logs on integration failure
         if: failure()
         run: docker compose -f src/docker-compose.yml logs --tail=150
