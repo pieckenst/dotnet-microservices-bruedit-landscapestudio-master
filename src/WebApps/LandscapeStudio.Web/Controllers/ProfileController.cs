@@ -32,7 +32,7 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateProfile(UpdateProfileViewModel model, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid) return await ReloadWithErrorsAsync(cancellationToken);
+        if (!ModelState.IsValid) return await ReloadWithErrorsAsync(cancellationToken, profileDraft: model);
         try
         {
             await api.PutAsync<UpdateProfileViewModel, AccountProfileDto>("/Accounts/me", model, cancellationToken);
@@ -42,13 +42,13 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
         catch (ApiException exception)
         {
             ModelState.AddModelError(string.Empty, exception.Message);
-            return await ReloadWithErrorsAsync(cancellationToken);
+            return await ReloadWithErrorsAsync(cancellationToken, profileDraft: model);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
             ModelState.AddModelError(string.Empty, "The Account service could not be reached.");
             logger.LogWarning(exception, "Profile update failed due to service connectivity.");
-            return await ReloadWithErrorsAsync(cancellationToken);
+            return await ReloadWithErrorsAsync(cancellationToken, profileDraft: model);
         }
     }
 
@@ -60,7 +60,7 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
             ModelState.AddModelError(nameof(model.Language), "Unsupported language.");
         if (!UiPreferenceCookies.SupportedThemes.Contains(model.Theme, StringComparer.OrdinalIgnoreCase))
             ModelState.AddModelError(nameof(model.Theme), "Unsupported theme.");
-        if (!ModelState.IsValid) return await ReloadWithErrorsAsync(cancellationToken);
+        if (!ModelState.IsValid) return await ReloadWithErrorsAsync(cancellationToken, preferencesDraft: model);
         try
         {
             await api.PutAsync<UpdatePreferencesViewModel, AccountPreferenceDto>("/Accounts/me/preferences", model, cancellationToken);
@@ -72,13 +72,13 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
         catch (ApiException exception)
         {
             ModelState.AddModelError(string.Empty, exception.Message);
-            return await ReloadWithErrorsAsync(cancellationToken);
+            return await ReloadWithErrorsAsync(cancellationToken, preferencesDraft: model);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
             ModelState.AddModelError(string.Empty, "The Account service could not be reached.");
             logger.LogWarning(exception, "Preference update failed due to service connectivity.");
-            return await ReloadWithErrorsAsync(cancellationToken);
+            return await ReloadWithErrorsAsync(cancellationToken, preferencesDraft: model);
         }
     }
 
@@ -86,7 +86,7 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateAddress(AddressFormViewModel model, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid) return await ReloadWithErrorsAsync(cancellationToken);
+        if (!ModelState.IsValid) return await ReloadWithErrorsAsync(cancellationToken, newAddressDraft: model);
         try
         {
             await api.PostAsync<AccountAddressRequest, AccountAddressDto>("/Accounts/me/addresses",
@@ -97,13 +97,13 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
         catch (ApiException exception)
         {
             ModelState.AddModelError(string.Empty, exception.Message);
-            return await ReloadWithErrorsAsync(cancellationToken);
+            return await ReloadWithErrorsAsync(cancellationToken, newAddressDraft: model);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
             ModelState.AddModelError(string.Empty, "The Account service could not be reached.");
             logger.LogWarning(exception, "Address creation failed due to service connectivity.");
-            return await ReloadWithErrorsAsync(cancellationToken);
+            return await ReloadWithErrorsAsync(cancellationToken, newAddressDraft: model);
         }
     }
 
@@ -111,7 +111,7 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateAddress(Guid id, AddressFormViewModel model, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid) return await ReloadWithErrorsAsync(cancellationToken);
+        if (!ModelState.IsValid) return await ReloadWithErrorsAsync(cancellationToken, addressDraft: model, addressDraftId: id);
         try
         {
             await api.PutAsync<AccountAddressRequest, AccountAddressDto>(
@@ -122,13 +122,13 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
         catch (ApiException exception)
         {
             ModelState.AddModelError(string.Empty, exception.Message);
-            return await ReloadWithErrorsAsync(cancellationToken);
+            return await ReloadWithErrorsAsync(cancellationToken, addressDraft: model, addressDraftId: id);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
             ModelState.AddModelError(string.Empty, "The Account service could not be reached.");
             logger.LogWarning(exception, "Address update failed due to service connectivity.");
-            return await ReloadWithErrorsAsync(cancellationToken);
+            return await ReloadWithErrorsAsync(cancellationToken, addressDraft: model, addressDraftId: id);
         }
     }
 
@@ -153,9 +153,16 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task<IActionResult> ReloadWithErrorsAsync(CancellationToken cancellationToken)
+    private async Task<IActionResult> ReloadWithErrorsAsync(CancellationToken cancellationToken,
+        UpdateProfileViewModel? profileDraft = null, UpdatePreferencesViewModel? preferencesDraft = null,
+        AddressFormViewModel? newAddressDraft = null, AddressFormViewModel? addressDraft = null, Guid? addressDraftId = null)
     {
-        var model = new ProfilePageViewModel { Errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Where(s => !string.IsNullOrWhiteSpace(s)).ToArray() };
+        var model = new ProfilePageViewModel
+        {
+            Errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Where(s => !string.IsNullOrWhiteSpace(s)).ToArray(),
+            ProfileDraft = profileDraft, PreferencesDraft = preferencesDraft,
+            NewAddressDraft = newAddressDraft, AddressDraft = addressDraft, AddressDraftId = addressDraftId
+        };
         try
         {
             model.Profile = await api.GetAsync<AccountProfileDto>("/Accounts/me", cancellationToken);
@@ -173,6 +180,11 @@ public sealed class ProfileController(LandscapeApiClient api, ILogger<ProfileCon
 
 public sealed class ProfilePageViewModel
 {
+    public UpdateProfileViewModel? ProfileDraft { get; set; }
+    public UpdatePreferencesViewModel? PreferencesDraft { get; set; }
+    public AddressFormViewModel? NewAddressDraft { get; set; }
+    public AddressFormViewModel? AddressDraft { get; set; }
+    public Guid? AddressDraftId { get; set; }
     public AccountProfileDto? Profile { get; set; }
     public AccountPreferenceDto? Preferences { get; set; }
     public IReadOnlyList<AccountAddressDto> Addresses { get; set; } = Array.Empty<AccountAddressDto>();

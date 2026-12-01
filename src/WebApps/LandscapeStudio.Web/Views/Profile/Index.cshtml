@@ -3,6 +3,19 @@
 @{
     ViewData["Title"] = "Profile";
     ViewData["Section"] = "Profile";
+    var profile = Model.ProfileDraft ?? new UpdateProfileViewModel
+    {
+        DisplayName = Model.Profile?.DisplayName ?? string.Empty,
+        FirstName = Model.Profile?.FirstName, LastName = Model.Profile?.LastName,
+        Email = Model.Profile?.Email, PhoneNumber = Model.Profile?.PhoneNumber, CompanyName = Model.Profile?.CompanyName
+    };
+    var preferences = Model.PreferencesDraft ?? new UpdatePreferencesViewModel
+    {
+        Theme = Model.Preferences?.Theme ?? "system", Language = Model.Preferences?.Language ?? "en",
+        TimeZone = Model.Preferences?.TimeZone ?? "UTC", EmailNotificationsEnabled = Model.Preferences?.EmailNotificationsEnabled ?? true,
+        SmsNotificationsEnabled = Model.Preferences?.SmsNotificationsEnabled ?? false
+    };
+    var newAddress = Model.NewAddressDraft ?? new AddressFormViewModel();
 }
 <div class="page-heading page-heading-compact">
     <div><span class="eyebrow"><span class="eyebrow-line"></span> @Text["Your account"]</span><h1>@Text["Profile &"] <span>@Text["preferences."]</span></h1><p>@Text["Contact data and workspace preferences belong to Account. Credentials, roles and sign-in remain in Identity."]</p></div>
@@ -21,15 +34,15 @@
         <div class="form-section-heading"><span class="form-step">01</span><div><h2>@Text["Contact information"]</h2><p>@Text["Saved to your Account profile, separate from login credentials."]</p></div></div>
         <form asp-action="UpdateProfile" method="post" class="form-stack">
             @Html.AntiForgeryToken()
-            <div class="field"><label for="DisplayName">@Text["Display name"] <span class="required">*</span></label><input id="DisplayName" name="DisplayName" value="@Model.Profile?.DisplayName" maxlength="120" required /></div>
+            <div class="field"><label for="DisplayName">@Text["Display name"] <span class="required">*</span></label><input id="DisplayName" name="DisplayName" value="@profile.DisplayName" maxlength="120" required /></div>
             <div class="form-grid">
-                <div class="field"><label for="FirstName">@Text["First name"]</label><input id="FirstName" name="FirstName" value="@Model.Profile?.FirstName" maxlength="80" /></div>
-                <div class="field"><label for="LastName">@Text["Last name"]</label><input id="LastName" name="LastName" value="@Model.Profile?.LastName" maxlength="80" /></div>
+                <div class="field"><label for="FirstName">@Text["First name"]</label><input id="FirstName" name="FirstName" value="@profile.FirstName" maxlength="80" /></div>
+                <div class="field"><label for="LastName">@Text["Last name"]</label><input id="LastName" name="LastName" value="@profile.LastName" maxlength="80" /></div>
             </div>
-            <div class="field"><label for="Email">@Text["Email"]</label><input id="Email" name="Email" type="email" value="@Model.Profile?.Email" maxlength="254" /></div>
+            <div class="field"><label for="Email">@Text["Email"]</label><input id="Email" name="Email" type="email" value="@profile.Email" maxlength="254" /></div>
             <div class="form-grid">
-                <div class="field"><label for="PhoneNumber">@Text["Phone number"]</label><input id="PhoneNumber" name="PhoneNumber" type="tel" value="@Model.Profile?.PhoneNumber" maxlength="40" /></div>
-                <div class="field"><label for="CompanyName">@Text["Company"]</label><input id="CompanyName" name="CompanyName" value="@Model.Profile?.CompanyName" maxlength="160" /></div>
+                <div class="field"><label for="PhoneNumber">@Text["Phone number"]</label><input id="PhoneNumber" name="PhoneNumber" type="tel" value="@profile.PhoneNumber" maxlength="40" /></div>
+                <div class="field"><label for="CompanyName">@Text["Company"]</label><input id="CompanyName" name="CompanyName" value="@profile.CompanyName" maxlength="160" /></div>
             </div>
             <div class="form-actions form-actions-start"><button class="button button-primary" type="submit">@Text["Save profile"] <span aria-hidden="true">→</span></button></div>
         </form>
@@ -38,12 +51,12 @@
         <div class="form-section-heading"><span class="form-step">02</span><div><h2>@Text["Workspace preferences"]</h2><p>@Text["Your defaults affect your experience, not your Identity credentials."]</p></div></div>
         <form asp-action="UpdatePreferences" method="post" class="form-stack">
             @Html.AntiForgeryToken()
-            <div class="field"><label for="Theme">@Text["Appearance"]</label><select id="Theme" name="Theme"><option value="system" selected="@(Model.Preferences?.Theme == "system" ? "selected" : null)">@Text["System default"]</option><option value="light" selected="@(Model.Preferences?.Theme == "light" ? "selected" : null)">@Text["Light"]</option><option value="dark" selected="@(Model.Preferences?.Theme == "dark" ? "selected" : null)">@Text["Dark"]</option></select></div>
-            <div class="field"><label for="Language">@Text["Language"]</label><select id="Language" name="Language"><option value="en" selected="@(Model.Preferences?.Language == "en" ? "selected" : null)">English</option><option value="ru" selected="@(Model.Preferences?.Language == "ru" ? "selected" : null)">Русский</option><option value="be" selected="@(Model.Preferences?.Language == "be" ? "selected" : null)">Беларуская</option></select></div>
-            <div class="field"><label for="TimeZone">@Text["Time zone identifier"]</label><input id="TimeZone" name="TimeZone" value="@(Model.Preferences?.TimeZone ?? "UTC")" maxlength="80" required /><small>@Text["Example: UTC, Europe/Minsk, Europe/Amsterdam."]</small></div>
-            <label class="toggle-line"><input type="checkbox" name="EmailNotificationsEnabled" value="true" checked="@(Model.Preferences?.EmailNotificationsEnabled == true ? "checked" : null)" /><span><strong>@Text["Email notifications"]</strong><small>@Text["Receive operational updates by email."]</small></span></label>
+            <div class="field"><label for="Theme">@Text["Appearance"]</label><select id="Theme" name="Theme"><option value="system" selected="@(preferences.Theme == "system" ? "selected" : null)">@Text["System default"]</option><option value="light" selected="@(preferences.Theme == "light" ? "selected" : null)">@Text["Light"]</option><option value="dark" selected="@(preferences.Theme == "dark" ? "selected" : null)">@Text["Dark"]</option></select></div>
+            <div class="field"><label for="Language">@Text["Language"]</label><select id="Language" name="Language"><option value="en" selected="@(preferences.Language == "en" ? "selected" : null)">English</option><option value="ru" selected="@(preferences.Language == "ru" ? "selected" : null)">Русский</option><option value="be" selected="@(preferences.Language == "be" ? "selected" : null)">Беларуская</option></select></div>
+            <div class="field"><label for="TimeZone">@Text["Time zone identifier"]</label><input id="TimeZone" name="TimeZone" value="@(preferences.TimeZone ?? "UTC")" maxlength="80" required /><small>@Text["Example: UTC, Europe/Minsk, Europe/Amsterdam."]</small></div>
+            <label class="toggle-line"><input type="checkbox" name="EmailNotificationsEnabled" value="true" checked="@(preferences.EmailNotificationsEnabled == true ? "checked" : null)" /><span><strong>@Text["Email notifications"]</strong><small>@Text["Receive operational updates by email."]</small></span></label>
             <input type="hidden" name="EmailNotificationsEnabled" value="false" />
-            <label class="toggle-line"><input type="checkbox" name="SmsNotificationsEnabled" value="true" checked="@(Model.Preferences?.SmsNotificationsEnabled == true ? "checked" : null)" /><span><strong>@Text["SMS notifications"]</strong><small>@Text["Receive selected updates by SMS where configured."]</small></span></label>
+            <label class="toggle-line"><input type="checkbox" name="SmsNotificationsEnabled" value="true" checked="@(preferences.SmsNotificationsEnabled == true ? "checked" : null)" /><span><strong>@Text["SMS notifications"]</strong><small>@Text["Receive selected updates by SMS where configured."]</small></span></label>
             <input type="hidden" name="SmsNotificationsEnabled" value="false" />
             <div class="form-actions form-actions-start"><button class="button button-primary" type="submit">@Text["Save preferences"] <span aria-hidden="true">→</span></button></div>
         </form>
@@ -56,6 +69,11 @@
         <div class="address-list">
         @foreach (var address in Model.Addresses)
         {
+            var edit = (Model.AddressDraftId == address.Id ? Model.AddressDraft : null) ?? new AddressFormViewModel
+            {
+                Label = address.Label, Line1 = address.Line1, Line2 = address.Line2, City = address.City,
+                Region = address.Region, PostalCode = address.PostalCode, Country = address.Country, IsDefault = address.IsDefault
+            };
             <article class="address-card">
                 <div class="address-card-heading"><span class="address-label-icon">⌂</span><div><strong>@address.Label</strong><small>@Text[address.IsDefault ? "Default address" : "Saved address"]</small></div>
                     @if (address.IsDefault) { <span class="status-pill">@Text["Default"]</span> }
@@ -63,14 +81,14 @@
                 <form asp-action="UpdateAddress" asp-route-id="@address.Id" method="post" class="form-stack address-edit-form">
                     @Html.AntiForgeryToken()
                     <div class="form-grid">
-                        <div class="field"><label for="Label-@address.Id">@Text["Label"]</label><input id="Label-@address.Id" name="Label" value="@address.Label" required maxlength="80" /></div>
-                        <div class="field"><label for="Line1-@address.Id">@Text["Address line 1"]</label><input id="Line1-@address.Id" name="Line1" value="@address.Line1" required maxlength="160" /></div>
-                        <div class="field"><label for="Line2-@address.Id">@Text["Address line 2"]</label><input id="Line2-@address.Id" name="Line2" value="@address.Line2" maxlength="160" /></div>
-                        <div class="field"><label for="City-@address.Id">@Text["City"]</label><input id="City-@address.Id" name="City" value="@address.City" required maxlength="100" /></div>
-                        <div class="field"><label for="Region-@address.Id">@Text["Region"]</label><input id="Region-@address.Id" name="Region" value="@address.Region" maxlength="100" /></div>
-                        <div class="field"><label for="PostalCode-@address.Id">@Text["Postal code"]</label><input id="PostalCode-@address.Id" name="PostalCode" value="@address.PostalCode" maxlength="24" /></div>
-                        <div class="field"><label for="Country-@address.Id">@Text["Country code"]</label><input id="Country-@address.Id" name="Country" value="@address.Country" required minlength="2" maxlength="2" /></div>
-                        <div class="field field-checkbox"><label class="toggle-line"><input type="checkbox" name="IsDefault" value="true" checked="@(address.IsDefault ? "checked" : null)" /><span><strong>@Text["Set as default"]</strong><small>@Text["Use this as the default Account address."]</small></span></label><input type="hidden" name="IsDefault" value="false" /></div>
+                        <div class="field"><label for="Label-@address.Id">@Text["Label"]</label><input id="Label-@address.Id" name="Label" value="@edit.Label" required maxlength="80" /></div>
+                        <div class="field"><label for="Line1-@address.Id">@Text["Address line 1"]</label><input id="Line1-@address.Id" name="Line1" value="@edit.Line1" required maxlength="160" /></div>
+                        <div class="field"><label for="Line2-@address.Id">@Text["Address line 2"]</label><input id="Line2-@address.Id" name="Line2" value="@edit.Line2" maxlength="160" /></div>
+                        <div class="field"><label for="City-@address.Id">@Text["City"]</label><input id="City-@address.Id" name="City" value="@edit.City" required maxlength="100" /></div>
+                        <div class="field"><label for="Region-@address.Id">@Text["Region"]</label><input id="Region-@address.Id" name="Region" value="@edit.Region" maxlength="100" /></div>
+                        <div class="field"><label for="PostalCode-@address.Id">@Text["Postal code"]</label><input id="PostalCode-@address.Id" name="PostalCode" value="@edit.PostalCode" maxlength="24" /></div>
+                        <div class="field"><label for="Country-@address.Id">@Text["Country code"]</label><input id="Country-@address.Id" name="Country" value="@edit.Country" required minlength="2" maxlength="2" /></div>
+                        <div class="field field-checkbox"><label class="toggle-line"><input type="checkbox" name="IsDefault" value="true" checked="@(edit.IsDefault ? "checked" : null)" /><span><strong>@Text["Set as default"]</strong><small>@Text["Use this as the default Account address."]</small></span></label><input type="hidden" name="IsDefault" value="false" /></div>
                     </div>
                     <div class="address-actions"><button class="button button-secondary" type="submit">@Text["Save address"]</button></div>
                 </form>
@@ -92,14 +110,14 @@
     <form asp-action="CreateAddress" method="post" class="form-stack">
         @Html.AntiForgeryToken()
         <div class="form-grid">
-            <div class="field"><label for="NewLabel">@Text["Label"] <span class="required">*</span></label><input id="NewLabel" name="Label" placeholder="@Text["Home, office, project site"]" required maxlength="80" /></div>
-            <div class="field"><label for="NewLine1">@Text["Address line 1"] <span class="required">*</span></label><input id="NewLine1" name="Line1" required maxlength="160" /></div>
-            <div class="field"><label for="NewLine2">@Text["Address line 2"]</label><input id="NewLine2" name="Line2" maxlength="160" /></div>
-            <div class="field"><label for="NewCity">@Text["City"] <span class="required">*</span></label><input id="NewCity" name="City" required maxlength="100" /></div>
-            <div class="field"><label for="NewRegion">@Text["Region"]</label><input id="NewRegion" name="Region" maxlength="100" /></div>
-            <div class="field"><label for="NewPostalCode">@Text["Postal code"]</label><input id="NewPostalCode" name="PostalCode" maxlength="24" /></div>
-            <div class="field"><label for="NewCountry">@Text["Country code"] <span class="required">*</span></label><input id="NewCountry" name="Country" value="BY" required minlength="2" maxlength="2" /></div>
-            <div class="field field-checkbox"><label class="toggle-line"><input type="checkbox" name="IsDefault" value="true" /><span><strong>@Text["Set as default"]</strong><small>@Text["Make this the default address."]</small></span></label><input type="hidden" name="IsDefault" value="false" /></div>
+            <div class="field"><label for="NewLabel">@Text["Label"] <span class="required">*</span></label><input id="NewLabel" name="Label" value="@newAddress.Label" placeholder="@Text["Home, office, project site"]" required maxlength="80" /></div>
+            <div class="field"><label for="NewLine1">@Text["Address line 1"] <span class="required">*</span></label><input id="NewLine1" name="Line1" value="@newAddress.Line1" required maxlength="160" /></div>
+            <div class="field"><label for="NewLine2">@Text["Address line 2"]</label><input id="NewLine2" name="Line2" value="@newAddress.Line2" maxlength="160" /></div>
+            <div class="field"><label for="NewCity">@Text["City"] <span class="required">*</span></label><input id="NewCity" name="City" value="@newAddress.City" required maxlength="100" /></div>
+            <div class="field"><label for="NewRegion">@Text["Region"]</label><input id="NewRegion" name="Region" value="@newAddress.Region" maxlength="100" /></div>
+            <div class="field"><label for="NewPostalCode">@Text["Postal code"]</label><input id="NewPostalCode" name="PostalCode" value="@newAddress.PostalCode" maxlength="24" /></div>
+            <div class="field"><label for="NewCountry">@Text["Country code"] <span class="required">*</span></label><input id="NewCountry" name="Country" value="@newAddress.Country" required minlength="2" maxlength="2" /></div>
+            <div class="field field-checkbox"><label class="toggle-line"><input type="checkbox" name="IsDefault" value="true" checked="@(newAddress.IsDefault ? "checked" : null)" /><span><strong>@Text["Set as default"]</strong><small>@Text["Make this the default address."]</small></span></label><input type="hidden" name="IsDefault" value="false" /></div>
         </div>
         <div class="form-actions form-actions-start"><button class="button button-primary" type="submit">@Text["Add address"] <span aria-hidden="true">→</span></button></div>
     </form>
