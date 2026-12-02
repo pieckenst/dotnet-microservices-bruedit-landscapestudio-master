@@ -1,0 +1,2205 @@
+{
+  "AccountAddress": {
+    "service": "Account",
+    "attributes": [
+      {
+        "name": "UserId",
+        "type": "Guid"
+      },
+      {
+        "name": "Label",
+        "type": "string"
+      },
+      {
+        "name": "Line1",
+        "type": "string"
+      },
+      {
+        "name": "Line2",
+        "type": "string?"
+      },
+      {
+        "name": "City",
+        "type": "string"
+      },
+      {
+        "name": "Region",
+        "type": "string?"
+      },
+      {
+        "name": "PostalCode",
+        "type": "string?"
+      },
+      {
+        "name": "Country",
+        "type": "string"
+      },
+      {
+        "name": "IsDefault",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "line1",
+            "type": "string"
+          },
+          {
+            "name": "line2",
+            "type": "string?"
+          },
+          {
+            "name": "city",
+            "type": "string"
+          },
+          {
+            "name": "region",
+            "type": "string?"
+          },
+          {
+            "name": "postalCode",
+            "type": "string?"
+          },
+          {
+            "name": "country",
+            "type": "string"
+          },
+          {
+            "name": "isDefault",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Account/Account.Domain/Entities/AccountAddress.cs"
+  },
+  "AccountPreference": {
+    "service": "Account",
+    "attributes": [
+      {
+        "name": "Theme",
+        "type": "string"
+      },
+      {
+        "name": "Language",
+        "type": "string"
+      },
+      {
+        "name": "TimeZone",
+        "type": "string"
+      },
+      {
+        "name": "EmailNotificationsEnabled",
+        "type": "bool"
+      },
+      {
+        "name": "SmsNotificationsEnabled",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "theme",
+            "type": "string"
+          },
+          {
+            "name": "language",
+            "type": "string"
+          },
+          {
+            "name": "timeZone",
+            "type": "string"
+          },
+          {
+            "name": "emailNotifications",
+            "type": "bool"
+          },
+          {
+            "name": "smsNotifications",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Account/Account.Domain/Entities/AccountPreference.cs"
+  },
+  "AccountProfile": {
+    "service": "Account",
+    "attributes": [
+      {
+        "name": "DisplayName",
+        "type": "string"
+      },
+      {
+        "name": "FirstName",
+        "type": "string?"
+      },
+      {
+        "name": "LastName",
+        "type": "string?"
+      },
+      {
+        "name": "Email",
+        "type": "string?"
+      },
+      {
+        "name": "PhoneNumber",
+        "type": "string?"
+      },
+      {
+        "name": "CompanyName",
+        "type": "string?"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "displayName",
+            "type": "string"
+          },
+          {
+            "name": "firstName",
+            "type": "string?"
+          },
+          {
+            "name": "lastName",
+            "type": "string?"
+          },
+          {
+            "name": "email",
+            "type": "string?"
+          },
+          {
+            "name": "phoneNumber",
+            "type": "string?"
+          },
+          {
+            "name": "companyName",
+            "type": "string?"
+          }
+        ]
+      },
+      {
+        "name": "SetDisplayName",
+        "type": "void",
+        "params": [
+          {
+            "name": "displayName",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Account/Account.Domain/Entities/AccountProfile.cs"
+  },
+  "Material": {
+    "service": "Catalog",
+    "attributes": [
+      {
+        "name": "Name",
+        "type": "string"
+      },
+      {
+        "name": "Sku",
+        "type": "string"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "MeasurementUnitId",
+        "type": "Guid"
+      },
+      {
+        "name": "UnitPrice",
+        "type": "decimal"
+      },
+      {
+        "name": "IsActive",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "sku",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "measurementUnitId",
+            "type": "Guid"
+          },
+          {
+            "name": "unitPrice",
+            "type": "decimal"
+          },
+          {
+            "name": "isActive",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Catalog/Catalog.Domain/Entities/Material.cs"
+  },
+  "MeasurementUnit": {
+    "service": "Catalog",
+    "attributes": [
+      {
+        "name": "Name",
+        "type": "string"
+      },
+      {
+        "name": "Symbol",
+        "type": "string"
+      },
+      {
+        "name": "IsActive",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "symbol",
+            "type": "string"
+          },
+          {
+            "name": "isActive",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Catalog/Catalog.Domain/Entities/MeasurementUnit.cs"
+  },
+  "Plant": {
+    "service": "Catalog",
+    "attributes": [
+      {
+        "name": "Name",
+        "type": "string"
+      },
+      {
+        "name": "LatinName",
+        "type": "string?"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "MeasurementUnitId",
+        "type": "Guid"
+      },
+      {
+        "name": "UnitPrice",
+        "type": "decimal"
+      },
+      {
+        "name": "IsActive",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "latinName",
+            "type": "string?"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "measurementUnitId",
+            "type": "Guid"
+          },
+          {
+            "name": "unitPrice",
+            "type": "decimal"
+          },
+          {
+            "name": "isActive",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Catalog/Catalog.Domain/Entities/Plant.cs"
+  },
+  "WorkType": {
+    "service": "Catalog",
+    "attributes": [
+      {
+        "name": "Name",
+        "type": "string"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "MeasurementUnitId",
+        "type": "Guid"
+      },
+      {
+        "name": "BasePrice",
+        "type": "decimal"
+      },
+      {
+        "name": "IsActive",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "measurementUnitId",
+            "type": "Guid"
+          },
+          {
+            "name": "basePrice",
+            "type": "decimal"
+          },
+          {
+            "name": "isActive",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Catalog/Catalog.Domain/Entities/WorkType.cs"
+  },
+  "Permission": {
+    "service": "Identity",
+    "attributes": [
+      {
+        "name": "Name",
+        "type": "string"
+      },
+      {
+        "name": "NormalizedName",
+        "type": "string"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "IsActive",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "SetActive",
+        "type": "void",
+        "params": [
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Identity/Identity.Domain/Entities/Permission.cs"
+  },
+  "Role": {
+    "service": "Identity",
+    "attributes": [
+      {
+        "name": "Name",
+        "type": "string"
+      },
+      {
+        "name": "NormalizedName",
+        "type": "string"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "IsActive",
+        "type": "bool"
+      },
+      {
+        "name": "IsSystemRole",
+        "type": "bool"
+      },
+      {
+        "name": "RolePermissions",
+        "type": "ICollection<RolePermission>"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "isSystemRole",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "SetActive",
+        "type": "void",
+        "params": [
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Identity/Identity.Domain/Entities/Role.cs"
+  },
+  "RolePermission": {
+    "service": "Identity",
+    "attributes": [
+      {
+        "name": "RoleId",
+        "type": "Guid"
+      },
+      {
+        "name": "PermissionId",
+        "type": "Guid"
+      },
+      {
+        "name": "Role",
+        "type": "Role"
+      },
+      {
+        "name": "Permission",
+        "type": "Permission"
+      }
+    ],
+    "operations": [],
+    "source": "src/Services/Identity/Identity.Domain/Entities/RolePermission.cs"
+  },
+  "UserCredential": {
+    "service": "Identity",
+    "attributes": [
+      {
+        "name": "UserName",
+        "type": "string"
+      },
+      {
+        "name": "NormalizedUserName",
+        "type": "string"
+      },
+      {
+        "name": "PasswordHash",
+        "type": "string"
+      },
+      {
+        "name": "RoleId",
+        "type": "Guid"
+      },
+      {
+        "name": "Role",
+        "type": "Role"
+      },
+      {
+        "name": "IsActive",
+        "type": "bool"
+      },
+      {
+        "name": "FailedAccessCount",
+        "type": "int"
+      },
+      {
+        "name": "LockoutEndUtc",
+        "type": "DateTime?"
+      },
+      {
+        "name": "LastLoginAtUtc",
+        "type": "DateTime?"
+      },
+      {
+        "name": "PasswordChangedAtUtc",
+        "type": "DateTime?"
+      },
+      {
+        "name": "RequiresPasswordChange",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "SetUserName",
+        "type": "void",
+        "params": [
+          {
+            "name": "userName",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "ChangeRole",
+        "type": "void",
+        "params": [
+          {
+            "name": "roleId",
+            "type": "Guid"
+          }
+        ]
+      },
+      {
+        "name": "AssignRole",
+        "type": "void",
+        "params": [
+          {
+            "name": "role",
+            "type": "Role"
+          }
+        ]
+      },
+      {
+        "name": "SetPasswordHash",
+        "type": "void",
+        "params": [
+          {
+            "name": "passwordHash",
+            "type": "string"
+          },
+          {
+            "name": "changedAtUtc",
+            "type": "DateTime?"
+          }
+        ]
+      },
+      {
+        "name": "IsLockedOut",
+        "type": "bool",
+        "params": [
+          {
+            "name": "nowUtc",
+            "type": "DateTime"
+          }
+        ]
+      },
+      {
+        "name": "RegisterFailedLogin",
+        "type": "void",
+        "params": [
+          {
+            "name": "nowUtc",
+            "type": "DateTime"
+          },
+          {
+            "name": "maximumAttempts",
+            "type": "int"
+          },
+          {
+            "name": "lockoutMinutes",
+            "type": "int"
+          }
+        ]
+      },
+      {
+        "name": "RegisterSuccessfulLogin",
+        "type": "void",
+        "params": [
+          {
+            "name": "nowUtc",
+            "type": "DateTime"
+          }
+        ]
+      },
+      {
+        "name": "SetActive",
+        "type": "void",
+        "params": [
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Identity/Identity.Domain/Entities/UserCredential.cs"
+  },
+  "Brigade": {
+    "service": "Organization",
+    "attributes": [
+      {
+        "name": "Code",
+        "type": "string"
+      },
+      {
+        "name": "Name",
+        "type": "string"
+      },
+      {
+        "name": "Specialization",
+        "type": "string"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "ForepersonEmployeeId",
+        "type": "Guid?"
+      },
+      {
+        "name": "IsActive",
+        "type": "bool"
+      },
+      {
+        "name": "Members",
+        "type": "ICollection<BrigadeMember>"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "code",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "specialization",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "forepersonEmployeeId",
+            "type": "Guid?"
+          }
+        ]
+      },
+      {
+        "name": "AddMember",
+        "type": "void",
+        "params": [
+          {
+            "name": "member",
+            "type": "BrigadeMember"
+          }
+        ]
+      },
+      {
+        "name": "RemoveMember",
+        "type": "void",
+        "params": [
+          {
+            "name": "employeeId",
+            "type": "Guid"
+          },
+          {
+            "name": "leaveDate",
+            "type": "DateOnly"
+          }
+        ]
+      },
+      {
+        "name": "SetActive",
+        "type": "void",
+        "params": [
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Organization/Organization.Domain/Entities/Brigade.cs"
+  },
+  "BrigadeMember": {
+    "service": "Organization",
+    "attributes": [
+      {
+        "name": "BrigadeId",
+        "type": "Guid"
+      },
+      {
+        "name": "EmployeeId",
+        "type": "Guid"
+      },
+      {
+        "name": "Role",
+        "type": "BrigadeMemberRole"
+      },
+      {
+        "name": "JoinedDate",
+        "type": "DateOnly"
+      },
+      {
+        "name": "LeftDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "Brigade",
+        "type": "Brigade"
+      },
+      {
+        "name": "Employee",
+        "type": "Employee"
+      }
+    ],
+    "operations": [
+      {
+        "name": "ChangeRole",
+        "type": "void",
+        "params": [
+          {
+            "name": "role",
+            "type": "BrigadeMemberRole"
+          }
+        ]
+      },
+      {
+        "name": "Leave",
+        "type": "void",
+        "params": [
+          {
+            "name": "date",
+            "type": "DateOnly"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Organization/Organization.Domain/Entities/BrigadeMember.cs"
+  },
+  "Employee": {
+    "service": "Organization",
+    "attributes": [
+      {
+        "name": "EmployeeNumber",
+        "type": "string"
+      },
+      {
+        "name": "FirstName",
+        "type": "string"
+      },
+      {
+        "name": "LastName",
+        "type": "string"
+      },
+      {
+        "name": "FullName",
+        "type": "string"
+      },
+      {
+        "name": "PositionId",
+        "type": "Guid"
+      },
+      {
+        "name": "IdentityUserId",
+        "type": "Guid?"
+      },
+      {
+        "name": "Email",
+        "type": "string?"
+      },
+      {
+        "name": "Phone",
+        "type": "string?"
+      },
+      {
+        "name": "HireDate",
+        "type": "DateOnly"
+      },
+      {
+        "name": "TerminationDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "Status",
+        "type": "EmployeeStatus"
+      },
+      {
+        "name": "Position",
+        "type": "Position"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "employeeNumber",
+            "type": "string"
+          },
+          {
+            "name": "firstName",
+            "type": "string"
+          },
+          {
+            "name": "lastName",
+            "type": "string"
+          },
+          {
+            "name": "positionId",
+            "type": "Guid"
+          },
+          {
+            "name": "hireDate",
+            "type": "DateOnly"
+          },
+          {
+            "name": "identityUserId",
+            "type": "Guid?"
+          },
+          {
+            "name": "email",
+            "type": "string?"
+          },
+          {
+            "name": "phone",
+            "type": "string?"
+          }
+        ]
+      },
+      {
+        "name": "ChangeStatus",
+        "type": "void",
+        "params": [
+          {
+            "name": "status",
+            "type": "EmployeeStatus"
+          },
+          {
+            "name": "today",
+            "type": "DateOnly"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Organization/Organization.Domain/Entities/Employee.cs"
+  },
+  "Position": {
+    "service": "Organization",
+    "attributes": [
+      {
+        "name": "Code",
+        "type": "string"
+      },
+      {
+        "name": "Title",
+        "type": "string"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "Rank",
+        "type": "int"
+      },
+      {
+        "name": "IsActive",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "code",
+            "type": "string"
+          },
+          {
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "rank",
+            "type": "int"
+          }
+        ]
+      },
+      {
+        "name": "SetActive",
+        "type": "void",
+        "params": [
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Organization/Organization.Domain/Entities/Position.cs"
+  },
+  "WorkAssignment": {
+    "service": "Organization",
+    "attributes": [
+      {
+        "name": "EmployeeId",
+        "type": "Guid?"
+      },
+      {
+        "name": "BrigadeId",
+        "type": "Guid?"
+      },
+      {
+        "name": "ProjectId",
+        "type": "Guid"
+      },
+      {
+        "name": "ProjectTaskId",
+        "type": "Guid?"
+      },
+      {
+        "name": "Title",
+        "type": "string"
+      },
+      {
+        "name": "StartDate",
+        "type": "DateOnly"
+      },
+      {
+        "name": "EndDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "Status",
+        "type": "AssignmentStatus"
+      },
+      {
+        "name": "Notes",
+        "type": "string"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "employeeId",
+            "type": "Guid?"
+          },
+          {
+            "name": "brigadeId",
+            "type": "Guid?"
+          },
+          {
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "name": "startDate",
+            "type": "DateOnly"
+          },
+          {
+            "name": "endDate",
+            "type": "DateOnly?"
+          },
+          {
+            "name": "notes",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "ChangeStatus",
+        "type": "void",
+        "params": [
+          {
+            "name": "status",
+            "type": "AssignmentStatus"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Organization/Organization.Domain/Entities/WorkAssignment.cs"
+  },
+  "PurchaseOrder": {
+    "service": "Procurement",
+    "attributes": [
+      {
+        "name": "OrderNumber",
+        "type": "string"
+      },
+      {
+        "name": "SupplierId",
+        "type": "Guid"
+      },
+      {
+        "name": "ProjectId",
+        "type": "Guid?"
+      },
+      {
+        "name": "OrderDate",
+        "type": "DateOnly"
+      },
+      {
+        "name": "ExpectedDeliveryDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "ApprovedDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "CompletedDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "Status",
+        "type": "PurchaseOrderStatus"
+      },
+      {
+        "name": "Notes",
+        "type": "string"
+      },
+      {
+        "name": "Lines",
+        "type": "ICollection<PurchaseOrderLine>"
+      },
+      {
+        "name": "OrderTotal",
+        "type": "decimal"
+      },
+      {
+        "name": "Supplier",
+        "type": "Supplier"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "orderNumber",
+            "type": "string"
+          },
+          {
+            "name": "orderDate",
+            "type": "DateOnly"
+          },
+          {
+            "name": "expectedDeliveryDate",
+            "type": "DateOnly?"
+          },
+          {
+            "name": "notes",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "AddLine",
+        "type": "void",
+        "params": [
+          {
+            "name": "line",
+            "type": "PurchaseOrderLine"
+          }
+        ]
+      },
+      {
+        "name": "RemoveLine",
+        "type": "void",
+        "params": [
+          {
+            "name": "lineId",
+            "type": "Guid"
+          }
+        ]
+      },
+      {
+        "name": "Submit",
+        "type": "void",
+        "params": []
+      },
+      {
+        "name": "Approve",
+        "type": "void",
+        "params": [
+          {
+            "name": "approvalDate",
+            "type": "DateOnly"
+          }
+        ]
+      },
+      {
+        "name": "ReceiveLine",
+        "type": "PurchaseOrderLine",
+        "params": [
+          {
+            "name": "lineId",
+            "type": "Guid"
+          },
+          {
+            "name": "quantity",
+            "type": "decimal"
+          },
+          {
+            "name": "receivedDate",
+            "type": "DateOnly"
+          }
+        ]
+      },
+      {
+        "name": "Cancel",
+        "type": "void",
+        "params": []
+      }
+    ],
+    "source": "src/Services/Procurement/Procurement.Domain/Entities/PurchaseOrder.cs"
+  },
+  "PurchaseOrderLine": {
+    "service": "Procurement",
+    "attributes": [
+      {
+        "name": "PurchaseOrderId",
+        "type": "Guid"
+      },
+      {
+        "name": "ItemType",
+        "type": "ProcurementItemType"
+      },
+      {
+        "name": "CatalogItemId",
+        "type": "Guid?"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "UnitSymbol",
+        "type": "string"
+      },
+      {
+        "name": "Quantity",
+        "type": "decimal"
+      },
+      {
+        "name": "ReceivedQuantity",
+        "type": "decimal"
+      },
+      {
+        "name": "UnitPrice",
+        "type": "decimal"
+      },
+      {
+        "name": "LineTotal",
+        "type": "decimal"
+      },
+      {
+        "name": "PurchaseOrder",
+        "type": "PurchaseOrder"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "itemType",
+            "type": "ProcurementItemType"
+          },
+          {
+            "name": "catalogItemId",
+            "type": "Guid?"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "unitSymbol",
+            "type": "string"
+          },
+          {
+            "name": "quantity",
+            "type": "decimal"
+          },
+          {
+            "name": "unitPrice",
+            "type": "decimal"
+          }
+        ]
+      },
+      {
+        "name": "Receive",
+        "type": "decimal",
+        "params": [
+          {
+            "name": "quantity",
+            "type": "decimal"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Procurement/Procurement.Domain/Entities/PurchaseOrderLine.cs"
+  },
+  "StockItem": {
+    "service": "Procurement",
+    "attributes": [
+      {
+        "name": "CatalogItemId",
+        "type": "Guid?"
+      },
+      {
+        "name": "Sku",
+        "type": "string"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "UnitSymbol",
+        "type": "string"
+      },
+      {
+        "name": "StorageLocation",
+        "type": "string"
+      },
+      {
+        "name": "QuantityOnHand",
+        "type": "decimal"
+      },
+      {
+        "name": "ReorderLevel",
+        "type": "decimal"
+      },
+      {
+        "name": "AvailableQuantity",
+        "type": "decimal"
+      },
+      {
+        "name": "IsBelowReorderLevel",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "sku",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "unitSymbol",
+            "type": "string"
+          },
+          {
+            "name": "storageLocation",
+            "type": "string"
+          },
+          {
+            "name": "reorderLevel",
+            "type": "decimal"
+          }
+        ]
+      },
+      {
+        "name": "ApplyMovement",
+        "type": "void",
+        "params": [
+          {
+            "name": "signedQuantity",
+            "type": "decimal"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Procurement/Procurement.Domain/Entities/StockItem.cs"
+  },
+  "StockMovement": {
+    "service": "Procurement",
+    "attributes": [
+      {
+        "name": "StockItemId",
+        "type": "Guid"
+      },
+      {
+        "name": "MovementType",
+        "type": "StockMovementType"
+      },
+      {
+        "name": "Quantity",
+        "type": "decimal"
+      },
+      {
+        "name": "SourceDocument",
+        "type": "string"
+      },
+      {
+        "name": "ProjectId",
+        "type": "Guid?"
+      },
+      {
+        "name": "Notes",
+        "type": "string"
+      },
+      {
+        "name": "StockItem",
+        "type": "StockItem"
+      }
+    ],
+    "operations": [],
+    "source": "src/Services/Procurement/Procurement.Domain/Entities/StockMovement.cs"
+  },
+  "Supplier": {
+    "service": "Procurement",
+    "attributes": [
+      {
+        "name": "Code",
+        "type": "string"
+      },
+      {
+        "name": "Name",
+        "type": "string"
+      },
+      {
+        "name": "ContactName",
+        "type": "string"
+      },
+      {
+        "name": "Email",
+        "type": "string?"
+      },
+      {
+        "name": "Phone",
+        "type": "string?"
+      },
+      {
+        "name": "TaxIdentifier",
+        "type": "string?"
+      },
+      {
+        "name": "Address",
+        "type": "string"
+      },
+      {
+        "name": "PaymentTermDays",
+        "type": "int"
+      },
+      {
+        "name": "CurrencyCode",
+        "type": "string"
+      },
+      {
+        "name": "IsActive",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "code",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "contactName",
+            "type": "string"
+          },
+          {
+            "name": "email",
+            "type": "string?"
+          },
+          {
+            "name": "phone",
+            "type": "string?"
+          },
+          {
+            "name": "taxIdentifier",
+            "type": "string?"
+          },
+          {
+            "name": "address",
+            "type": "string"
+          },
+          {
+            "name": "paymentTermDays",
+            "type": "int"
+          },
+          {
+            "name": "currencyCode",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "SetActive",
+        "type": "void",
+        "params": [
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Procurement/Procurement.Domain/Entities/Supplier.cs"
+  },
+  "SupplierDelivery": {
+    "service": "Procurement",
+    "attributes": [
+      {
+        "name": "PurchaseOrderId",
+        "type": "Guid"
+      },
+      {
+        "name": "DeliveryNumber",
+        "type": "string"
+      },
+      {
+        "name": "ExpectedDate",
+        "type": "DateOnly"
+      },
+      {
+        "name": "ActualDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "Carrier",
+        "type": "string"
+      },
+      {
+        "name": "TrackingReference",
+        "type": "string"
+      },
+      {
+        "name": "Status",
+        "type": "DeliveryStatus"
+      },
+      {
+        "name": "PurchaseOrder",
+        "type": "PurchaseOrder"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "deliveryNumber",
+            "type": "string"
+          },
+          {
+            "name": "expectedDate",
+            "type": "DateOnly"
+          },
+          {
+            "name": "carrier",
+            "type": "string"
+          },
+          {
+            "name": "trackingReference",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "ChangeStatus",
+        "type": "void",
+        "params": [
+          {
+            "name": "status",
+            "type": "DeliveryStatus"
+          },
+          {
+            "name": "actualDate",
+            "type": "DateOnly?"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Procurement/Procurement.Domain/Entities/SupplierDelivery.cs"
+  },
+  "Client": {
+    "service": "Project",
+    "attributes": [
+      {
+        "name": "DisplayName",
+        "type": "string"
+      },
+      {
+        "name": "Email",
+        "type": "string?"
+      },
+      {
+        "name": "Phone",
+        "type": "string?"
+      },
+      {
+        "name": "BillingAddress",
+        "type": "string?"
+      },
+      {
+        "name": "IsArchived",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "displayName",
+            "type": "string"
+          },
+          {
+            "name": "email",
+            "type": "string?"
+          },
+          {
+            "name": "phone",
+            "type": "string?"
+          },
+          {
+            "name": "billingAddress",
+            "type": "string?"
+          }
+        ]
+      },
+      {
+        "name": "Archive",
+        "type": "void",
+        "params": []
+      }
+    ],
+    "source": "src/Services/Project/Project.Domain/Entities/Client.cs"
+  },
+  "Estimate": {
+    "service": "Project",
+    "attributes": [
+      {
+        "name": "ProjectId",
+        "type": "Guid"
+      },
+      {
+        "name": "Version",
+        "type": "string"
+      },
+      {
+        "name": "Notes",
+        "type": "string"
+      },
+      {
+        "name": "Status",
+        "type": "EstimateStatus"
+      },
+      {
+        "name": "SubmittedAtUtc",
+        "type": "DateTime?"
+      },
+      {
+        "name": "ApprovedAtUtc",
+        "type": "DateTime?"
+      },
+      {
+        "name": "EstimatedTotal",
+        "type": "decimal"
+      },
+      {
+        "name": "EstimatedCost",
+        "type": "decimal?"
+      },
+      {
+        "name": "LineItems",
+        "type": "ICollection<EstimateLineItem>"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "version",
+            "type": "string"
+          },
+          {
+            "name": "notes",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "name": "AddLineItem",
+        "type": "void",
+        "params": [
+          {
+            "name": "item",
+            "type": "EstimateLineItem"
+          }
+        ]
+      },
+      {
+        "name": "RemoveLineItem",
+        "type": "void",
+        "params": [
+          {
+            "name": "id",
+            "type": "Guid"
+          }
+        ]
+      },
+      {
+        "name": "Submit",
+        "type": "void",
+        "params": [
+          {
+            "name": "nowUtc",
+            "type": "DateTime"
+          }
+        ]
+      },
+      {
+        "name": "Approve",
+        "type": "void",
+        "params": [
+          {
+            "name": "nowUtc",
+            "type": "DateTime"
+          }
+        ]
+      },
+      {
+        "name": "Reject",
+        "type": "void",
+        "params": []
+      },
+      {
+        "name": "Supersede",
+        "type": "void",
+        "params": []
+      }
+    ],
+    "source": "src/Services/Project/Project.Domain/Entities/Estimate.cs"
+  },
+  "EstimateLineItem": {
+    "service": "Project",
+    "attributes": [
+      {
+        "name": "EstimateId",
+        "type": "Guid"
+      },
+      {
+        "name": "ItemType",
+        "type": "EstimateLineItemType"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "Quantity",
+        "type": "decimal"
+      },
+      {
+        "name": "UnitSymbol",
+        "type": "string"
+      },
+      {
+        "name": "UnitPrice",
+        "type": "decimal"
+      },
+      {
+        "name": "UnitCost",
+        "type": "decimal?"
+      },
+      {
+        "name": "CatalogItemId",
+        "type": "Guid?"
+      },
+      {
+        "name": "LineTotal",
+        "type": "decimal"
+      },
+      {
+        "name": "LineCost",
+        "type": "decimal?"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "itemType",
+            "type": "EstimateLineItemType"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "quantity",
+            "type": "decimal"
+          },
+          {
+            "name": "unitSymbol",
+            "type": "string"
+          },
+          {
+            "name": "unitPrice",
+            "type": "decimal"
+          },
+          {
+            "name": "unitCost",
+            "type": "decimal?"
+          },
+          {
+            "name": "catalogItemId",
+            "type": "Guid?"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Project/Project.Domain/Entities/EstimateLineItem.cs"
+  },
+  "LandPlot": {
+    "service": "Project",
+    "attributes": [
+      {
+        "name": "Name",
+        "type": "string"
+      },
+      {
+        "name": "Address",
+        "type": "string"
+      },
+      {
+        "name": "AreaSquareMetres",
+        "type": "decimal"
+      },
+      {
+        "name": "SoilType",
+        "type": "string?"
+      },
+      {
+        "name": "Notes",
+        "type": "string?"
+      },
+      {
+        "name": "IsArchived",
+        "type": "bool"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "address",
+            "type": "string"
+          },
+          {
+            "name": "areaSquareMetres",
+            "type": "decimal"
+          },
+          {
+            "name": "soilType",
+            "type": "string?"
+          },
+          {
+            "name": "notes",
+            "type": "string?"
+          }
+        ]
+      },
+      {
+        "name": "Archive",
+        "type": "void",
+        "params": []
+      },
+      {
+        "name": "Restore",
+        "type": "void",
+        "params": []
+      }
+    ],
+    "source": "src/Services/Project/Project.Domain/Entities/LandPlot.cs"
+  },
+  "LandscapeProject": {
+    "service": "Project",
+    "attributes": [
+      {
+        "name": "ProjectNumber",
+        "type": "string"
+      },
+      {
+        "name": "Name",
+        "type": "string"
+      },
+      {
+        "name": "ClientId",
+        "type": "Guid"
+      },
+      {
+        "name": "LandPlotId",
+        "type": "Guid"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "Status",
+        "type": "ProjectStatus"
+      },
+      {
+        "name": "PlannedStartDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "PlannedEndDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "ActualStartDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "ActualEndDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "Stages",
+        "type": "ICollection<ProjectStage>"
+      }
+    ],
+    "operations": [
+      {
+        "name": "UpdateDetails",
+        "type": "void",
+        "params": [
+          {
+            "name": "projectNumber",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "clientId",
+            "type": "Guid"
+          },
+          {
+            "name": "landPlotId",
+            "type": "Guid"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "plannedStartDate",
+            "type": "DateOnly?"
+          },
+          {
+            "name": "plannedEndDate",
+            "type": "DateOnly?"
+          }
+        ]
+      },
+      {
+        "name": "ChangeStatus",
+        "type": "void",
+        "params": [
+          {
+            "name": "status",
+            "type": "ProjectStatus"
+          },
+          {
+            "name": "today",
+            "type": "DateOnly"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Project/Project.Domain/Entities/LandscapeProject.cs"
+  },
+  "ProjectStage": {
+    "service": "Project",
+    "attributes": [
+      {
+        "name": "ProjectId",
+        "type": "Guid"
+      },
+      {
+        "name": "Name",
+        "type": "string"
+      },
+      {
+        "name": "Sequence",
+        "type": "int"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "Status",
+        "type": "StageStatus"
+      },
+      {
+        "name": "PlannedStartDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "PlannedEndDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "ActualStartDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "ActualEndDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "Tasks",
+        "type": "ICollection<ProjectTask>"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "sequence",
+            "type": "int"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "start",
+            "type": "DateOnly?"
+          },
+          {
+            "name": "end",
+            "type": "DateOnly?"
+          }
+        ]
+      },
+      {
+        "name": "ChangeStatus",
+        "type": "void",
+        "params": [
+          {
+            "name": "status",
+            "type": "StageStatus"
+          },
+          {
+            "name": "today",
+            "type": "DateOnly"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Project/Project.Domain/Entities/ProjectStage.cs"
+  },
+  "ProjectTask": {
+    "service": "Project",
+    "attributes": [
+      {
+        "name": "ProjectId",
+        "type": "Guid"
+      },
+      {
+        "name": "StageId",
+        "type": "Guid"
+      },
+      {
+        "name": "Title",
+        "type": "string"
+      },
+      {
+        "name": "Description",
+        "type": "string"
+      },
+      {
+        "name": "DueDate",
+        "type": "DateOnly?"
+      },
+      {
+        "name": "AssignedEmployeeId",
+        "type": "Guid?"
+      },
+      {
+        "name": "AssignedBrigadeId",
+        "type": "Guid?"
+      },
+      {
+        "name": "Status",
+        "type": "ProjectTaskStatus"
+      },
+      {
+        "name": "CompletedDate",
+        "type": "DateOnly?"
+      }
+    ],
+    "operations": [
+      {
+        "name": "Update",
+        "type": "void",
+        "params": [
+          {
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "dueDate",
+            "type": "DateOnly?"
+          },
+          {
+            "name": "assignedEmployeeId",
+            "type": "Guid?"
+          },
+          {
+            "name": "assignedBrigadeId",
+            "type": "Guid?"
+          }
+        ]
+      },
+      {
+        "name": "ChangeStatus",
+        "type": "void",
+        "params": [
+          {
+            "name": "status",
+            "type": "ProjectTaskStatus"
+          },
+          {
+            "name": "today",
+            "type": "DateOnly"
+          }
+        ]
+      }
+    ],
+    "source": "src/Services/Project/Project.Domain/Entities/ProjectTask.cs"
+  }
+}

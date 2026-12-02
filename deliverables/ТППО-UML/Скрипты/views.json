@@ -1,0 +1,4472 @@
+{
+ "views": [
+  {
+   "number": 5,
+   "title": "Клиенты студии и их проекты",
+   "width": 452,
+   "height": 320.6,
+   "nodes": [
+    {
+     "id": 219,
+     "full": true,
+     "x": 4.0,
+     "y": 3,
+     "w": 444,
+     "h": 54.6,
+     "names": [
+      "Project.API.ClientsController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Get(page : int = 1, pageSize : int = 50, includeArchived : bool = false, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken = default) : Task<ActionResult<PagedResponse<ClientDto>>>",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 221,
+     "full": true,
+     "x": 4.0,
+     "y": 97.6,
+     "w": 444,
+     "h": 157.0,
+     "names": [
+      "Project.Domain.Client"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ DisplayName : string",
+        false
+       ],
+       [
+        "+ Email : string?",
+        false
+       ],
+       [
+        "+ Phone : string?",
+        false
+       ],
+       [
+        "+ BillingAddress : string?",
+        false
+       ],
+       [
+        "+ IsArchived : bool",
+        false
+       ]
+      ],
+      [
+       [
+        "− Client()",
+        false
+       ],
+       [
+        "+ Client(id : Guid, displayName : string, email : string?, phone : string?, billingAddress : string?)",
+        false
+       ],
+       [
+        "+ Update(displayName : string, email : string?, phone : string?, billingAddress : string?) : void",
+        false
+       ],
+       [
+        "+ Archive() : void",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 223,
+     "full": false,
+     "x": 124.75,
+     "y": 294.6,
+     "w": 202.5,
+     "h": 23,
+     "names": [
+      "Project.Domain.LandscapeProject"
+     ],
+     "header": 23,
+     "blocks": []
+    }
+   ],
+   "links": [
+    {
+     "cid": 178,
+     "x": 226.0,
+     "y": 57.6,
+     "end": 97.6,
+     "dash": true,
+     "arrow": 1
+    },
+    {
+     "cid": 164,
+     "x": 226.0,
+     "y": 254.6,
+     "end": 294.6,
+     "dash": false,
+     "arrow": 0
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     71.8,
+     "«use» manages"
+    ],
+    [
+     234.0,
+     268.8,
+     "owns projects"
+    ]
+   ],
+   "edges": [
+    178,
+    164
+   ]
+  },
+  {
+   "number": 6,
+   "title": "Земельный участок и этапы проекта",
+   "width": 452,
+   "height": 564.6,
+   "nodes": [
+    {
+     "id": 222,
+     "full": true,
+     "x": 4.0,
+     "y": 3,
+     "w": 444,
+     "h": 204.20000000000002,
+     "names": [
+      "Project.Domain.LandPlot"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ Name : string",
+        false
+       ],
+       [
+        "+ Address : string",
+        false
+       ],
+       [
+        "+ AreaSquareMetres : decimal",
+        false
+       ],
+       [
+        "+ SoilType : string?",
+        false
+       ],
+       [
+        "+ Notes : string?",
+        false
+       ],
+       [
+        "+ IsArchived : bool",
+        false
+       ]
+      ],
+      [
+       [
+        "− LandPlot()",
+        false
+       ],
+       [
+        "+ LandPlot(id : Guid, name : string, address : string, areaSquareMetres : decimal, soilType : string? =",
+        false
+       ],
+       [
+        "    null, notes : string? = null)",
+        false
+       ],
+       [
+        "+ Update(name : string, address : string, areaSquareMetres : decimal, soilType : string?, notes :",
+        false
+       ],
+       [
+        "    string?) : void",
+        false
+       ],
+       [
+        "+ Archive() : void",
+        false
+       ],
+       [
+        "+ Restore() : void",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 223,
+     "full": true,
+     "x": 4.0,
+     "y": 247.20000000000002,
+     "w": 444,
+     "h": 251.40000000000003,
+     "names": [
+      "Project.Domain.LandscapeProject"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ ProjectNumber : string",
+        false
+       ],
+       [
+        "+ Name : string",
+        false
+       ],
+       [
+        "+ ClientId : Guid",
+        false
+       ],
+       [
+        "+ LandPlotId : Guid",
+        false
+       ],
+       [
+        "+ Description : string",
+        false
+       ],
+       [
+        "+ Status : ProjectStatus",
+        false
+       ],
+       [
+        "+ PlannedStartDate : DateOnly?",
+        false
+       ],
+       [
+        "+ PlannedEndDate : DateOnly?",
+        false
+       ],
+       [
+        "+ ActualStartDate : DateOnly?",
+        false
+       ],
+       [
+        "+ ActualEndDate : DateOnly?",
+        false
+       ],
+       [
+        "+ Stages : ICollection<ProjectStage>",
+        false
+       ]
+      ],
+      [
+       [
+        "− LandscapeProject()",
+        false
+       ],
+       [
+        "+ LandscapeProject(id : Guid, projectNumber : string, name : string, clientId : Guid, landPlotId : Guid,",
+        false
+       ],
+       [
+        "    description : string, plannedStartDate : DateOnly? = null, plannedEndDate : DateOnly? = null)",
+        false
+       ],
+       [
+        "+ UpdateDetails(projectNumber : string, name : string, clientId : Guid, landPlotId : Guid, description :",
+        false
+       ],
+       [
+        "    string, plannedStartDate : DateOnly?, plannedEndDate : DateOnly?) : void",
+        false
+       ],
+       [
+        "+ ChangeStatus(status : ProjectStatus, today : DateOnly) : void",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 224,
+     "full": false,
+     "x": 138.5625,
+     "y": 538.6,
+     "w": 174.875,
+     "h": 23,
+     "names": [
+      "Project.Domain.ProjectStage"
+     ],
+     "header": 23,
+     "blocks": []
+    }
+   ],
+   "links": [
+    {
+     "cid": 165,
+     "x": 226.0,
+     "y": 207.20000000000002,
+     "end": 247.20000000000002,
+     "dash": false,
+     "arrow": 0
+    },
+    {
+     "cid": 166,
+     "x": 226.0,
+     "y": 498.6,
+     "end": 538.6,
+     "dash": false,
+     "arrow": 0
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     221.4,
+     "is site for"
+    ],
+    [
+     234.0,
+     512.8000000000001,
+     "contains stages"
+    ]
+   ],
+   "edges": [
+    165,
+    166
+   ]
+  },
+  {
+   "number": 7,
+   "title": "Этап проекта и его задачи",
+   "width": 452,
+   "height": 501.6,
+   "nodes": [
+    {
+     "id": 224,
+     "full": true,
+     "x": 4.0,
+     "y": 3,
+     "w": 444,
+     "h": 227.8,
+     "names": [
+      "Project.Domain.ProjectStage"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ ProjectId : Guid",
+        false
+       ],
+       [
+        "+ Name : string",
+        false
+       ],
+       [
+        "+ Sequence : int",
+        false
+       ],
+       [
+        "+ Description : string",
+        false
+       ],
+       [
+        "+ Status : StageStatus",
+        false
+       ],
+       [
+        "+ PlannedStartDate : DateOnly?",
+        false
+       ],
+       [
+        "+ PlannedEndDate : DateOnly?",
+        false
+       ],
+       [
+        "+ ActualStartDate : DateOnly?",
+        false
+       ],
+       [
+        "+ ActualEndDate : DateOnly?",
+        false
+       ],
+       [
+        "+ Tasks : ICollection<ProjectTask>",
+        false
+       ]
+      ],
+      [
+       [
+        "− ProjectStage()",
+        false
+       ],
+       [
+        "+ ProjectStage(id : Guid, projectId : Guid, name : string, sequence : int, description : string,",
+        false
+       ],
+       [
+        "    plannedStartDate : DateOnly? = null, plannedEndDate : DateOnly? = null)",
+        false
+       ],
+       [
+        "+ Update(name : string, sequence : int, description : string, start : DateOnly?, end : DateOnly?) : void",
+        false
+       ],
+       [
+        "+ ChangeStatus(status : StageStatus, today : DateOnly) : void",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 225,
+     "full": true,
+     "x": 4.0,
+     "y": 270.8,
+     "w": 444,
+     "h": 227.8,
+     "names": [
+      "Project.Domain.ProjectTask"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ ProjectId : Guid",
+        false
+       ],
+       [
+        "+ StageId : Guid",
+        false
+       ],
+       [
+        "+ Title : string",
+        false
+       ],
+       [
+        "+ Description : string",
+        false
+       ],
+       [
+        "+ DueDate : DateOnly?",
+        false
+       ],
+       [
+        "+ AssignedEmployeeId : Guid?",
+        false
+       ],
+       [
+        "+ AssignedBrigadeId : Guid?",
+        false
+       ],
+       [
+        "+ Status : ProjectTaskStatus",
+        false
+       ],
+       [
+        "+ CompletedDate : DateOnly?",
+        false
+       ]
+      ],
+      [
+       [
+        "− ProjectTask()",
+        false
+       ],
+       [
+        "+ ProjectTask(id : Guid, projectId : Guid, stageId : Guid, title : string, description : string, dueDate :",
+        false
+       ],
+       [
+        "    DateOnly? = null, assignedEmployeeId : Guid? = null, assignedBrigadeId : Guid? = null)",
+        false
+       ],
+       [
+        "+ Update(title : string, description : string, dueDate : DateOnly?, assignedEmployeeId : Guid?,",
+        false
+       ],
+       [
+        "    assignedBrigadeId : Guid?) : void",
+        false
+       ],
+       [
+        "+ ChangeStatus(status : ProjectTaskStatus, today : DateOnly) : void",
+        false
+       ]
+      ]
+     ]
+    }
+   ],
+   "links": [
+    {
+     "cid": 167,
+     "x": 226.0,
+     "y": 230.8,
+     "end": 270.8,
+     "dash": false,
+     "arrow": 0
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     245.0,
+     "contains tasks"
+    ]
+   ],
+   "edges": [
+    167
+   ]
+  },
+  {
+   "number": 8,
+   "title": "Смета проекта и её позиции",
+   "width": 452,
+   "height": 623.6,
+   "nodes": [
+    {
+     "id": 223,
+     "full": false,
+     "x": 124.75,
+     "y": 3,
+     "w": 202.5,
+     "h": 23,
+     "names": [
+      "Project.Domain.LandscapeProject"
+     ],
+     "header": 23,
+     "blocks": []
+    },
+    {
+     "id": 226,
+     "full": true,
+     "x": 4.0,
+     "y": 66,
+     "w": 444,
+     "h": 275.0,
+     "names": [
+      "Project.Domain.Estimate"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ ProjectId : Guid",
+        false
+       ],
+       [
+        "+ Version : string",
+        false
+       ],
+       [
+        "+ Notes : string",
+        false
+       ],
+       [
+        "+ Status : EstimateStatus",
+        false
+       ],
+       [
+        "+ SubmittedAtUtc : DateTime?",
+        false
+       ],
+       [
+        "+ ApprovedAtUtc : DateTime?",
+        false
+       ],
+       [
+        "+ EstimatedTotal : decimal",
+        false
+       ],
+       [
+        "+ EstimatedCost : decimal?",
+        false
+       ],
+       [
+        "+ LineItems : ICollection<EstimateLineItem>",
+        false
+       ]
+      ],
+      [
+       [
+        "− Estimate()",
+        false
+       ],
+       [
+        "+ Estimate(id : Guid, projectId : Guid, version : string, notes : string = \"\")",
+        false
+       ],
+       [
+        "+ Update(version : string, notes : string) : void",
+        false
+       ],
+       [
+        "+ AddLineItem(item : EstimateLineItem) : void",
+        false
+       ],
+       [
+        "+ RemoveLineItem(id : Guid) : void",
+        false
+       ],
+       [
+        "+ Submit(nowUtc : DateTime) : void",
+        false
+       ],
+       [
+        "+ Approve(nowUtc : DateTime) : void",
+        false
+       ],
+       [
+        "+ Reject() : void",
+        false
+       ],
+       [
+        "+ Supersede() : void",
+        false
+       ],
+       [
+        "− ValidateVersion(version : string) : string",
+        true
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 227,
+     "full": true,
+     "x": 4.0,
+     "y": 381.0,
+     "w": 444,
+     "h": 239.60000000000002,
+     "names": [
+      "Project.Domain.EstimateLineItem"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ EstimateId : Guid",
+        false
+       ],
+       [
+        "+ ItemType : EstimateLineItemType",
+        false
+       ],
+       [
+        "+ Description : string",
+        false
+       ],
+       [
+        "+ Quantity : decimal",
+        false
+       ],
+       [
+        "+ UnitSymbol : string",
+        false
+       ],
+       [
+        "+ UnitPrice : decimal",
+        false
+       ],
+       [
+        "+ UnitCost : decimal?",
+        false
+       ],
+       [
+        "+ CatalogItemId : Guid?",
+        false
+       ],
+       [
+        "+ LineTotal : decimal",
+        false
+       ],
+       [
+        "+ LineCost : decimal?",
+        false
+       ]
+      ],
+      [
+       [
+        "− EstimateLineItem()",
+        false
+       ],
+       [
+        "+ EstimateLineItem(id : Guid, estimateId : Guid, itemType : EstimateLineItemType, description :",
+        false
+       ],
+       [
+        "    string, quantity : decimal, unitSymbol : string, unitPrice : decimal, unitCost : decimal? = null,",
+        false
+       ],
+       [
+        "    catalogItemId : Guid? = null)",
+        false
+       ],
+       [
+        "+ Update(itemType : EstimateLineItemType, description : string, quantity : decimal, unitSymbol :",
+        false
+       ],
+       [
+        "    string, unitPrice : decimal, unitCost : decimal?, catalogItemId : Guid?) : void",
+        false
+       ]
+      ]
+     ]
+    }
+   ],
+   "links": [
+    {
+     "cid": 168,
+     "x": 226.0,
+     "y": 26,
+     "end": 66,
+     "dash": false,
+     "arrow": 0
+    },
+    {
+     "cid": 169,
+     "x": 226.0,
+     "y": 341.0,
+     "end": 381.0,
+     "dash": false,
+     "arrow": 0
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     40.2,
+     "has estimates"
+    ],
+    [
+     234.0,
+     355.2,
+     "contains line items"
+    ]
+   ],
+   "edges": [
+    168,
+    169
+   ]
+  },
+  {
+   "number": 9,
+   "title": "Аутентификация и управление пользователями",
+   "width": 452,
+   "height": 588.2,
+   "nodes": [
+    {
+     "id": 209,
+     "full": true,
+     "x": 4.0,
+     "y": 3,
+     "w": 444,
+     "h": 90.0,
+     "names": [
+      "Identity.API.AuthController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Login(command : LoginCommand, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<AuthResponse>>",
+        false
+       ],
+       [
+        "+ ChangePassword(command : ChangePasswordCommand, cancellationToken : CancellationToken)",
+        false
+       ],
+       [
+        "    : Task<ActionResult<IdentityUserDto>>",
+        false
+       ],
+       [
+        "+ Me(cancellationToken : CancellationToken) : Task<ActionResult<IdentityUserDto>>",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 235,
+     "full": true,
+     "x": 4.0,
+     "y": 133.0,
+     "w": 444,
+     "h": 322.20000000000005,
+     "names": [
+      "Identity.Domain.UserCredential"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ UserName : string",
+        false
+       ],
+       [
+        "+ NormalizedUserName : string",
+        false
+       ],
+       [
+        "+ PasswordHash : string",
+        false
+       ],
+       [
+        "+ RoleId : Guid",
+        false
+       ],
+       [
+        "+ Role : Role",
+        false
+       ],
+       [
+        "+ IsActive : bool",
+        false
+       ],
+       [
+        "+ FailedAccessCount : int",
+        false
+       ],
+       [
+        "+ LockoutEndUtc : DateTime?",
+        false
+       ],
+       [
+        "+ LastLoginAtUtc : DateTime?",
+        false
+       ],
+       [
+        "+ PasswordChangedAtUtc : DateTime?",
+        false
+       ],
+       [
+        "+ RequiresPasswordChange : bool",
+        false
+       ]
+      ],
+      [
+       [
+        "− UserCredential()",
+        false
+       ],
+       [
+        "+ UserCredential(id : Guid, userName : string, roleId : Guid, passwordHash : string, isActive : bool =",
+        false
+       ],
+       [
+        "    true)",
+        false
+       ],
+       [
+        "+ SetUserName(userName : string) : void",
+        false
+       ],
+       [
+        "+ ChangeRole(roleId : Guid) : void",
+        false
+       ],
+       [
+        "+ AssignRole(role : Role) : void",
+        false
+       ],
+       [
+        "+ SetPasswordHash(passwordHash : string, changedAtUtc : DateTime? = null) : void",
+        false
+       ],
+       [
+        "+ IsLockedOut(nowUtc : DateTime) : bool",
+        false
+       ],
+       [
+        "+ RegisterFailedLogin(nowUtc : DateTime, maximumAttempts : int = 5, lockoutMinutes : int = 15) :",
+        false
+       ],
+       [
+        "    void",
+        false
+       ],
+       [
+        "+ RegisterSuccessfulLogin(nowUtc : DateTime) : void",
+        false
+       ],
+       [
+        "+ SetActive(active : bool) : void",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 210,
+     "full": true,
+     "x": 4.0,
+     "y": 495.20000000000005,
+     "w": 444,
+     "h": 90.0,
+     "names": [
+      "Identity.API.UsersController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Get(page : int = 1, pageSize : int = 50, cancellationToken : CancellationToken = default) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<PagedResponse<IdentityUserDto>>>",
+        false
+       ],
+       [
+        "+ GetById(id : Guid, cancellationToken : CancellationToken) : Task<ActionResult<IdentityUserDto>>",
+        false
+       ],
+       [
+        "+ Create(command : CreateUserCommand, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<IdentityUserDto>>",
+        false
+       ]
+      ]
+     ]
+    }
+   ],
+   "links": [
+    {
+     "cid": 184,
+     "x": 226.0,
+     "y": 93.0,
+     "end": 133.0,
+     "dash": true,
+     "arrow": 1
+    },
+    {
+     "cid": 234,
+     "x": 226.0,
+     "y": 455.20000000000005,
+     "end": 495.20000000000005,
+     "dash": true,
+     "arrow": 1
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     107.2,
+     "«use» manages"
+    ],
+    [
+     234.0,
+     469.40000000000003,
+     "«uses» manages users"
+    ]
+   ],
+   "edges": [
+    184,
+    234
+   ]
+  },
+  {
+   "number": 10,
+   "title": "Профиль пользователя и учётная запись сотрудника",
+   "width": 452,
+   "height": 560.6,
+   "nodes": [
+    {
+     "id": 206,
+     "full": true,
+     "x": 4.0,
+     "y": 3,
+     "w": 444,
+     "h": 196.20000000000002,
+     "names": [
+      "Account.API.AccountsController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ GetMyProfile(cancellationToken : CancellationToken) : Task<ActionResult<AccountProfileDto>>",
+        false
+       ],
+       [
+        "+ UpdateMyProfile(request : UpdateAccountProfileRequest, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<AccountProfileDto>>",
+        false
+       ],
+       [
+        "+ GetMyPreferences(cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<AccountPreferenceDto>>",
+        false
+       ],
+       [
+        "+ UpdateMyPreferences(request : UpdateAccountPreferenceRequest, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken) : Task<ActionResult<AccountPreferenceDto>>",
+        false
+       ],
+       [
+        "+ GetMyAddresses(cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<IReadOnlyList<AccountAddressDto>>>",
+        false
+       ],
+       [
+        "+ CreateAddress(request : AccountAddressRequest, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<AccountAddressDto>>",
+        false
+       ],
+       [
+        "+ UpdateAddress(addressId : Guid, request : AccountAddressRequest, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken) : Task<ActionResult<AccountAddressDto>>",
+        false
+       ],
+       [
+        "+ DeleteAddress(addressId : Guid, cancellationToken : CancellationToken) : Task<IActionResult>",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 236,
+     "full": true,
+     "x": 4.0,
+     "y": 239.20000000000002,
+     "w": 444,
+     "h": 192.40000000000003,
+     "names": [
+      "Account.Domain.AccountProfile"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ DisplayName : string",
+        false
+       ],
+       [
+        "+ FirstName : string?",
+        false
+       ],
+       [
+        "+ LastName : string?",
+        false
+       ],
+       [
+        "+ Email : string?",
+        false
+       ],
+       [
+        "+ PhoneNumber : string?",
+        false
+       ],
+       [
+        "+ CompanyName : string?",
+        false
+       ]
+      ],
+      [
+       [
+        "− AccountProfile()",
+        false
+       ],
+       [
+        "+ AccountProfile(userId : Guid, displayName : string)",
+        false
+       ],
+       [
+        "+ Update(displayName : string, firstName : string?, lastName : string?, email : string?, phoneNumber :",
+        false
+       ],
+       [
+        "    string?, companyName : string?) : void",
+        false
+       ],
+       [
+        "+ SetDisplayName(displayName : string) : void",
+        false
+       ],
+       [
+        "− Clean(value : string?, maxLength : int) : string?",
+        true
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 235,
+     "full": false,
+     "x": 132.1943359375,
+     "y": 471.6,
+     "w": 187.611328125,
+     "h": 23,
+     "names": [
+      "Identity.Domain.UserCredential"
+     ],
+     "header": 23,
+     "blocks": []
+    },
+    {
+     "id": 228,
+     "full": false,
+     "x": 131.25,
+     "y": 534.6,
+     "w": 189.5,
+     "h": 23,
+     "names": [
+      "Organization.Domain.Employee"
+     ],
+     "header": 23,
+     "blocks": []
+    }
+   ],
+   "links": [
+    {
+     "cid": 185,
+     "x": 226.0,
+     "y": 199.20000000000002,
+     "end": 239.20000000000002,
+     "dash": true,
+     "arrow": 1
+    },
+    {
+     "cid": 177,
+     "x": 226.0,
+     "y": 431.6,
+     "end": 471.6,
+     "dash": false,
+     "arrow": 0
+    },
+    {
+     "cid": 239,
+     "x": 226.0,
+     "y": 494.6,
+     "end": 534.6,
+     "dash": false,
+     "arrow": 1
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     213.4,
+     "«use» manages"
+    ],
+    [
+     234.0,
+     445.8,
+     "owns profile"
+    ],
+    [
+     234.0,
+     508.8,
+     "optional identity account"
+    ],
+    [
+     205.25,
+     495.6,
+     "0..1"
+    ],
+    [
+     205.25,
+     522.6,
+     "0..1"
+    ]
+   ],
+   "edges": [
+    185,
+    177,
+    239
+   ]
+  },
+  {
+   "number": 11,
+   "title": "Сотрудники и должности",
+   "width": 452,
+   "height": 576.4000000000001,
+   "nodes": [
+    {
+     "id": 212,
+     "full": true,
+     "x": 4.0,
+     "y": 3,
+     "w": 444,
+     "h": 125.4,
+     "names": [
+      "Organization.API.EmployeesController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Get(page : int = 1, pageSize : int = 50, status : EmployeeStatus? = null, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken = default) : Task<ActionResult<PagedResponse<EmployeeDto>>>",
+        false
+       ],
+       [
+        "+ Create(command : CreateEmployeeCommand, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<EmployeeDto>>",
+        false
+       ],
+       [
+        "+ Update(id : Guid, command : UpdateEmployeeCommand, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<EmployeeDto>>",
+        false
+       ],
+       [
+        "+ ChangeStatus(id : Guid, status : EmployeeStatus, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<EmployeeDto>>",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 228,
+     "full": true,
+     "x": 4.0,
+     "y": 168.4,
+     "w": 444,
+     "h": 263.20000000000005,
+     "names": [
+      "Organization.Domain.Employee"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ EmployeeNumber : string",
+        false
+       ],
+       [
+        "+ FirstName : string",
+        false
+       ],
+       [
+        "+ LastName : string",
+        false
+       ],
+       [
+        "+ FullName : string",
+        false
+       ],
+       [
+        "+ PositionId : Guid",
+        false
+       ],
+       [
+        "+ IdentityUserId : Guid?",
+        false
+       ],
+       [
+        "+ Email : string?",
+        false
+       ],
+       [
+        "+ Phone : string?",
+        false
+       ],
+       [
+        "+ HireDate : DateOnly",
+        false
+       ],
+       [
+        "+ TerminationDate : DateOnly?",
+        false
+       ],
+       [
+        "+ Status : EmployeeStatus",
+        false
+       ],
+       [
+        "+ Position : Position",
+        false
+       ]
+      ],
+      [
+       [
+        "− Employee()",
+        false
+       ],
+       [
+        "+ Employee(id : Guid, employeeNumber : string, firstName : string, lastName : string, positionId :",
+        false
+       ],
+       [
+        "    Guid, hireDate : DateOnly, identityUserId : Guid? = null, email : string? = null, phone : string? = null)",
+        false
+       ],
+       [
+        "+ Update(employeeNumber : string, firstName : string, lastName : string, positionId : Guid, hireDate :",
+        false
+       ],
+       [
+        "    DateOnly, identityUserId : Guid?, email : string?, phone : string?) : void",
+        false
+       ],
+       [
+        "+ ChangeStatus(status : EmployeeStatus, today : DateOnly) : void",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 213,
+     "full": true,
+     "x": 4.0,
+     "y": 471.6,
+     "w": 444,
+     "h": 101.80000000000001,
+     "names": [
+      "Organization.API.PositionsController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Get(page : int = 1, pageSize : int = 50, includeInactive : bool = false, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken = default) : Task<ActionResult<PagedResponse<PositionDto>>>",
+        false
+       ],
+       [
+        "+ Create(command : CreatePositionCommand, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<PositionDto>>",
+        false
+       ],
+       [
+        "+ Update(id : Guid, command : UpdatePositionCommand, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<PositionDto>>",
+        false
+       ]
+      ]
+     ]
+    }
+   ],
+   "links": [
+    {
+     "cid": 179,
+     "x": 226.0,
+     "y": 128.4,
+     "end": 168.4,
+     "dash": true,
+     "arrow": 1
+    },
+    {
+     "cid": 235,
+     "x": 226.0,
+     "y": 431.6,
+     "end": 471.6,
+     "dash": true,
+     "arrow": 1
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     142.6,
+     "«use» manages"
+    ],
+    [
+     234.0,
+     445.8,
+     "«uses» assigns positions"
+    ]
+   ],
+   "edges": [
+    179,
+    235
+   ]
+  },
+  {
+   "number": 12,
+   "title": "Бригада и её состав",
+   "width": 452,
+   "height": 462.20000000000005,
+   "nodes": [
+    {
+     "id": 211,
+     "full": true,
+     "x": 4.0,
+     "y": 3,
+     "w": 444,
+     "h": 125.4,
+     "names": [
+      "Organization.API.BrigadesController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Get(page : int = 1, pageSize : int = 50, includeInactive : bool = false, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken = default) : Task<ActionResult<PagedResponse<BrigadeDto>>>",
+        false
+       ],
+       [
+        "+ Create(command : CreateBrigadeCommand, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<BrigadeDto>>",
+        false
+       ],
+       [
+        "+ AddMember(id : Guid, command : AddBrigadeMemberCommand, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken) : Task<ActionResult<BrigadeDto>>",
+        false
+       ],
+       [
+        "+ RemoveMember(id : Guid, employeeId : Guid, leaveDate : DateOnly, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken) : Task<ActionResult<BrigadeDto>>",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 229,
+     "full": true,
+     "x": 4.0,
+     "y": 168.4,
+     "w": 444,
+     "h": 227.8,
+     "names": [
+      "Organization.Domain.Brigade"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ Code : string",
+        false
+       ],
+       [
+        "+ Name : string",
+        false
+       ],
+       [
+        "+ Specialization : string",
+        false
+       ],
+       [
+        "+ Description : string",
+        false
+       ],
+       [
+        "+ ForepersonEmployeeId : Guid?",
+        false
+       ],
+       [
+        "+ IsActive : bool",
+        false
+       ],
+       [
+        "+ Members : ICollection<BrigadeMember>",
+        false
+       ]
+      ],
+      [
+       [
+        "− Brigade()",
+        false
+       ],
+       [
+        "+ Brigade(id : Guid, code : string, name : string, specialization : string, description : string,",
+        false
+       ],
+       [
+        "    forepersonEmployeeId : Guid? = null)",
+        false
+       ],
+       [
+        "+ Update(code : string, name : string, specialization : string, description : string,",
+        false
+       ],
+       [
+        "    forepersonEmployeeId : Guid?) : void",
+        false
+       ],
+       [
+        "+ AddMember(member : BrigadeMember) : void",
+        false
+       ],
+       [
+        "+ RemoveMember(employeeId : Guid, leaveDate : DateOnly) : void",
+        false
+       ],
+       [
+        "+ SetActive(active : bool) : void",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 228,
+     "full": false,
+     "x": 131.25,
+     "y": 436.20000000000005,
+     "w": 189.5,
+     "h": 23,
+     "names": [
+      "Organization.Domain.Employee"
+     ],
+     "header": 23,
+     "blocks": []
+    }
+   ],
+   "links": [
+    {
+     "cid": 180,
+     "x": 226.0,
+     "y": 128.4,
+     "end": 168.4,
+     "dash": true,
+     "arrow": 1
+    },
+    {
+     "cid": 240,
+     "x": 226.0,
+     "y": 396.20000000000005,
+     "end": 436.20000000000005,
+     "dash": false,
+     "arrow": -1
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     142.6,
+     "«use» manages"
+    ],
+    [
+     234.0,
+     410.40000000000003,
+     "has members"
+    ],
+    [
+     215.75,
+     397.20000000000005,
+     "1"
+    ],
+    [
+     206.75,
+     424.20000000000005,
+     "0..*"
+    ]
+   ],
+   "edges": [
+    180,
+    240
+   ]
+  },
+  {
+   "number": 13,
+   "title": "Назначение исполнителя на задачу",
+   "width": 452,
+   "height": 450.40000000000003,
+   "nodes": [
+    {
+     "id": 214,
+     "full": true,
+     "x": 4.0,
+     "y": 3,
+     "w": 444,
+     "h": 113.60000000000001,
+     "names": [
+      "Organization.API.WorkAssignmentsController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Get(page : int = 1, pageSize : int = 50, projectId : Guid? = null, status : AssignmentStatus? = null,",
+        false
+       ],
+       [
+        "    cancellationToken : CancellationToken = default) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<PagedResponse<WorkAssignmentDto>>>",
+        false
+       ],
+       [
+        "+ Create(command : CreateWorkAssignmentCommand, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<WorkAssignmentDto>>",
+        false
+       ],
+       [
+        "+ ChangeStatus(id : Guid, status : AssignmentStatus, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<WorkAssignmentDto>>",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 230,
+     "full": true,
+     "x": 4.0,
+     "y": 156.60000000000002,
+     "w": 444,
+     "h": 227.8,
+     "names": [
+      "Organization.Domain.WorkAssignment"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ EmployeeId : Guid?",
+        false
+       ],
+       [
+        "+ BrigadeId : Guid?",
+        false
+       ],
+       [
+        "+ ProjectId : Guid",
+        false
+       ],
+       [
+        "+ ProjectTaskId : Guid?",
+        false
+       ],
+       [
+        "+ Title : string",
+        false
+       ],
+       [
+        "+ StartDate : DateOnly",
+        false
+       ],
+       [
+        "+ EndDate : DateOnly?",
+        false
+       ],
+       [
+        "+ Status : AssignmentStatus",
+        false
+       ],
+       [
+        "+ Notes : string",
+        false
+       ]
+      ],
+      [
+       [
+        "− WorkAssignment()",
+        false
+       ],
+       [
+        "+ WorkAssignment(id : Guid, employeeId : Guid?, brigadeId : Guid?, projectId : Guid, projectTaskId :",
+        false
+       ],
+       [
+        "    Guid?, title : string, startDate : DateOnly, endDate : DateOnly?, notes : string = \"\")",
+        false
+       ],
+       [
+        "+ Update(employeeId : Guid?, brigadeId : Guid?, title : string, startDate : DateOnly, endDate :",
+        false
+       ],
+       [
+        "    DateOnly?, notes : string) : void",
+        false
+       ],
+       [
+        "+ ChangeStatus(status : AssignmentStatus) : void",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 225,
+     "full": false,
+     "x": 139.0,
+     "y": 424.40000000000003,
+     "w": 174,
+     "h": 23,
+     "names": [
+      "Project.Domain.ProjectTask"
+     ],
+     "header": 23,
+     "blocks": []
+    }
+   ],
+   "links": [
+    {
+     "cid": 181,
+     "x": 226.0,
+     "y": 116.60000000000001,
+     "end": 156.60000000000002,
+     "dash": true,
+     "arrow": 1
+    },
+    {
+     "cid": 170,
+     "x": 226.0,
+     "y": 384.40000000000003,
+     "end": 424.40000000000003,
+     "dash": false,
+     "arrow": 0
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     130.8,
+     "«use» manages"
+    ],
+    [
+     234.0,
+     398.6,
+     "scheduled by"
+    ]
+   ],
+   "edges": [
+    181,
+    170
+   ]
+  },
+  {
+   "number": 14,
+   "title": "Поставщики и заказы",
+   "width": 452,
+   "height": 485.79999999999995,
+   "nodes": [
+    {
+     "id": 216,
+     "full": true,
+     "x": 4.0,
+     "y": 3,
+     "w": 444,
+     "h": 137.2,
+     "names": [
+      "Procurement.API.SuppliersController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Get(page : int = 1, pageSize : int = 50, includeInactive : bool = false, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken = default) : Task<ActionResult<PagedResult<SupplierDto>>>",
+        false
+       ],
+       [
+        "+ GetById(id : Guid, cancellationToken : CancellationToken) : Task<ActionResult<SupplierDto>>",
+        false
+       ],
+       [
+        "+ Create(request : SupplierRequest, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<SupplierDto>>",
+        false
+       ],
+       [
+        "+ Update(id : Guid, request : UpdateSupplierRequest, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<SupplierDto>>",
+        false
+       ],
+       [
+        "+ SetActive(id : Guid, request : SetSupplierActiveRequest, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<IActionResult>",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 231,
+     "full": true,
+     "x": 4.0,
+     "y": 180.2,
+     "w": 444,
+     "h": 239.60000000000002,
+     "names": [
+      "Procurement.Domain.Supplier"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ Code : string",
+        false
+       ],
+       [
+        "+ Name : string",
+        false
+       ],
+       [
+        "+ ContactName : string",
+        false
+       ],
+       [
+        "+ Email : string?",
+        false
+       ],
+       [
+        "+ Phone : string?",
+        false
+       ],
+       [
+        "+ TaxIdentifier : string?",
+        false
+       ],
+       [
+        "+ Address : string",
+        false
+       ],
+       [
+        "+ PaymentTermDays : int",
+        false
+       ],
+       [
+        "+ CurrencyCode : string",
+        false
+       ],
+       [
+        "+ IsActive : bool",
+        false
+       ]
+      ],
+      [
+       [
+        "− Supplier()",
+        false
+       ],
+       [
+        "+ Supplier(id : Guid, code : string, name : string, contactName : string, email : string?, phone : string?,",
+        false
+       ],
+       [
+        "    taxIdentifier : string?, address : string, paymentTermDays : int, currencyCode : string)",
+        false
+       ],
+       [
+        "+ Update(code : string, name : string, contactName : string, email : string?, phone : string?,",
+        false
+       ],
+       [
+        "    taxIdentifier : string?, address : string, paymentTermDays : int, currencyCode : string) : void",
+        false
+       ],
+       [
+        "+ SetActive(active : bool) : void",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 232,
+     "full": false,
+     "x": 117.125,
+     "y": 459.8,
+     "w": 217.75,
+     "h": 23,
+     "names": [
+      "Procurement.Domain.PurchaseOrder"
+     ],
+     "header": 23,
+     "blocks": []
+    }
+   ],
+   "links": [
+    {
+     "cid": 238,
+     "x": 226.0,
+     "y": 140.2,
+     "end": 180.2,
+     "dash": true,
+     "arrow": -1
+    },
+    {
+     "cid": 173,
+     "x": 226.0,
+     "y": 419.8,
+     "end": 459.8,
+     "dash": false,
+     "arrow": 0
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     154.39999999999998,
+     "«uses» manages suppliers"
+    ],
+    [
+     234.0,
+     434.0,
+     "ordered from"
+    ]
+   ],
+   "edges": [
+    238,
+    173
+   ]
+  },
+  {
+   "number": 15,
+   "title": "Оформление заказа и пополнение запаса",
+   "width": 452,
+   "height": 627.4000000000001,
+   "nodes": [
+    {
+     "id": 215,
+     "full": true,
+     "x": 4.0,
+     "y": 3,
+     "w": 444,
+     "h": 196.20000000000002,
+     "names": [
+      "Procurement.API.PurchaseOrdersController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Get(page : int = 1, pageSize : int = 50, status : PurchaseOrderStatus? = null, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken = default) : Task<ActionResult<PagedResult<PurchaseOrderDto>>>",
+        false
+       ],
+       [
+        "+ GetById(id : Guid, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<PurchaseOrderDto>>",
+        false
+       ],
+       [
+        "+ Create(command : CreatePurchaseOrderCommand, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<PurchaseOrderDto>>",
+        false
+       ],
+       [
+        "+ Submit(id : Guid, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<PurchaseOrderDto>>",
+        false
+       ],
+       [
+        "+ Approve(id : Guid, request : ApprovePurchaseOrderRequest, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken) : Task<ActionResult<PurchaseOrderDto>>",
+        false
+       ],
+       [
+        "+ ReceiveLine(id : Guid, lineId : Guid, request : ReceivePurchaseOrderLineRequest,",
+        false
+       ],
+       [
+        "    cancellationToken : CancellationToken) : Task<ActionResult<PurchaseOrderDto>>",
+        false
+       ],
+       [
+        "+ Cancel(id : Guid, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<PurchaseOrderDto>>",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 232,
+     "full": true,
+     "x": 4.0,
+     "y": 239.20000000000002,
+     "w": 444,
+     "h": 322.20000000000005,
+     "names": [
+      "Procurement.Domain.PurchaseOrder"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ OrderNumber : string",
+        false
+       ],
+       [
+        "+ SupplierId : Guid",
+        false
+       ],
+       [
+        "+ ProjectId : Guid?",
+        false
+       ],
+       [
+        "+ OrderDate : DateOnly",
+        false
+       ],
+       [
+        "+ ExpectedDeliveryDate : DateOnly?",
+        false
+       ],
+       [
+        "+ ApprovedDate : DateOnly?",
+        false
+       ],
+       [
+        "+ CompletedDate : DateOnly?",
+        false
+       ],
+       [
+        "+ Status : PurchaseOrderStatus",
+        false
+       ],
+       [
+        "+ Notes : string",
+        false
+       ],
+       [
+        "+ Lines : ICollection<PurchaseOrderLine>",
+        false
+       ],
+       [
+        "+ OrderTotal : decimal",
+        false
+       ],
+       [
+        "+ Supplier : Supplier",
+        false
+       ]
+      ],
+      [
+       [
+        "− PurchaseOrder()",
+        false
+       ],
+       [
+        "+ PurchaseOrder(id : Guid, orderNumber : string, supplierId : Guid, projectId : Guid?, orderDate :",
+        false
+       ],
+       [
+        "    DateOnly, expectedDeliveryDate : DateOnly?, notes : string = \"\")",
+        false
+       ],
+       [
+        "+ Update(orderNumber : string, orderDate : DateOnly, expectedDeliveryDate : DateOnly?, notes :",
+        false
+       ],
+       [
+        "    string) : void",
+        false
+       ],
+       [
+        "+ AddLine(line : PurchaseOrderLine) : void",
+        false
+       ],
+       [
+        "+ RemoveLine(lineId : Guid) : void",
+        false
+       ],
+       [
+        "+ Submit() : void",
+        false
+       ],
+       [
+        "+ Approve(approvalDate : DateOnly) : void",
+        false
+       ],
+       [
+        "+ ReceiveLine(lineId : Guid, quantity : decimal, receivedDate : DateOnly) : PurchaseOrderLine",
+        false
+       ],
+       [
+        "+ Cancel() : void",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 233,
+     "full": false,
+     "x": 130.625,
+     "y": 601.4000000000001,
+     "w": 190.75,
+     "h": 23,
+     "names": [
+      "Procurement.Domain.StockItem"
+     ],
+     "header": 23,
+     "blocks": []
+    }
+   ],
+   "links": [
+    {
+     "cid": 182,
+     "x": 226.0,
+     "y": 199.20000000000002,
+     "end": 239.20000000000002,
+     "dash": true,
+     "arrow": 1
+    },
+    {
+     "cid": 175,
+     "x": 226.0,
+     "y": 561.4000000000001,
+     "end": 601.4000000000001,
+     "dash": false,
+     "arrow": 0
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     213.4,
+     "«use» manages"
+    ],
+    [
+     234.0,
+     575.6000000000001,
+     "replenishes"
+    ]
+   ],
+   "edges": [
+    182,
+    175
+   ]
+  },
+  {
+   "number": 16,
+   "title": "Складские позиции и движения запасов",
+   "width": 452,
+   "height": 643.4000000000001,
+   "nodes": [
+    {
+     "id": 218,
+     "full": true,
+     "x": 4.0,
+     "y": 3,
+     "w": 444,
+     "h": 160.8,
+     "names": [
+      "Procurement.API.StockItemsController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ GetMovements(id : Guid, page : int = 1, pageSize : int = 50, cancellationToken : CancellationToken",
+        false
+       ],
+       [
+        "    = default) : Task<ActionResult<PagedResult<StockMovementDto>>>",
+        false
+       ],
+       [
+        "+ Get(page : int = 1, pageSize : int = 50, belowReorderLevel : bool = false, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken = default) : Task<ActionResult<PagedResult<StockItemDto>>>",
+        false
+       ],
+       [
+        "+ GetById(id : Guid, cancellationToken : CancellationToken) : Task<ActionResult<StockItemDto>>",
+        false
+       ],
+       [
+        "+ Create(request : CreateStockItemRequest, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<StockItemDto>>",
+        false
+       ],
+       [
+        "+ Update(id : Guid, request : UpdateStockItemRequest, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<StockItemDto>>",
+        false
+       ],
+       [
+        "+ RecordMovement(id : Guid, request : RecordStockMovementRequest, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken) : Task<ActionResult<StockMovementDto>>",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 233,
+     "full": true,
+     "x": 4.0,
+     "y": 203.8,
+     "w": 444,
+     "h": 227.8,
+     "names": [
+      "Procurement.Domain.StockItem"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ CatalogItemId : Guid?",
+        false
+       ],
+       [
+        "+ Sku : string",
+        false
+       ],
+       [
+        "+ Description : string",
+        false
+       ],
+       [
+        "+ UnitSymbol : string",
+        false
+       ],
+       [
+        "+ StorageLocation : string",
+        false
+       ],
+       [
+        "+ QuantityOnHand : decimal",
+        false
+       ],
+       [
+        "+ ReorderLevel : decimal",
+        false
+       ],
+       [
+        "+ AvailableQuantity : decimal",
+        false
+       ],
+       [
+        "+ IsBelowReorderLevel : bool",
+        false
+       ]
+      ],
+      [
+       [
+        "− StockItem()",
+        false
+       ],
+       [
+        "+ StockItem(id : Guid, catalogItemId : Guid?, sku : string, description : string, unitSymbol : string,",
+        false
+       ],
+       [
+        "    storageLocation : string, reorderLevel : decimal)",
+        false
+       ],
+       [
+        "+ Update(sku : string, description : string, unitSymbol : string, storageLocation : string, reorderLevel :",
+        false
+       ],
+       [
+        "    decimal) : void",
+        false
+       ],
+       [
+        "+ ApplyMovement(signedQuantity : decimal) : void",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 234,
+     "full": true,
+     "x": 4.0,
+     "y": 471.6,
+     "w": 444,
+     "h": 168.8,
+     "names": [
+      "Procurement.Domain.StockMovement"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Id : Guid",
+        false
+       ],
+       [
+        "+ StockItemId : Guid",
+        false
+       ],
+       [
+        "+ MovementType : StockMovementType",
+        false
+       ],
+       [
+        "+ Quantity : decimal",
+        false
+       ],
+       [
+        "+ SourceDocument : string",
+        false
+       ],
+       [
+        "+ ProjectId : Guid?",
+        false
+       ],
+       [
+        "+ Notes : string",
+        false
+       ],
+       [
+        "+ StockItem : StockItem",
+        false
+       ]
+      ],
+      [
+       [
+        "− StockMovement()",
+        false
+       ],
+       [
+        "+ StockMovement(id : Guid, stockItemId : Guid, movementType : StockMovementType, quantity :",
+        false
+       ],
+       [
+        "    decimal, sourceDocument : string, projectId : Guid? = null, notes : string? = null)",
+        false
+       ]
+      ]
+     ]
+    }
+   ],
+   "links": [
+    {
+     "cid": 183,
+     "x": 226.0,
+     "y": 163.8,
+     "end": 203.8,
+     "dash": true,
+     "arrow": 1
+    },
+    {
+     "cid": 176,
+     "x": 226.0,
+     "y": 431.6,
+     "end": 471.6,
+     "dash": false,
+     "arrow": 0
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     178.0,
+     "«use» manages"
+    ],
+    [
+     234.0,
+     445.8,
+     "records"
+    ]
+   ],
+   "edges": [
+    183,
+    176
+   ]
+  },
+  {
+   "number": 17,
+   "title": "Материалы и единицы измерения в складском учёте",
+   "width": 452,
+   "height": 371.6,
+   "nodes": [
+    {
+     "id": 207,
+     "full": true,
+     "x": 4.0,
+     "y": 3,
+     "w": 444,
+     "h": 125.4,
+     "names": [
+      "Catalog.API.MaterialsController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Get(page : int = 1, pageSize : int = 50, cancellationToken : CancellationToken = default) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<PagedResponse<MaterialDto>>>",
+        false
+       ],
+       [
+        "+ GetById(id : Guid, cancellationToken : CancellationToken) : Task<ActionResult<MaterialDto>>",
+        false
+       ],
+       [
+        "+ Create(command : CreateMaterialCommand, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<MaterialDto>>",
+        false
+       ],
+       [
+        "+ Update(id : Guid, command : UpdateMaterialCommand, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<MaterialDto>>",
+        false
+       ],
+       [
+        "+ Delete(id : Guid, cancellationToken : CancellationToken) : Task<IActionResult>",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 233,
+     "full": false,
+     "x": 130.625,
+     "y": 168.4,
+     "w": 190.75,
+     "h": 23,
+     "names": [
+      "Procurement.Domain.StockItem"
+     ],
+     "header": 23,
+     "blocks": []
+    },
+    {
+     "id": 208,
+     "full": true,
+     "x": 4.0,
+     "y": 231.4,
+     "w": 444,
+     "h": 137.2,
+     "names": [
+      "Catalog.API.MeasurementUnitsController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Get(page : int = 1, pageSize : int = 50, cancellationToken : CancellationToken = default) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<PagedResponse<MeasurementUnitDto>>>",
+        false
+       ],
+       [
+        "+ GetById(id : Guid, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<MeasurementUnitDto>>",
+        false
+       ],
+       [
+        "+ Create(command : CreateMeasurementUnitCommand, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<MeasurementUnitDto>>",
+        false
+       ],
+       [
+        "+ Update(id : Guid, command : UpdateMeasurementUnitCommand, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken) : Task<ActionResult<MeasurementUnitDto>>",
+        false
+       ],
+       [
+        "+ Delete(id : Guid, cancellationToken : CancellationToken) : Task<IActionResult>",
+        false
+       ]
+      ]
+     ]
+    }
+   ],
+   "links": [
+    {
+     "cid": 232,
+     "x": 226.0,
+     "y": 128.4,
+     "end": 168.4,
+     "dash": true,
+     "arrow": -1
+    },
+    {
+     "cid": 233,
+     "x": 226.0,
+     "y": 191.4,
+     "end": 231.4,
+     "dash": true,
+     "arrow": 1
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     142.6,
+     "«uses» provides material metadata"
+    ],
+    [
+     234.0,
+     205.6,
+     "«uses» provides measurement units"
+    ]
+   ],
+   "edges": [
+    232,
+    233
+   ]
+  },
+  {
+   "number": 18,
+   "title": "Приёмка поставки и регистрация движения",
+   "width": 452,
+   "height": 269.2,
+   "nodes": [
+    {
+     "id": 232,
+     "full": false,
+     "x": 117.125,
+     "y": 3,
+     "w": 217.75,
+     "h": 23,
+     "names": [
+      "Procurement.Domain.PurchaseOrder"
+     ],
+     "header": 23,
+     "blocks": []
+    },
+    {
+     "id": 217,
+     "full": true,
+     "x": 4.0,
+     "y": 66,
+     "w": 444,
+     "h": 137.2,
+     "names": [
+      "Procurement.API.SupplierDeliveriesController"
+     ],
+     "header": 23,
+     "blocks": [
+      [
+       [
+        "+ Get(page : int = 1, pageSize : int = 50, purchaseOrderId : Guid? = null, status : DeliveryStatus? =",
+        false
+       ],
+       [
+        "    null, cancellationToken : CancellationToken = default) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<PagedResult<SupplierDeliveryDto>>>",
+        false
+       ],
+       [
+        "+ GetById(id : Guid, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<SupplierDeliveryDto>>",
+        false
+       ],
+       [
+        "+ Create(request : CreateSupplierDeliveryRequest, cancellationToken : CancellationToken) :",
+        false
+       ],
+       [
+        "    Task<ActionResult<SupplierDeliveryDto>>",
+        false
+       ],
+       [
+        "+ ChangeStatus(id : Guid, request : ChangeSupplierDeliveryStatusRequest, cancellationToken :",
+        false
+       ],
+       [
+        "    CancellationToken) : Task<ActionResult<SupplierDeliveryDto>>",
+        false
+       ]
+      ]
+     ]
+    },
+    {
+     "id": 234,
+     "full": false,
+     "x": 114.6875,
+     "y": 243.2,
+     "w": 222.625,
+     "h": 23,
+     "names": [
+      "Procurement.Domain.StockMovement"
+     ],
+     "header": 23,
+     "blocks": []
+    }
+   ],
+   "links": [
+    {
+     "cid": 236,
+     "x": 226.0,
+     "y": 26,
+     "end": 66,
+     "dash": true,
+     "arrow": 1
+    },
+    {
+     "cid": 237,
+     "x": 226.0,
+     "y": 203.2,
+     "end": 243.2,
+     "dash": true,
+     "arrow": -1
+    }
+   ],
+   "labels": [
+    [
+     234.0,
+     40.2,
+     "«uses» receives against order"
+    ],
+    [
+     234.0,
+     217.39999999999998,
+     "«uses» records stock receipt"
+    ]
+   ],
+   "edges": [
+    236,
+    237
+   ]
+  },
+  {
+   "number": 19,
+   "title": "Связи проекта с исполнителями и снабжением",
+   "width": 452,
+   "height": 218,
+   "nodes": [
+    {
+     "id": 228,
+     "full": false,
+     "x": 4.0,
+     "y": 3,
+     "w": 211.0,
+     "h": 23,
+     "names": [
+      "Organization.Domain.Employee"
+     ],
+     "header": 23,
+     "blocks": []
+    },
+    {
+     "id": 229,
+     "full": false,
+     "x": 237.0,
+     "y": 3,
+     "w": 211.0,
+     "h": 23,
+     "names": [
+      "Organization.Domain.Brigade"
+     ],
+     "header": 23,
+     "blocks": []
+    },
+    {
+     "id": 230,
+     "full": false,
+     "x": 70.0,
+     "y": 66,
+     "w": 312,
+     "h": 23,
+     "names": [
+      "Organization.Domain.WorkAssignment"
+     ],
+     "header": 23,
+     "blocks": []
+    },
+    {
+     "id": 223,
+     "full": false,
+     "x": 70.0,
+     "y": 129,
+     "w": 312,
+     "h": 23,
+     "names": [
+      "Project.Domain.LandscapeProject"
+     ],
+     "header": 23,
+     "blocks": []
+    },
+    {
+     "id": 232,
+     "full": false,
+     "x": 4.0,
+     "y": 192,
+     "w": 211.0,
+     "h": 23,
+     "names": [
+      "Procurement.Domain.PurchaseOrder"
+     ],
+     "header": 23,
+     "blocks": []
+    },
+    {
+     "id": 234,
+     "full": false,
+     "x": 237.0,
+     "y": 192,
+     "w": 211.0,
+     "h": 23,
+     "names": [
+      "Procurement.Domain.StockMovement"
+     ],
+     "header": 23,
+     "blocks": []
+    }
+   ],
+   "links": [
+    {
+     "cid": 171,
+     "x": 109.5,
+     "y": 26,
+     "end": 66,
+     "dash": false,
+     "arrow": 0
+    },
+    {
+     "cid": 172,
+     "x": 342.5,
+     "y": 26,
+     "end": 66,
+     "dash": false,
+     "arrow": 0
+    },
+    {
+     "cid": 241,
+     "x": 226.0,
+     "y": 89,
+     "end": 129,
+     "dash": false,
+     "arrow": -1
+    },
+    {
+     "cid": 174,
+     "x": 109.5,
+     "y": 152,
+     "end": 192,
+     "dash": false,
+     "arrow": 0
+    },
+    {
+     "cid": 242,
+     "x": 342.5,
+     "y": 152,
+     "end": 192,
+     "dash": false,
+     "arrow": 1
+    }
+   ],
+   "labels": [
+    [
+     117.5,
+     40.2,
+     "receives"
+    ],
+    [
+     350.5,
+     40.2,
+     "receives"
+    ],
+    [
+     234.0,
+     103.2,
+     "for project"
+    ],
+    [
+     206.75,
+     90,
+     "0..*"
+    ],
+    [
+     215.75,
+     117,
+     "1"
+    ],
+    [
+     117.5,
+     166.2,
+     "supplies project"
+    ],
+    [
+     350.5,
+     166.2,
+     "allocated to project"
+    ],
+    [
+     321.75,
+     153,
+     "0..1"
+    ],
+    [
+     323.25,
+     180,
+     "0..*"
+    ]
+   ],
+   "edges": [
+    171,
+    172,
+    241,
+    174,
+    242
+   ]
+  }
+ ],
+ "changes": [
+  {
+   "id": 206,
+   "old": "{47C1BF6B-4126-433e-922B-FB18D7408009}",
+   "name": "GetMyProfile",
+   "type": "Task<ActionResult<AccountProfileDto>>",
+   "params": [
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "old": "{ACC386E3-1966-4d4e-8FB3-97A0B5CF65A8}",
+   "name": "UpdateMyProfile",
+   "type": "Task<ActionResult<AccountProfileDto>>",
+   "params": [
+    {
+     "name": "request",
+     "type": "UpdateAccountProfileRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "old": "{8D97E3EF-714E-4316-A776-B9A38DF73B8E}",
+   "name": "GetMyPreferences",
+   "type": "Task<ActionResult<AccountPreferenceDto>>",
+   "params": [
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "old": "{772920B1-3443-4c85-B5CC-DE8D2C867456}",
+   "name": "UpdateMyPreferences",
+   "type": "Task<ActionResult<AccountPreferenceDto>>",
+   "params": [
+    {
+     "name": "request",
+     "type": "UpdateAccountPreferenceRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "old": "{1C35EE36-78BF-4364-852E-F5C37BBBF4D9}",
+   "name": "GetMyAddresses",
+   "type": "Task<ActionResult<IReadOnlyList<AccountAddressDto>>>",
+   "params": [
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "old": "{25A45F5E-9F61-48e7-9EEE-5C367526F1E2}",
+   "name": "CreateAddress",
+   "type": "Task<ActionResult<AccountAddressDto>>",
+   "params": [
+    {
+     "name": "request",
+     "type": "AccountAddressRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "old": "{BE057071-E449-4949-A7C1-4B1751BC22E2}",
+   "name": "UpdateAddress",
+   "type": "Task<ActionResult<AccountAddressDto>>",
+   "params": [
+    {
+     "name": "addressId",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "request",
+     "type": "AccountAddressRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "old": "{DFC755AC-8C47-41b7-8033-0D4BCEA5155A}",
+   "name": "DeleteAddress",
+   "type": "Task<IActionResult>",
+   "params": [
+    {
+     "name": "addressId",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 207,
+   "old": "{30702EBD-7F97-4f30-912D-E055985CE70D}",
+   "name": "Get",
+   "type": "Task<ActionResult<PagedResponse<MaterialDto>>>",
+   "params": [
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  },
+  {
+   "id": 207,
+   "old": "{A95D1EED-4330-42b1-89B3-943D73D2E8F5}",
+   "name": "GetById",
+   "type": "Task<ActionResult<MaterialDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 207,
+   "old": "{89F93C11-DBF6-4682-AF3B-CA945A9A8CDA}",
+   "name": "Create",
+   "type": "Task<ActionResult<MaterialDto>>",
+   "params": [
+    {
+     "name": "command",
+     "type": "CreateMaterialCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 207,
+   "old": "{CFB3688C-2452-4b31-80CA-85BDAA7EEB7F}",
+   "name": "Update",
+   "type": "Task<ActionResult<MaterialDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "command",
+     "type": "UpdateMaterialCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 207,
+   "old": "{E6C9F3FB-41F4-40ed-8C7E-AEE513C89CEA}",
+   "name": "Delete",
+   "type": "Task<IActionResult>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 208,
+   "old": "{428BC70F-41CB-47d9-BB28-6FF62A6F114F}",
+   "name": "Get",
+   "type": "Task<ActionResult<PagedResponse<MeasurementUnitDto>>>",
+   "params": [
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  },
+  {
+   "id": 208,
+   "old": "{F65675DC-BA5D-45fc-829A-57A713E1DBE1}",
+   "name": "GetById",
+   "type": "Task<ActionResult<MeasurementUnitDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 208,
+   "old": "{0055722A-72C5-4d63-B762-5907D251989C}",
+   "name": "Create",
+   "type": "Task<ActionResult<MeasurementUnitDto>>",
+   "params": [
+    {
+     "name": "command",
+     "type": "CreateMeasurementUnitCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 208,
+   "old": "{12D0B382-AC1F-4d4f-8B4F-A928E8AA0E7D}",
+   "name": "Update",
+   "type": "Task<ActionResult<MeasurementUnitDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "command",
+     "type": "UpdateMeasurementUnitCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 208,
+   "old": "{6FEACF8A-2C23-4116-B102-1BA4497A86C8}",
+   "name": "Delete",
+   "type": "Task<IActionResult>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 209,
+   "old": "{E5BE0EC5-575C-4a7f-91AC-C02BADE8FDE4}",
+   "name": "Login",
+   "type": "Task<ActionResult<AuthResponse>>",
+   "params": [
+    {
+     "name": "command",
+     "type": "LoginCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 209,
+   "old": "{583ED267-B735-4f01-AA7B-1AA6344DDD9D}",
+   "name": "ChangePassword",
+   "type": "Task<ActionResult<IdentityUserDto>>",
+   "params": [
+    {
+     "name": "command",
+     "type": "ChangePasswordCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 209,
+   "old": "{AA0EC050-4220-4a8b-85B5-46883BF6F063}",
+   "name": "Me",
+   "type": "Task<ActionResult<IdentityUserDto>>",
+   "params": [
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 210,
+   "old": "{EAE3BE85-6A72-4eef-A14A-48D380FE8760}",
+   "name": "Get",
+   "type": "Task<ActionResult<PagedResponse<IdentityUserDto>>>",
+   "params": [
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  },
+  {
+   "id": 210,
+   "old": "{7DCFD9D8-3AAA-47c5-ABED-F3D81F1D7803}",
+   "name": "GetById",
+   "type": "Task<ActionResult<IdentityUserDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 210,
+   "old": "{747A9759-811E-44f1-9B23-00B6AB5E0D0F}",
+   "name": "Create",
+   "type": "Task<ActionResult<IdentityUserDto>>",
+   "params": [
+    {
+     "name": "command",
+     "type": "CreateUserCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 211,
+   "old": "{79D70EBA-F6C4-4474-806A-B73100F6E25A}",
+   "name": "Get",
+   "type": "Task<ActionResult<PagedResponse<BrigadeDto>>>",
+   "params": [
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "includeInactive",
+     "type": "bool",
+     "default": "false"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  },
+  {
+   "id": 211,
+   "old": "{955A81F6-D1C1-4021-A0D5-11C9C0513BB4}",
+   "name": "Create",
+   "type": "Task<ActionResult<BrigadeDto>>",
+   "params": [
+    {
+     "name": "command",
+     "type": "CreateBrigadeCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 211,
+   "old": "{CB6512B1-DD2D-415d-9065-A06D369C03C7}",
+   "name": "AddMember",
+   "type": "Task<ActionResult<BrigadeDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "command",
+     "type": "AddBrigadeMemberCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 211,
+   "old": "{28769DD2-CBA6-4216-B761-AC0A7D66E1A2}",
+   "name": "RemoveMember",
+   "type": "Task<ActionResult<BrigadeDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "employeeId",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "leaveDate",
+     "type": "DateOnly",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "old": "{CAC063B8-1232-47ab-8267-1AADD66D23F2}",
+   "name": "Get",
+   "type": "Task<ActionResult<PagedResponse<EmployeeDto>>>",
+   "params": [
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "status",
+     "type": "EmployeeStatus?",
+     "default": "null"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "old": "{FB678197-CBA7-4994-9BDB-81D378CB2D11}",
+   "name": "Create",
+   "type": "Task<ActionResult<EmployeeDto>>",
+   "params": [
+    {
+     "name": "command",
+     "type": "CreateEmployeeCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "old": "{5BE8A2DC-1353-4343-9E8B-8D1641A44C8B}",
+   "name": "Update",
+   "type": "Task<ActionResult<EmployeeDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "command",
+     "type": "UpdateEmployeeCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "old": "{4B951CB1-1E0C-4437-A9D6-6FCB15BBA130}",
+   "name": "ChangeStatus",
+   "type": "Task<ActionResult<EmployeeDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "status",
+     "type": "EmployeeStatus",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 213,
+   "old": "{E791FDA4-1542-4ad2-BB95-338FD9C42AE8}",
+   "name": "Get",
+   "type": "Task<ActionResult<PagedResponse<PositionDto>>>",
+   "params": [
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "includeInactive",
+     "type": "bool",
+     "default": "false"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  },
+  {
+   "id": 213,
+   "old": "{312CF536-F8EC-4368-AC83-54A7B3539451}",
+   "name": "Create",
+   "type": "Task<ActionResult<PositionDto>>",
+   "params": [
+    {
+     "name": "command",
+     "type": "CreatePositionCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 213,
+   "old": "{14D5E3D4-D09A-4d2f-BB2C-5778D58A553B}",
+   "name": "Update",
+   "type": "Task<ActionResult<PositionDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "command",
+     "type": "UpdatePositionCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 214,
+   "old": "{D70C7241-5F3A-4ca2-8778-D385B844329D}",
+   "name": "Get",
+   "type": "Task<ActionResult<PagedResponse<WorkAssignmentDto>>>",
+   "params": [
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "projectId",
+     "type": "Guid?",
+     "default": "null"
+    },
+    {
+     "name": "status",
+     "type": "AssignmentStatus?",
+     "default": "null"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  },
+  {
+   "id": 214,
+   "old": "{54D53375-7E77-40ee-BF2E-79C30C05AC9C}",
+   "name": "Create",
+   "type": "Task<ActionResult<WorkAssignmentDto>>",
+   "params": [
+    {
+     "name": "command",
+     "type": "CreateWorkAssignmentCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 214,
+   "old": "{08A35FB4-2FE6-4832-914E-9F159DF1A7C8}",
+   "name": "ChangeStatus",
+   "type": "Task<ActionResult<WorkAssignmentDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "status",
+     "type": "AssignmentStatus",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 215,
+   "old": "{FD033228-4813-484f-A4A5-6D1A2E0614DF}",
+   "name": "Get",
+   "type": "Task<ActionResult<PagedResult<PurchaseOrderDto>>>",
+   "params": [
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "status",
+     "type": "PurchaseOrderStatus?",
+     "default": "null"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  },
+  {
+   "id": 215,
+   "old": "{5D749D8D-57BD-47ba-96C0-F17ED904583A}",
+   "name": "GetById",
+   "type": "Task<ActionResult<PurchaseOrderDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 215,
+   "old": "{24640510-8AD7-4a3a-BD03-E65C6A2A3AD3}",
+   "name": "Create",
+   "type": "Task<ActionResult<PurchaseOrderDto>>",
+   "params": [
+    {
+     "name": "command",
+     "type": "CreatePurchaseOrderCommand",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 215,
+   "old": "{4DD2813B-663A-4d48-9E40-1F961F953E4B}",
+   "name": "Submit",
+   "type": "Task<ActionResult<PurchaseOrderDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 215,
+   "old": "{A671E550-B4B6-4185-BE3C-7C9C0ED8F07E}",
+   "name": "Approve",
+   "type": "Task<ActionResult<PurchaseOrderDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "request",
+     "type": "ApprovePurchaseOrderRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 215,
+   "old": "{8D0D6CB3-8086-4712-BA68-DA99A1874D55}",
+   "name": "ReceiveLine",
+   "type": "Task<ActionResult<PurchaseOrderDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "lineId",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "request",
+     "type": "ReceivePurchaseOrderLineRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 215,
+   "old": "{8C23BB6D-73DC-4152-9D3D-D80309551C0E}",
+   "name": "Cancel",
+   "type": "Task<ActionResult<PurchaseOrderDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 216,
+   "old": "{C6F7CAEF-64E9-4159-8D25-814E2E3803C4}",
+   "name": "Get",
+   "type": "Task<ActionResult<PagedResult<SupplierDto>>>",
+   "params": [
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "includeInactive",
+     "type": "bool",
+     "default": "false"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  },
+  {
+   "id": 216,
+   "old": "{27944931-1980-4b08-AEA2-7FD529002771}",
+   "name": "GetById",
+   "type": "Task<ActionResult<SupplierDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 216,
+   "old": "{23D3E4F4-B717-4ba2-8CEC-BC27418D049A}",
+   "name": "Create",
+   "type": "Task<ActionResult<SupplierDto>>",
+   "params": [
+    {
+     "name": "request",
+     "type": "SupplierRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 216,
+   "old": "{D0C1F129-7E59-47f3-8ECC-0D80B3F811D4}",
+   "name": "Update",
+   "type": "Task<ActionResult<SupplierDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "request",
+     "type": "UpdateSupplierRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 216,
+   "old": "{00CD1DAB-1FFF-4e66-AD63-EA70FB65B79F}",
+   "name": "SetActive",
+   "type": "Task<IActionResult>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "request",
+     "type": "SetSupplierActiveRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 217,
+   "old": "{97220F6A-DE37-4404-A27B-28A309E72AD7}",
+   "name": "Get",
+   "type": "Task<ActionResult<PagedResult<SupplierDeliveryDto>>>",
+   "params": [
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "purchaseOrderId",
+     "type": "Guid?",
+     "default": "null"
+    },
+    {
+     "name": "status",
+     "type": "DeliveryStatus?",
+     "default": "null"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  },
+  {
+   "id": 217,
+   "old": "{4795F666-A5E4-45da-A26D-CBA3AE32DB85}",
+   "name": "GetById",
+   "type": "Task<ActionResult<SupplierDeliveryDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 217,
+   "old": "{CAB83739-EDBC-4db1-87EA-25D44923A586}",
+   "name": "Create",
+   "type": "Task<ActionResult<SupplierDeliveryDto>>",
+   "params": [
+    {
+     "name": "request",
+     "type": "CreateSupplierDeliveryRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 217,
+   "old": "{9E741DC8-DEF6-40b8-9E98-B84EA709D6DC}",
+   "name": "ChangeStatus",
+   "type": "Task<ActionResult<SupplierDeliveryDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "request",
+     "type": "ChangeSupplierDeliveryStatusRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "old": "{1D84FD7D-BDF4-428c-863B-2CD8D2E3CA3E}",
+   "name": "GetMovements",
+   "type": "Task<ActionResult<PagedResult<StockMovementDto>>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "old": "{87D21ADC-FB07-4b06-9579-B4A69C7D6FAE}",
+   "name": "Get",
+   "type": "Task<ActionResult<PagedResult<StockItemDto>>>",
+   "params": [
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "belowReorderLevel",
+     "type": "bool",
+     "default": "false"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "old": "{00BDDA07-2B3D-47f7-8774-48469E0181D4}",
+   "name": "GetById",
+   "type": "Task<ActionResult<StockItemDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "old": "{79E2DC71-61A0-4888-8F2B-F3C6B43E7878}",
+   "name": "Create",
+   "type": "Task<ActionResult<StockItemDto>>",
+   "params": [
+    {
+     "name": "request",
+     "type": "CreateStockItemRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "old": "{6BE65BD9-FB39-4b2e-A169-2A1AA2BCAEAC}",
+   "name": "Update",
+   "type": "Task<ActionResult<StockItemDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "request",
+     "type": "UpdateStockItemRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "old": "{BA436372-217F-41e8-ADB6-DA3B149FA188}",
+   "name": "RecordMovement",
+   "type": "Task<ActionResult<StockMovementDto>>",
+   "params": [
+    {
+     "name": "id",
+     "type": "Guid",
+     "default": ""
+    },
+    {
+     "name": "request",
+     "type": "RecordStockMovementRequest",
+     "default": ""
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": ""
+    }
+   ]
+  },
+  {
+   "id": 219,
+   "old": "{556B1ABB-2010-4f28-8189-14106046A140}",
+   "name": "Get",
+   "type": "Task<ActionResult<PagedResponse<ClientDto>>>",
+   "params": [
+    {
+     "name": "page",
+     "type": "int",
+     "default": "1"
+    },
+    {
+     "name": "pageSize",
+     "type": "int",
+     "default": "50"
+    },
+    {
+     "name": "includeArchived",
+     "type": "bool",
+     "default": "false"
+    },
+    {
+     "name": "cancellationToken",
+     "type": "CancellationToken",
+     "default": "default"
+    }
+   ]
+  }
+ ],
+ "sources": [
+  [
+   206,
+   "{4877541E-3D9A-4cd8-9AEC-85868DB00611}",
+   "Account.API.AccountsController",
+   "src/Services/Account/Account.API/Controllers/AccountsController.cs"
+  ],
+  [
+   207,
+   "{240DB25C-938B-49e1-9881-11B420C5AFDF}",
+   "Catalog.API.MaterialsController",
+   "src/Services/Catalog/Catalog.API/Controllers/MaterialsController.cs"
+  ],
+  [
+   208,
+   "{21CB77DC-3650-451c-A680-83D4505401DB}",
+   "Catalog.API.MeasurementUnitsController",
+   "src/Services/Catalog/Catalog.API/Controllers/MeasurementUnitsController.cs"
+  ],
+  [
+   209,
+   "{EC3F75DB-925B-4f4b-8A12-A4878CA11194}",
+   "Identity.API.AuthController",
+   "src/Services/Identity/Identity.API/Controllers/AuthController.cs"
+  ],
+  [
+   210,
+   "{56F3F887-EBB2-4362-BE11-DA30397DCBB5}",
+   "Identity.API.UsersController",
+   "src/Services/Identity/Identity.API/Controllers/UsersController.cs"
+  ],
+  [
+   211,
+   "{3E605110-EBA2-48ca-835A-E03BE7A44945}",
+   "Organization.API.BrigadesController",
+   "src/Services/Organization/Organization.API/Controllers/BrigadesController.cs"
+  ],
+  [
+   212,
+   "{DCC020B7-A306-417b-8BBC-7B218F141DF1}",
+   "Organization.API.EmployeesController",
+   "src/Services/Organization/Organization.API/Controllers/EmployeesController.cs"
+  ],
+  [
+   213,
+   "{D6FCA487-935D-4d20-B4D9-6BA05B98746D}",
+   "Organization.API.PositionsController",
+   "src/Services/Organization/Organization.API/Controllers/PositionsController.cs"
+  ],
+  [
+   214,
+   "{A191B3B7-CE9E-44e0-8498-FAC17C71DF22}",
+   "Organization.API.WorkAssignmentsController",
+   "src/Services/Organization/Organization.API/Controllers/WorkAssignmentsController.cs"
+  ],
+  [
+   215,
+   "{8CE42912-0A00-494f-9A7C-AC86454C00EE}",
+   "Procurement.API.PurchaseOrdersController",
+   "src/Services/Procurement/Procurement.API/Controllers/PurchaseOrdersController.cs"
+  ],
+  [
+   216,
+   "{ED16F689-A28A-46ca-8F64-26F5183C118E}",
+   "Procurement.API.SuppliersController",
+   "src/Services/Procurement/Procurement.API/Controllers/SuppliersController.cs"
+  ],
+  [
+   217,
+   "{EB1F9CAC-0449-4ae6-AAC1-FD9CAF9323B0}",
+   "Procurement.API.SupplierDeliveriesController",
+   "src/Services/Procurement/Procurement.API/Controllers/SupplierDeliveriesController.cs"
+  ],
+  [
+   218,
+   "{2337C378-E960-421e-85D1-777501F832D7}",
+   "Procurement.API.StockItemsController",
+   "src/Services/Procurement/Procurement.API/Controllers/StockItemsController.cs"
+  ],
+  [
+   219,
+   "{927E0C22-99B1-4a07-8033-79040B4DDB6C}",
+   "Project.API.ClientsController",
+   "src/Services/Project/Project.API/Controllers/ClientsController.cs"
+  ],
+  [
+   221,
+   "{FB35B39A-E6DD-463a-BC51-1866B7509FEB}",
+   "Project.Domain.Client",
+   "src/Services/Project/Project.Domain/Entities/Client.cs"
+  ],
+  [
+   222,
+   "{65DF720A-390E-428d-8CCC-C96E56E07F70}",
+   "Project.Domain.LandPlot",
+   "src/Services/Project/Project.Domain/Entities/LandPlot.cs"
+  ],
+  [
+   223,
+   "{117F580F-B8BF-4869-9B3C-6152E0D55A01}",
+   "Project.Domain.LandscapeProject",
+   "src/Services/Project/Project.Domain/Entities/LandscapeProject.cs"
+  ],
+  [
+   224,
+   "{329CF9DD-F960-43b3-AE5B-AC5C260F719B}",
+   "Project.Domain.ProjectStage",
+   "src/Services/Project/Project.Domain/Entities/ProjectStage.cs"
+  ],
+  [
+   225,
+   "{E246F78E-FB40-469a-B406-AD71DA033FA6}",
+   "Project.Domain.ProjectTask",
+   "src/Services/Project/Project.Domain/Entities/ProjectTask.cs"
+  ],
+  [
+   226,
+   "{EBF7F73A-BF2A-45d8-801E-32C908310455}",
+   "Project.Domain.Estimate",
+   "src/Services/Project/Project.Domain/Entities/Estimate.cs"
+  ],
+  [
+   227,
+   "{C78DE493-D4D6-4df8-A25D-1FE84E9EA8B6}",
+   "Project.Domain.EstimateLineItem",
+   "src/Services/Project/Project.Domain/Entities/EstimateLineItem.cs"
+  ],
+  [
+   228,
+   "{A3EF3187-0CFC-4344-91EE-2CA863A9CDBA}",
+   "Organization.Domain.Employee",
+   "src/Services/Organization/Organization.Domain/Entities/Employee.cs"
+  ],
+  [
+   229,
+   "{960BB5B8-BD92-46fa-9455-8CC25A690B69}",
+   "Organization.Domain.Brigade",
+   "src/Services/Organization/Organization.Domain/Entities/Brigade.cs"
+  ],
+  [
+   230,
+   "{C540D4D7-D724-4cfa-B6B3-F12ADC43AF75}",
+   "Organization.Domain.WorkAssignment",
+   "src/Services/Organization/Organization.Domain/Entities/WorkAssignment.cs"
+  ],
+  [
+   231,
+   "{646A804C-657C-4451-B516-102FD75DE182}",
+   "Procurement.Domain.Supplier",
+   "src/Services/Procurement/Procurement.Domain/Entities/Supplier.cs"
+  ],
+  [
+   232,
+   "{512F7314-F4C6-4bd4-B308-515CE2548597}",
+   "Procurement.Domain.PurchaseOrder",
+   "src/Services/Procurement/Procurement.Domain/Entities/PurchaseOrder.cs"
+  ],
+  [
+   233,
+   "{BC5EFE21-5FDC-4e4c-B854-FE39EC1A6771}",
+   "Procurement.Domain.StockItem",
+   "src/Services/Procurement/Procurement.Domain/Entities/StockItem.cs"
+  ],
+  [
+   234,
+   "{302928C1-1388-411f-9BED-C69442503AA4}",
+   "Procurement.Domain.StockMovement",
+   "src/Services/Procurement/Procurement.Domain/Entities/StockMovement.cs"
+  ],
+  [
+   235,
+   "{CA707E99-6017-4e39-A65B-4FA72EFA6CE2}",
+   "Identity.Domain.UserCredential",
+   "src/Services/Identity/Identity.Domain/Entities/UserCredential.cs"
+  ],
+  [
+   236,
+   "{90269E3D-134E-478d-8BD6-EB2604BB17DA}",
+   "Account.Domain.AccountProfile",
+   "src/Services/Account/Account.Domain/Entities/AccountProfile.cs"
+  ]
+ ],
+ "deviations": [
+  "MeasurementUnitsController.Create — Task<IActionResult> → Task<ActionResult<MeasurementUnitDto>>",
+  "MeasurementUnitsController.Delete — Task<ActionResult<MeasurementUnitDto>> → Task<IActionResult>",
+  "PositionsController.Create — Task<ActionResult<PagedResponse<PositionDto>>> → Task<ActionResult<PositionDto>>"
+ ]
+}

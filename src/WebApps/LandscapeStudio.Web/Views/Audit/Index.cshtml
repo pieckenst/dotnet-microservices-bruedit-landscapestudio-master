@@ -1,12 +1,22 @@
 @inject LandscapeStudio.Web.Services.IUiTextLocalizer Text
 @model AuditListViewModel
 @{
+    string FilterUrl(string endpoint, int? page = null)
+    {
+        var query = new Dictionary<string, string?>
+        {
+            ["fromUtc"] = Model.FromUtc?.ToString("O"), ["toUtc"] = Model.ToUtc?.ToString("O"),
+            ["sourceService"] = Model.SourceService, ["action"] = Model.Action,
+            ["page"] = page?.ToString(), ["pageSize"] = page.HasValue ? Model.PageSize.ToString() : null
+        };
+        return Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString(Url.Action(endpoint)!, query);
+    }
     ViewData["Title"] = "Audit log";
     ViewData["Section"] = "Audit log";
 }
 <div class="page-heading page-heading-compact">
     <div><span class="eyebrow"><span class="eyebrow-line"></span> @Text["TRACEABLE OPERATIONS"]</span><h1>@Text["Audit log"]</h1><p>@Text["Review event records from connected services. Export is filtered and capped by the analytics service."]</p></div>
-    <a class="button button-primary" data-no-page-loading asp-action="Export" asp-route-fromUtc="@Model.FromUtc?.ToString("O")" asp-route-toUtc="@Model.ToUtc?.ToString("O")" asp-route-sourceService="@Model.SourceService" asp-route-action="@Model.Action">↓ @Text["Export CSV"]</a>
+    <a class="button button-primary" data-no-page-loading href="@FilterUrl("Export")">↓ @Text["Export CSV"]</a>
 </div>
 <section class="surface-card filter-card">
     <form method="get" asp-action="Index" class="filter-grid">
@@ -22,20 +32,26 @@
     <div class="alert alert-error" role="alert"><strong>@Text["Audit query failed."]</strong> @Text[Model.Error!]</div>
 }
 <section class="surface-card audit-surface">
-    <div class="section-heading section-heading-table"><div><span class="mini-kicker">@Text["IMMUTABLE EVENT RECORDS"]</span><h2>@Text["Recent audit events"]</h2><p>@string.Format(Text["{0} records match the service query. Showing up to 100 on this page."], Model.TotalCount.ToString("N0"))</p></div><span class="gateway-status"><span class="status-dot"></span>@Text["Analytics API"]</span></div>
+    <div class="section-heading section-heading-table"><div><span class="mini-kicker">@Text["IMMUTABLE EVENT RECORDS"]</span><h2>@Text["Recent audit events"]</h2>@if (Model.Error is null) { <p>@string.Format(Text["{0} records match the service query. Showing up to 100 on this page."], Model.TotalCount.ToString("N0"))</p> }</div><span class="gateway-status"><span class="status-dot"></span>@Text["Analytics API"]</span></div>
     @if (Model.Items.Count > 0)
     {
-        var preferred = new[] { "occurredAtUtc", "OccurredAtUtc", "sourceService", "SourceService", "action", "Action", "entityType", "EntityType", "entityId", "EntityId", "actorId", "ActorId", "correlationId", "CorrelationId" };
-        var columns = preferred.Where(col => Model.Items[0].ContainsKey(col)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var columns = new[] { "occurredAtUtc", "sourceService", "action", "entityType", "entityId", "actorId", "correlationId" };
         <div class="table-wrap"><table><thead><tr>@foreach (var column in columns) { <th data-field="@column">@Text[System.Text.RegularExpressions.Regex.Replace(column, "([a-z0-9])([A-Z])", "$1 $2")]</th> }</tr></thead><tbody>
         @foreach (var item in Model.Items)
         {
-            <tr>@foreach (var column in columns) { <td>@(item.TryGetValue(column, out var value) ? value : "—")</td> }</tr>
+            <tr><td>@item.OccurredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss 'UTC'")</td><td>@item.SourceService</td><td>@item.Action</td><td>@item.EntityType</td><td>@(item.EntityId ?? "—")</td><td>@(item.ActorId ?? "—")</td><td>@(item.CorrelationId ?? "—")</td></tr>
         }
         </tbody></table></div>
     }
-    else if (string.IsNullOrWhiteSpace(Model.Error))
+    else if (string.IsNullOrWhiteSpace(Model.Error) && Model.TotalCount == 0)
     {
         <div class="empty-state"><span class="empty-illustration">◷</span><h3>@Text["No audit events match"]</h3><p>@Text["Try a wider date range or remove one of the filters. The service does not seed fake activity."]</p></div>
+    }
+    @if (Model.Error is null && (Model.TotalPages > 1 || Model.Page > 1))
+    {
+        <div class="table-footer"><span>@string.Format(Text["Page {0} of {1}"], Model.Page, Model.TotalPages)</span><div class="pagination">
+            @if (Model.Page > 1) { <a class="button button-quiet button-small" href="@FilterUrl("Index", Math.Max(1, Math.Min(Model.Page - 1, Model.TotalPages)))">← @Text["Previous"]</a> }
+            @if (Model.Page < Model.TotalPages) { <a class="button button-secondary button-small" href="@FilterUrl("Index", Model.Page + 1)">@Text["Next"] →</a> }
+        </div></div>
     }
 </section>

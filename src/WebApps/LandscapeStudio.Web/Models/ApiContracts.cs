@@ -178,13 +178,29 @@ public sealed class OperationListViewModel
     public string? Error { get; init; }
 }
 
+public sealed record AuditRow(
+    DateTime OccurredAtUtc, string SourceService, string Action, string EntityType,
+    string? EntityId, string? ActorId, string? CorrelationId);
+
+public sealed class AuditPage
+{
+    public required IReadOnlyList<AuditRow> Items { get; init; }
+    public required int Page { get; init; }
+    public required int PageSize { get; init; }
+    public required long TotalCount { get; init; }
+    public required int TotalPages { get; init; }
+}
+
 public sealed class AuditListViewModel
 {
     public DateTime? FromUtc { get; set; }
     public DateTime? ToUtc { get; set; }
     public string? SourceService { get; set; }
     public string? Action { get; set; }
-    public IReadOnlyList<Dictionary<string, string>> Items { get; set; } = Array.Empty<Dictionary<string, string>>();
+    public IReadOnlyList<AuditRow> Items { get; set; } = [];
+    public int Page { get; set; }
+    public int PageSize { get; set; }
+    public int TotalPages { get; set; }
     public long TotalCount { get; set; }
     public string? Error { get; set; }
 }
