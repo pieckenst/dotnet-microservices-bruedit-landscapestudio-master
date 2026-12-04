@@ -11,11 +11,13 @@ from PIL import Image
 args = argparse.ArgumentParser()
 args.add_argument("audit", type=Path)
 args.add_argument("output", type=Path)
+args.add_argument("--uml-dir", type=Path)
+args.add_argument("--screens", type=Path)
 args.add_argument("--print-copy", action="store_true")
 opts = args.parse_args()
 base = Path(__file__).resolve().parents[1]
 src = base / "тппоотчеттекст_исправленные_диаграммы.docx"
-uml = base / "Диаграммы/Для печати"
+uml = opts.uml_dir or base / "Диаграммы/Для печати"
 with ZipFile(src) as z:
     parts = {n:z.read(n) for n in z.namelist()}
 doc = E.fromstring(parts["word/document.xml"])
@@ -84,7 +86,7 @@ def before(anchor,*nodes):
     for node in nodes:anchor.addprevious(node)
 
 # Incorporate each diagram with its explanation in the appropriate section.
-settext(ps[139],"На рисунке 1 показаны основные действия сотрудников Landscape Studio. Пользователь входит в систему под своей учётной записью. После входа доступ к операциям определяется разрешениями роли. Руководитель утверждает сметы и назначает исполнителей, дизайнер работает с клиентами и планирует этапы, специалист по снабжению оформляет заказы и приёмку. Администратор просматривает журнал аудита.")
+settext(ps[139],"На рисунке 1 показаны основные действия сотрудников студии. Руководитель, дизайнер и специалист по снабжению обозначают участников рабочих процессов. Доступ к операциям задают разрешения учётной записи. Например, для изменения проекта требуется projects.write, для просмотра журнала — analytics.read. Права назначаются через роль.")
 start(ps[139]); prop(ps[139],"keepNext",val=1)
 names=["Основные варианты использования Landscape Studio","Проекты, сметы и материальное обеспечение","Доступ пользователей и назначение исполнителей","Последовательность создания проекта","Последовательность утверждения сметы","Последовательность приёмки материалов"]
 for n,pi,ci,h in [(1,141,143,18.3),(2,204,205,20.7),(3,206,207,20.6),(4,107,109,18.7),(5,112,114,19.5),(6,116,118,19.3)]:
@@ -118,6 +120,8 @@ for p in ps[234:333]:
         assert prev is not None
         r=media(prev);key="word/"+r.get("Target")
         if n==17:parts[key]=opts.audit.read_bytes()
+        elif opts.screens and (opts.screens/f"Экран-{n:02}.png").exists():
+            parts[key]=(opts.screens/f"Экран-{n:02}.png").read_bytes()
         px,py=Image.open(BytesIO(parts[key])).size
         size(prev,16.3,16.3*py/px)
         oldrefs.append(n)

@@ -364,3 +364,6 @@ FodyWeavers.xsd
 
 # IntelliJ IDEA
 .idea/
+# Codex temporary workspaces
+.codex-*/
+**/browser-profile*/
