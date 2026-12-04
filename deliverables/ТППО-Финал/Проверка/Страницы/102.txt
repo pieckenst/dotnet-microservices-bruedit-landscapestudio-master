@@ -1,0 +1,71 @@
+103
+ var status = CreateEstimateDialog.ReadString(item, "status");
+ if (!string.Equals(status, "Active", StringComparison.OrdinalIgnoreCase) && status != "0") continue;
+ if (!Guid.TryParse(CreateEstimateDialog.ReadString(item, "id"), out var id) || id == Guid.Empty) continue;
+ var number = CreateEstimateDialog.ReadString(item, "employeeNumber") ?? string.Empty;
+ var name = CreateEstimateDialog.ReadString(item, "fullName") ?? string.Empty;
+ if (!string.IsNullOrWhiteSpace(name))
+ _employee.Items.Add(new EmployeeOption(id, $"{number} — {name}"));
+ }
+ _brigade.Items.Clear();
+ foreach (var item in CreateEstimateDialog.GetItems(brigades).EnumerateArray())
+ {
+ if (!CreateEstimateDialog.ReadBoolean(item, "isActive")) continue;
+ if (!Guid.TryParse(CreateEstimateDialog.ReadString(item, "id"), out var id) || id == Guid.Empty) continue;
+ var name = CreateEstimateDialog.ReadString(item, "name");
+ if (!string.IsNullOrWhiteSpace(name))
+ _brigade.Items.Add(new BrigadeOption(id, name));
+ }
+ if (_project.Items.Count > 0) _project.SelectedIndex = 0;
+ if (_employee.Items.Count > 0) _employee.SelectedIndex = 0;
+ if (_brigade.Items.Count > 0) _brigade.SelectedIndex = 0;
+ UpdateTargetControls();
+ if (_project.Items.Count == 0 || _employee.Items.Count == 0 && _brigade.Items.Count == 0)
+ {
+ SetError("An active project and at least one active employee or brigade are required.");
+ return;
+ }
+ SetInfo($"Loaded {_project.Items.Count} project(s), {_employee.Items.Count} employee(s) and {_brigade.Items.Count} brigade(s).");
+ SaveButton.Enabled = true;
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError($"Could not load assignment lookups: {exception.Message}");
+ }
+ }
+ protected override async Task SaveAsync()
+ {
+ if (_project.SelectedItem is not ProjectOption project)
+ {
+ SetError("Choose a project.");
+ return;
+ }
+ Guid? employeeId = null;
+ Guid? brigadeId = null;
+ if (_targetType.SelectedItem?.ToString() == "Employee")
+ {
+ if (_employee.SelectedItem is not EmployeeOption employee)
+ {
+ SetError("Choose an active employee.");
+ return;
+ }
+ employeeId = employee.Id;
+ }
+ else
+ {
+ if (_brigade.SelectedItem is not BrigadeOption brigade)
+ {
+ SetError("Choose an active brigade.");
+ return;
+ }
+ brigadeId = brigade.Id;
+ }
+ if (string.IsNullOrWhiteSpace(_title.Text))
+ {
+ SetError("Assignment title is required.");
+ return;
+ }
+ Guid? projectTaskId = null;
+ if (!string.IsNullOrWhiteSpace(_taskId.Text))
+ {
+ if (!Guid.TryParse(_taskId.Text.Trim(), out var taskId) || taskId == Guid.Empty)

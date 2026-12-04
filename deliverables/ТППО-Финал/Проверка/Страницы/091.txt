@@ -1,0 +1,74 @@
+92
+ }
+ if (_supplier.Items.Count == 0)
+ {
+ SetError("No active suppliers found. Create a supplier before creating a purchase order.");
+ return;
+ }
+ _supplier.SelectedIndex = 0;
+ SaveButton.Enabled = true;
+ SetInfo($"Loaded {_supplier.Items.Count} active supplier(s).");
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError("Suppliers could not be loaded: " + exception.Message);
+ }
+ }
+ protected override async Task SaveAsync()
+ {
+ if (_supplier.SelectedItem is not SupplierOption supplier)
+ {
+ SetError("Choose an active supplier.");
+ return;
+ }
+ if (string.IsNullOrWhiteSpace(_orderNumber.Text) || string.IsNullOrWhiteSpace(_description.Text) ||
+ string.IsNullOrWhiteSpace(_unit.Text) || _itemType.SelectedItem is not ItemTypeOption itemType)
+ {
+ SetError("Order number, line description, unit and item type are required.");
+ return;
+ }
+ if (_expectedDate.Checked && _expectedDate.Value.Date < _orderDate.Value.Date)
+ {
+ SetError("Expected delivery date cannot be earlier than the order date.");
+ return;
+ }
+ Guid? projectId = null;
+ if (!string.IsNullOrWhiteSpace(_projectId.Text))
+ {
+ if (!Guid.TryParse(_projectId.Text.Trim(), out var parsed) || parsed == Guid.Empty)
+ {
+ SetError("Project ID must be a valid GUID or left blank.");
+ return;
+ }
+ projectId = parsed;
+ }
+ Guid? catalogId = null;
+ if (!string.IsNullOrWhiteSpace(_catalogId.Text))
+ {
+ if (!Guid.TryParse(_catalogId.Text.Trim(), out var parsed) || parsed == Guid.Empty)
+ {
+ SetError("Catalog item ID must be a valid GUID or left blank.");
+ return;
+ }
+ catalogId = parsed;
+ }
+ var expectedDate = _expectedDate.Checked ? DateOnly.FromDateTime(_expectedDate.Value.Date) : (DateOnly?)null;
+ await SubmitAsync("PurchaseOrders", new
+ {
+ orderNumber = _orderNumber.Text.Trim(),
+ supplierId = supplier.Id,
+ projectId,
+ orderDate = DateOnly.FromDateTime(_orderDate.Value.Date),
+ expectedDeliveryDate = expectedDate,
+ notes = _notes.Text.Trim(),
+ lines = new[]
+ {
+ new
+ {
+ itemType = itemType.Value,
+ catalogItemId = catalogId,
+ description = _description.Text.Trim(),
+ unitSymbol = _unit.Text.Trim(),
+ quantity = _quantity.Value,
+ unitPrice = _unitPrice.Value
+ }

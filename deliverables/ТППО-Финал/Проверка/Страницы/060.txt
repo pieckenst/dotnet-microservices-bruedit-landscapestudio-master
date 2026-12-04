@@ -1,0 +1,71 @@
+61
+ SetBusy(false);
+ }
+ }
+ private void SetBusy(bool busy)
+ {
+ _busy = busy;
+ _add.Enabled = !busy && _state == "Draft";
+ _remove.Enabled = !busy && _state == "Draft" && _grid.SelectedRows.Count > 0;
+ _itemType.Enabled = _catalogItem.Enabled = _description.Enabled = _unit.Enabled = !busy && _state == "Draft";
+ _quantity.Enabled = _price.Enabled = _cost.Enabled = _hasCost.Enabled = !busy && _state == "Draft";
+ _submit.Enabled = !busy && _state == "Draft" && _grid.Rows.Count > 0;
+ _approve.Enabled = _reject.Enabled = !busy && _state == "Submitted";
+ UseWaitCursor = busy;
+ }
+ private static DataTable ToDataTable(JsonElement items)
+ {
+ var table = new DataTable();
+ if (items.ValueKind != JsonValueKind.Array) return table;
+ var rows = items.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Object).ToArray();
+ var columns = rows.SelectMany(x => x.EnumerateObject())
+ .Where(p => p.Value.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array or JsonValueKind.Null or 
+JsonValueKind.Undefined))
+ .Select(p => p.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+ foreach (var column in columns) table.Columns.Add(column, typeof(string));
+ foreach (var row in rows)
+ {
+ var data = table.NewRow();
+ foreach (var property in row.EnumerateObject())
+ if (table.Columns.Contains(property.Name))
+ data[property.Name] = property.Value.ValueKind == JsonValueKind.String ? property.Value.GetString() ?? string.Empty : 
+property.Value.ToString();
+ table.Rows.Add(data);
+ }
+ return table;
+ }
+ private static string ReadEnum(JsonElement source, string name, string[] values)
+ {
+ if (!CreateEstimateDialog.TryGetProperty(source, name, out var value)) return "Unknown";
+ if (value.ValueKind == JsonValueKind.String) return value.GetString() ?? "Unknown";
+ return value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var index) && index >= 0 && index < values.Length
+ ? values[index] : "Unknown";
+ }
+ private static decimal ReadDecimal(JsonElement source, string name) =>
+ CreateEstimateDialog.TryGetProperty(source, name, out var value) && value.TryGetDecimal(out var number) ? number : 0m;
+ private static DataGridView CreateGrid() => new()
+ {
+ Dock = DockStyle.Fill, BackgroundColor = Color.White, BorderStyle = BorderStyle.None,
+ GridColor = Color.FromArgb(232, 238, 231), EnableHeadersVisualStyles = false,
+ ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
+ {
+ BackColor = Color.FromArgb(248, 250, 247), ForeColor = Color.FromArgb(112, 127, 118),
+ Font = new Font("Segoe UI Semibold", 8f, FontStyle.Bold), SelectionBackColor = Color.FromArgb(248, 250, 247),
+ SelectionForeColor = Color.FromArgb(112, 127, 118), Padding = new Padding(5)
+ },
+ DefaultCellStyle = new DataGridViewCellStyle
+ {
+ BackColor = Color.White, ForeColor = Color.FromArgb(55, 73, 61), SelectionBackColor = Color.FromArgb(230, 240, 229),
+ SelectionForeColor = Color.FromArgb(33, 47, 40), Font = new Font("Segoe UI", 9f), Padding = new Padding(4)
+ },
+ RowHeadersVisible = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
+ AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells, ReadOnly = true, AllowUserToAddRows = false,
+ AllowUserToDeleteRows = false, MultiSelect = false, SelectionMode = DataGridViewSelectionMode.FullRowSelect
+ };
+ private sealed record ItemType(int Value, string Label)
+ {
+ public override string ToString() => Label;
+ }
+ private sealed record CatalogItemOption(
+ Guid? Id, int ItemType, string Name, string Description, string UnitSymbol, decimal UnitPrice)
+ {

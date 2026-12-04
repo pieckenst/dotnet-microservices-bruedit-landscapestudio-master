@@ -1,0 +1,70 @@
+58
+ }
+ }
+ private async Task LoadCatalogItemsAsync()
+ {
+ if (_loadingCatalogItems || IsDisposed) return;
+ if (_itemType.SelectedItem is not ItemType itemType) return;
+ var resource = itemType.Value switch
+ {
+ 0 => "work-types",
+ 1 => "materials",
+ 2 => "plants",
+ _ => null
+ };
+ _loadingCatalogItems = true;
+ _catalogItem.Enabled = false;
+ try
+ {
+ _catalogItem.BeginUpdate();
+ _catalogItem.Items.Clear();
+ _catalogItem.Items.Add(new CatalogItemOption(
+ null, itemType.Value, "Custom line — no Catalog reference", string.Empty, "pcs", 0m));
+ _catalogItem.SelectedIndex = 0;
+ if (resource is null)
+ {
+ _status.ForeColor = Color.FromArgb(112, 127, 118);
+ _status.Text = "Equipment and other lines are entered manually; they are not Catalog item types.";
+ return;
+ }
+ var unitsResponse = await _api.GetAsync("Catalog/MeasurementUnits?page=1&pageSize=200");
+ var units = CreateEstimateDialog.GetItems(unitsResponse);
+ var unitSymbols = new Dictionary<Guid, string>();
+ if (units.ValueKind == JsonValueKind.Array)
+ {
+ foreach (var unit in units.EnumerateArray())
+ {
+ if (!CreateEstimateDialog.ReadBoolean(unit, "isActive")) continue;
+ if (!Guid.TryParse(CreateEstimateDialog.ReadString(unit, "id"), out var unitId) || unitId == Guid.Empty) continue;
+ var symbol = CreateEstimateDialog.ReadString(unit, "symbol");
+ if (!string.IsNullOrWhiteSpace(symbol)) unitSymbols[unitId] = symbol.Trim();
+ }
+ }
+ var response = await _api.GetAsync($"Catalog/{resource}?page=1&pageSize=200");
+ var items = CreateEstimateDialog.GetItems(response);
+ var loaded = 0;
+ if (items.ValueKind == JsonValueKind.Array)
+ {
+ foreach (var item in items.EnumerateArray())
+ {
+ if (!CreateEstimateDialog.ReadBoolean(item, "isActive")) continue;
+ if (!Guid.TryParse(CreateEstimateDialog.ReadString(item, "id"), out var id) || id == Guid.Empty) continue;
+ if (!Guid.TryParse(CreateEstimateDialog.ReadString(item, "measurementUnitId"), out var unitId) ||
+ !unitSymbols.TryGetValue(unitId, out var symbol)) continue;
+ var name = CreateEstimateDialog.ReadString(item, "name");
+ if (string.IsNullOrWhiteSpace(name)) continue;
+ var description = CreateEstimateDialog.ReadString(item, "description") ?? name;
+ var priceProperty = itemType.Value == 0 ? "basePrice" : "unitPrice";
+ var unitPrice = ReadDecimal(item, priceProperty);
+ _catalogItem.Items.Add(new CatalogItemOption(id, itemType.Value,
+ name.Trim(), description.Trim(), symbol, unitPrice));
+ loaded++;
+ }
+ }
+ _status.ForeColor = loaded > 0 ? Color.FromArgb(75, 115, 83) : Color.DarkGoldenrod;
+ _status.Text = loaded > 0
+ ? $"Loaded {loaded} active Catalog item(s). Select one to prefill the estimate line."
+ : "No active Catalog items with active measurement units are available. A custom line can still be added.";
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {

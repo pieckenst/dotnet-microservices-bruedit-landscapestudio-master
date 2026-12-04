@@ -1,0 +1,70 @@
+50
+ else
+ {
+ await _api.PostAsync("Projects", request);
+ }
+ _status.ForeColor = Color.FromArgb(75, 115, 83);
+ _status.Text = _projectId.HasValue ? "Project updated successfully." : "Project created successfully.";
+ DialogResult = DialogResult.OK;
+ Close();
+ }
+ catch (DesktopApiException exception)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = exception.Message;
+ }
+ catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = exception is TaskCanceledException ? "The request timed out." : exception.Message;
+ }
+ finally
+ {
+ if (!IsDisposed) _save.Enabled = _referencesLoaded;
+ }
+ }
+ private static void SelectReference(ComboBox combo, Guid id)
+ {
+ for (var index = 0; index < combo.Items.Count; index++)
+ {
+ if (combo.Items[index] is ReferenceItem item && item.Id == id)
+ {
+ combo.SelectedIndex = index;
+ return;
+ }
+ }
+ combo.SelectedIndex = -1;
+ }
+ private static void SetDate(DateTimePicker picker, string? value)
+ {
+ if (DateOnly.TryParse(value, System.Globalization.CultureInfo.InvariantCulture,
+ System.Globalization.DateTimeStyles.None, out var date))
+ {
+ picker.Value = date.ToDateTime(TimeOnly.MinValue);
+ picker.Checked = true;
+ }
+ else
+ {
+ picker.Checked = false;
+ }
+ }
+ private static string? ReadString(JsonElement parent, params string[] keys)
+ {
+ if (parent.ValueKind != JsonValueKind.Object) return null;
+ foreach (var key in keys)
+ if (parent.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String)
+ return value.GetString();
+ return null;
+ }
+ private static bool ReadBoolean(JsonElement parent, string key) =>
+ parent.ValueKind == JsonValueKind.Object &&
+ parent.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.True;
+ private sealed record ReferenceItem(Guid Id, string Label)
+ {
+ public override string ToString() => Label;
+ }
+ private sealed record CreateProjectRequest(
+ string ProjectNumber, string Name, Guid ClientId, Guid LandPlotId,
+ string Description, DateOnly? PlannedStartDate, DateOnly? PlannedEndDate);
+}
+using System.Net;

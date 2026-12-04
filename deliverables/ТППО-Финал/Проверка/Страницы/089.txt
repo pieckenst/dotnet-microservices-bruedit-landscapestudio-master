@@ -1,0 +1,74 @@
+90
+ _sku.Text = CreateEstimateDialog.ReadString(item, "sku") ?? string.Empty;
+ _description.Text = CreateEstimateDialog.ReadString(item, "description") ?? string.Empty;
+ _unit.Text = CreateEstimateDialog.ReadString(item, "unitSymbol") ?? string.Empty;
+ _location.Text = CreateEstimateDialog.ReadString(item, "storageLocation") ?? string.Empty;
+ _catalogId.Text = CreateEstimateDialog.ReadString(item, "catalogItemId") ?? string.Empty;
+ if (decimal.TryParse(CreateEstimateDialog.ReadString(item, "reorderLevel"),
+ NumberStyles.Number, CultureInfo.InvariantCulture, out var reorder))
+ _reorder.Value = Math.Clamp(reorder, _reorder.Minimum, _reorder.Maximum);
+ SetInfo("Stock item loaded. Quantity on hand is changed only through stock movements.");
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError("Stock item could not be loaded: " + exception.Message);
+ return;
+ }
+ finally
+ {
+ if (!IsDisposed) SaveButton.Enabled = true;
+ }
+ }
+ protected override async Task SaveAsync()
+ {
+ if (string.IsNullOrWhiteSpace(_sku.Text) || string.IsNullOrWhiteSpace(_description.Text) ||
+ string.IsNullOrWhiteSpace(_unit.Text) || string.IsNullOrWhiteSpace(_location.Text))
+ {
+ SetError("SKU, description, unit symbol and storage location are required.");
+ return;
+ }
+ var payload = new
+ {
+ sku = _sku.Text.Trim().ToUpperInvariant(),
+ description = _description.Text.Trim(),
+ unitSymbol = _unit.Text.Trim(),
+ storageLocation = _location.Text.Trim(),
+ reorderLevel = _reorder.Value
+ };
+ if (_recordId is Guid recordId)
+ {
+ SaveButton.Enabled = false;
+ SetInfo("Saving stock metadata…");
+ try
+ {
+ await Api.PutAsync($"/StockItems/{recordId:D}", payload);
+ SetInfo("Stock item updated. On-hand quantity was preserved.");
+ DialogResult = DialogResult.OK;
+ Close();
+ }
+ catch (DesktopApiException exception)
+ {
+ SetError(exception.Message);
+ }
+ catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError(exception is TaskCanceledException
+ ? "The update timed out. Refresh the stock item before retrying."
+ : exception.Message);
+ }
+ finally
+ {
+ if (!IsDisposed) SaveButton.Enabled = true;
+ }
+ return;
+ }
+ Guid? catalogId = null;
+ if (!string.IsNullOrWhiteSpace(_catalogId.Text))
+ {
+ if (!Guid.TryParse(_catalogId.Text.Trim(), out var parsed) || parsed == Guid.Empty)
+ {
+ SetError("Catalog item ID must be a valid GUID or left blank.");
+ return;
+ }
+ catalogId = parsed;
+ }

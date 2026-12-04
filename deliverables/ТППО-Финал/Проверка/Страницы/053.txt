@@ -1,0 +1,76 @@
+54
+ panel.Controls.Add(new Label { Text = label, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(80, 98, 86), Font = new Font("Segoe UI 
+Semibold", 9f, FontStyle.Bold) }, 0, 0);
+ if (input is TextBox text)
+ {
+ text.BorderStyle = BorderStyle.FixedSingle;
+ text.Font = new Font("Segoe UI", 10f);
+ }
+ panel.Controls.Add(input, 0, 1);
+ return panel;
+ }
+ private async Task LoadProjectsAsync()
+ {
+ _status.Text = "Loading projects…";
+ try
+ {
+ var response = await _api.GetAsync("/Projects?page=1&pageSize=200");
+ var items = GetItems(response);
+ _project.Items.Clear();
+ if (items.ValueKind == JsonValueKind.Array)
+ {
+ foreach (var item in items.EnumerateArray())
+ {
+ if (ReadBoolean(item, "isArchived")) continue;
+ if (!Guid.TryParse(ReadString(item, "id"), out var id) || id == Guid.Empty) continue;
+ var number = ReadString(item, "projectNumber") ?? string.Empty;
+ var name = ReadString(item, "name") ?? "(unnamed project)";
+ _project.Items.Add(new ProjectItem(id, string.IsNullOrWhiteSpace(number) ? name : $"{number} — {name}"));
+ }
+ }
+ if (_project.Items.Count > 0)
+ {
+ _project.SelectedIndex = 0;
+ _save.Enabled = true;
+ _status.Text = $"Loaded {_project.Items.Count} project(s).";
+ }
+ else
+ {
+ _status.ForeColor = Color.DarkGoldenrod;
+ _status.Text = "Create a project first; estimates must belong to an existing project.";
+ }
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = $"Could not load projects: {exception.Message}";
+ }
+ }
+ private async Task CreateAsync()
+ {
+ if (_project.SelectedItem is not ProjectItem project)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = "Select a project.";
+ return;
+ }
+ var version = _version.Text.Trim();
+ if (string.IsNullOrWhiteSpace(version) || version.Length > 40)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = "A version label of 1 to 40 characters is required.";
+ return;
+ }
+ _save.Enabled = false;
+ _status.ForeColor = Color.FromArgb(112, 127, 118);
+ _status.Text = "Creating estimate draft…";
+ try
+ {
+ var result = await _api.PostAsync("Estimates", new { projectId = project.Id, version, notes = _notes.Text.Trim() });
+ if (!Guid.TryParse(ReadString(result, "id"), out var id) || id == Guid.Empty)
+ throw new DesktopApiException(System.Net.HttpStatusCode.OK, "The Project API did not return the new estimate id.");
+ CreatedEstimateId = id;
+ DialogResult = DialogResult.OK;
+ Close();
+ }
+ catch (DesktopApiException exception)

@@ -1,0 +1,71 @@
+60
+ }
+ finally
+ {
+ SetBusy(false);
+ }
+ }
+ private void UpdateRemoveButton() =>
+ _remove.Enabled = !_busy && _state == "Draft" && _grid.SelectedRows.Count > 0;
+ private async Task RemoveLineItemAsync()
+ {
+ if (_state != "Draft" || _grid.SelectedRows.Count == 0)
+ return;
+ var idColumn = _grid.Columns.Cast<DataGridViewColumn>()
+ .FirstOrDefault(column => column.Name.Equals("id", StringComparison.OrdinalIgnoreCase));
+ var rawId = idColumn is null
+ ? null
+ : _grid.SelectedRows[0].Cells[idColumn.Index].Value?.ToString();
+ if (!Guid.TryParse(rawId, out var lineItemId) || lineItemId == Guid.Empty)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = "The selected row does not contain a valid estimate line-item id.";
+ return;
+ }
+ var confirmed = MessageBox.Show(this,
+ "Remove the selected line item from this draft estimate?",
+ "Confirm line removal", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+ if (confirmed != DialogResult.Yes)
+ return;
+ SetBusy(true);
+ try
+ {
+ await _api.DeleteAsync($"Estimates/{_estimateId:D}/line-items/{lineItemId:D}");
+ _status.ForeColor = Color.FromArgb(75, 115, 83);
+ _status.Text = "Line item removed.";
+ await RefreshEstimateAsync();
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = exception.Message;
+ }
+ finally
+ {
+ SetBusy(false);
+ }
+ }
+ private async Task TransitionAsync(string action)
+ {
+ if (action == "submit" && _state != "Draft" ||
+ action is "approve" or "reject" && _state != "Submitted")
+ {
+ _status.ForeColor = Color.DarkGoldenrod;
+ _status.Text = $"The {action} action is not available while this estimate is {_state}.";
+ return;
+ }
+ SetBusy(true);
+ try
+ {
+ await _api.PostAsync($"Estimates/{_estimateId:D}/{action}", new { });
+ _status.ForeColor = Color.FromArgb(75, 115, 83);
+ _status.Text = $"Estimate {action} request completed.";
+ await RefreshEstimateAsync();
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = exception.Message;
+ }
+ finally
+ {

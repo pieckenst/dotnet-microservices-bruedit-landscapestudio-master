@@ -1,0 +1,70 @@
+72
+ ? $"/Estimates?projectId={estimateProjectId:D}&page=1&pageSize=100"
+ : null,
+ "Clients" => "/Clients?page=1&pageSize=100",
+ "Land plots" => "/LandPlots?page=1&pageSize=100",
+ "Plant & material catalog" => _catalogResource switch
+ {
+ "Materials" => "/Catalog/Materials?page=1&pageSize=100",
+ "Work types" => "/Catalog/WorkTypes?page=1&pageSize=100",
+ _ => "/Catalog/Plants?page=1&pageSize=100"
+ },
+ "Procurement" => "/PurchaseOrders?page=1&pageSize=100",
+ "Inventory" => "/StockItems?page=1&pageSize=100",
+ "Suppliers" => "/Suppliers?page=1&pageSize=100&includeInactive=true",
+ "Organization" => "/Employees?page=1&pageSize=100",
+ "Positions" => "/Positions?page=1&pageSize=100&includeInactive=true",
+ "Work assignments" => "/WorkAssignments?page=1&pageSize=100",
+ _ => null
+ };
+ private async Task CreateProjectAsync()
+ {
+ if (_api is null) return;
+ using var dialog = new CreateProjectDialog(_api);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync("Projects");
+ }
+ private async Task EditProjectAsync()
+ {
+ if (_api is null) return;
+ var projectId = GetSelectedGridRecordId();
+ if (!projectId.HasValue)
+ {
+ MessageBox.Show(this, "Select a project in the table first.",
+ "No project selected", MessageBoxButtons.OK, MessageBoxIcon.Information);
+ return;
+ }
+ using var dialog = new CreateProjectDialog(_api, projectId.Value);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync("Projects");
+ }
+ private async Task CreateReferenceRecordAsync()
+ {
+ if (_api is null) return;
+ var resource = _activePage.Equals("Clients", StringComparison.OrdinalIgnoreCase) ? "Clients" : "LandPlots";
+ using var dialog = new CreateReferenceRecordDialog(_api, resource);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync(_activePage);
+ }
+ private async Task EditReferenceRecordAsync()
+ {
+ if (_api is null) return;
+ var id = GetSelectedGridRecordId();
+ if (!id.HasValue)
+ {
+ MessageBox.Show(this, "Select a record in the table first.",
+ "No record selected", MessageBoxButtons.OK, MessageBoxIcon.Information);
+ return;
+ }
+ var resource = _activePage.Equals("Clients", StringComparison.OrdinalIgnoreCase) ? "Clients" : "LandPlots";
+ using var dialog = new CreateReferenceRecordDialog(_api, resource, id.Value);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync(_activePage);
+ }
+ private async Task ArchiveReferenceRecordAsync()
+ {
+ if (_api is null) return;
+ var id = GetSelectedGridRecordId();
+ if (!id.HasValue) return;
+ var resource = _activePage.Equals("Clients", StringComparison.OrdinalIgnoreCase) ? "Clients" : "LandPlots";
+ var label = GetSelectedGridValue(resource == "Clients" ? "displayName" : "name") ?? id.Value.ToString("D");

@@ -1,0 +1,74 @@
+78
+ var card = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = new Padding(0, 0, 12, 0), Padding = new Padding(18) 
+};
+ card.Paint += (_, e) => { using var pen = new Pen(Color.FromArgb(229, 235, 230)); e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, 
+card.Height - 1); };
+ card.Controls.Add(new Label { Text = entries[i].Item2, AutoSize = true, ForeColor = Muted, Font = new Font("Segoe UI Semibold", 8f, 
+FontStyle.Bold), Location = new Point(18, 18) });
+ var value = new Label { Text = "—", AutoSize = true, ForeColor = Ink, Font = new Font("Segoe UI Semibold", 27f, FontStyle.Bold), 
+Location = new Point(16, 42) };
+ _metricValues[entries[i].Item1] = value;
+ card.Controls.Add(value);
+ card.Controls.Add(new Label { Text = "Live API data", AutoSize = true, ForeColor = Muted, Font = new Font("Segoe UI", 8f), Location
+= new Point(18, 91) });
+ cards.Controls.Add(card, i, 0);
+ }
+ return cards;
+ }
+ private static Control BuildSurfaceWithGrid(string titleText, DataGridView grid)
+ {
+ var surface = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(15), Margin = new Padding(0, 0, 10, 0) 
+};
+ surface.Paint += (_, e) => { using var p = new Pen(Color.FromArgb(229, 235, 230)); e.Graphics.DrawRectangle(p, 0, 0, surface.Width - 1, 
+surface.Height - 1); };
+ surface.Controls.Add(grid);
+ var title = new Label { Text = titleText, AutoSize = true, ForeColor = Ink, Font = new Font("Segoe UI Semibold", 12f, FontStyle.Bold), 
+Location = new Point(16, 15) };
+ var container = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = Color.White };
+ container.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+ container.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ container.Controls.Add(title, 0, 0);
+ grid.Dock = DockStyle.Fill;
+ container.Controls.Add(grid, 0, 1);
+ surface.Controls.Clear();
+ surface.Controls.Add(container);
+ return surface;
+ }
+ private static Control BuildActivitySurface(DataGridView grid)
+ {
+ var surface = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(15), Margin = Padding.Empty };
+ surface.Paint += (_, e) => { using var p = new Pen(Color.FromArgb(229, 235, 230)); e.Graphics.DrawRectangle(p, 0, 0, surface.Width - 1, 
+surface.Height - 1); };
+ var container = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = Color.White };
+ container.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+ container.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ container.Controls.Add(new Label { Text = "Activity by service", AutoSize = true, ForeColor = Ink, Font = new Font("Segoe UI Semibold", 
+12f, FontStyle.Bold) }, 0, 0);
+ container.Controls.Add(grid, 0, 1);
+ surface.Controls.Add(container);
+ return surface;
+ }
+ private static DataGridView CreateGrid()
+ {
+ return new DataGridView
+ {
+ Dock = DockStyle.Fill, BackgroundColor = Color.White, BorderStyle = BorderStyle.None,
+ GridColor = Color.FromArgb(232, 238, 231), EnableHeadersVisualStyles = false,
+ ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
+ {
+ BackColor = Color.FromArgb(248, 250, 247), ForeColor = Color.FromArgb(112, 127, 118),
+ Font = new Font("Segoe UI Semibold", 8f, FontStyle.Bold), SelectionBackColor = Color.FromArgb(248, 250, 247),
+ SelectionForeColor = Color.FromArgb(112, 127, 118), Padding = new Padding(5)
+ },
+ DefaultCellStyle = new DataGridViewCellStyle
+ {
+ BackColor = Color.White, ForeColor = Color.FromArgb(55, 73, 61), SelectionBackColor = Color.FromArgb(230, 240, 229),
+ SelectionForeColor = Color.FromArgb(33, 47, 40), Font = new Font("Segoe UI", 9f), Padding = new Padding(4)
+ },
+ RowHeadersVisible = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells,
+ AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells, ReadOnly = true, AllowUserToAddRows = false,
+ AllowUserToDeleteRows = false, MultiSelect = false, SelectionMode = DataGridViewSelectionMode.FullRowSelect
+ };
+ }
+ private static DataGridView? FindFirstGrid(Control control)
+ {

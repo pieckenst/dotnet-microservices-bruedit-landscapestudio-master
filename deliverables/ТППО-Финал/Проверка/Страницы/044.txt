@@ -1,0 +1,67 @@
+45
+ }
+ catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException) { }
+ return new Uri("http://localhost:8010/", UriKind.Absolute);
+ }
+ public static void SaveGatewayUri(Uri uri)
+ {
+ if (!uri.IsAbsoluteUri || uri.Scheme is not ("http" or "https"))
+ throw new ArgumentException("Only absolute HTTP or HTTPS URLs can be saved.", nameof(uri));
+ Directory.CreateDirectory(SettingsDirectory);
+ var content = JsonSerializer.Serialize(new DesktopSettings(EnsureTrailingSlash(uri).AbsoluteUri),
+ new JsonSerializerOptions { WriteIndented = true });
+ File.WriteAllText(SettingsPath, content);
+ }
+ private static Uri EnsureTrailingSlash(Uri uri) =>
+ uri.AbsoluteUri.EndsWith("/", StringComparison.Ordinal) ? uri : new Uri(uri.AbsoluteUri + "/");
+ private sealed record DesktopSettings(string GatewayBaseUrl);
+}
+using Krypton.Toolkit;
+namespace by.pieckenst.bru.windowsclient.landscapestudio;
+internal sealed class ConnectionDialog : KryptonForm
+{
+ private readonly TextBox _gateway = new() { Dock = DockStyle.Fill };
+ private readonly TextBox _userName = new() { Dock = DockStyle.Fill };
+ private readonly TextBox _password = new() { Dock = DockStyle.Fill, UseSystemPasswordChar = true };
+ private readonly Label _status = new() { AutoSize = false, Height = 38, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(112, 127, 118) };
+ private readonly KryptonButton _connect = new() { Dock = DockStyle.Right, Width = 150, ButtonStyle = ButtonStyle.Standalone };
+ private DesktopApiClient? _client;
+ public ConnectionDialog()
+ {
+ Text = "Connect to Landscape Studio";
+ StartPosition = FormStartPosition.CenterParent;
+ MinimumSize = new Size(590, 440);
+ ClientSize = new Size(630, 440);
+ AutoScaleMode = AutoScaleMode.Dpi;
+ Font = new Font("Segoe UI", 10f);
+ BackColor = Color.FromArgb(246, 248, 246);
+ var layout = new TableLayoutPanel
+ {
+ Dock = DockStyle.Fill, Padding = new Padding(30), ColumnCount = 1, RowCount = 6,
+ BackColor = Color.White
+ };
+ layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
+ layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 67));
+ layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 67));
+ layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 67));
+ layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+ Controls.Add(layout);
+ var heading = new Panel { Dock = DockStyle.Fill };
+ heading.Controls.Add(new Label { Text = "Connect your workspace", AutoSize = true, Font = new Font("Segoe UI Semibold", 17f, 
+FontStyle.Bold), ForeColor = Color.FromArgb(33, 47, 40), Location = new Point(0, 0) });
+ heading.Controls.Add(new Label { Text = "Sign in through Identity. Credentials are used for this request only.", AutoSize = true, Font = new 
+Font("Segoe UI", 9f), ForeColor = Color.FromArgb(112, 127, 118), Location = new Point(1, 34) });
+ layout.Controls.Add(heading, 0, 0);
+ layout.Controls.Add(BuildField("API gateway URL", _gateway), 0, 1);
+ layout.Controls.Add(BuildField("Username", _userName), 0, 2);
+ layout.Controls.Add(BuildField("Password", _password), 0, 3);
+ layout.Controls.Add(_status, 0, 4);
+ var actions = new Panel { Dock = DockStyle.Fill };
+ var cancel = new KryptonButton { Dock = DockStyle.Right, Width = 105, ButtonStyle = ButtonStyle.LowProfile };
+ cancel.Values.Text = "Cancel";
+ cancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
+ _connect.Values.Text = "Connect →";
+ _connect.StateCommon.Back.Color1 = Color.FromArgb(66, 125, 91);
+ _connect.StateCommon.Back.Color2 = Color.FromArgb(66, 125, 91);
+ _connect.StateCommon.Border.DrawBorders = PaletteDrawBorders.None;

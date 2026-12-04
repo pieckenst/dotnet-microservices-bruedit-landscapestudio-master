@@ -1,0 +1,74 @@
+91
+ await SubmitAsync("StockItems", new
+ {
+ catalogItemId = catalogId,
+ payload.sku,
+ payload.description,
+ payload.unitSymbol,
+ payload.storageLocation,
+ payload.reorderLevel
+ });
+ }
+}
+internal sealed class CreatePurchaseOrderDialog : OperationDialogBase
+{
+ private readonly ComboBox _supplier = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+ private readonly TextBox _orderNumber = new() { MaxLength = 48, Text = "PO-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", 
+CultureInfo.InvariantCulture) };
+ private readonly TextBox _projectId = new() { MaxLength = 36 };
+ private readonly DateTimePicker _orderDate = new() { Format = DateTimePickerFormat.Custom, CustomFormat = "dd MMM yyyy", Value = 
+DateTime.Today };
+ private readonly DateTimePicker _expectedDate = new() { Format = DateTimePickerFormat.Custom, CustomFormat = "dd MMM yyyy", 
+ShowCheckBox = true, Checked = false };
+ private readonly ComboBox _itemType = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+ private readonly TextBox _catalogId = new() { MaxLength = 36 };
+ private readonly TextBox _description = new() { MaxLength = 240 };
+ private readonly TextBox _unit = new() { MaxLength = 24, Text = "pcs" };
+ private readonly NumericUpDown _quantity = new() { Minimum = 0.001m, Maximum = 1000000000, DecimalPlaces = 3, Value = 1, Increment 
+= 1 };
+ private readonly NumericUpDown _unitPrice = new() { Minimum = 0, Maximum = 1000000000, DecimalPlaces = 2 };
+ private readonly TextBox _notes = new() { MaxLength = 4000 };
+ public CreatePurchaseOrderDialog(DesktopApiClient api)
+ : base(api, "New purchase order", "Create a supplier order with its first line item.", 850)
+ {
+ AddField("Supplier *", _supplier);
+ AddField("Order number *", _orderNumber);
+ AddField("Project ID (optional)", _projectId);
+ AddField("Order date", _orderDate);
+ AddField("Expected delivery date (optional)", _expectedDate);
+ _itemType.Items.AddRange(new object[]
+ {
+ new ItemTypeOption(0, "Material"),
+ new ItemTypeOption(1, "Plant"),
+ new ItemTypeOption(2, "Equipment"),
+ new ItemTypeOption(3, "Service"),
+ new ItemTypeOption(4, "Other")
+ });
+ _itemType.SelectedIndex = 0;
+ AddField("Line item type", _itemType);
+ AddField("Catalog item ID (optional; required for inventory receipt)", _catalogId);
+ AddField("Description *", _description);
+ AddField("Unit *", _unit);
+ AddField("Quantity *", _quantity);
+ AddField("Unit price", _unitPrice);
+ AddField("Notes", _notes);
+ SaveButton.Enabled = false;
+ Shown += async (_, _) => await LoadSuppliersAsync();
+ }
+ private async Task LoadSuppliersAsync()
+ {
+ SetInfo("Loading active suppliers…");
+ try
+ {
+ var response = await Api.GetAsync("Suppliers?page=1&pageSize=200");
+ var items = CreateEstimateDialog.GetItems(response);
+ if (items.ValueKind == JsonValueKind.Array)
+ {
+ foreach (var item in items.EnumerateArray())
+ {
+ if (!CreateEstimateDialog.ReadBoolean(item, "isActive")) continue;
+ if (!Guid.TryParse(CreateEstimateDialog.ReadString(item, "id"), out var id) || id == Guid.Empty) continue;
+ var name = CreateEstimateDialog.ReadString(item, "name") ?? "Supplier";
+ var code = CreateEstimateDialog.ReadString(item, "code") ?? string.Empty;
+ _supplier.Items.Add(new SupplierOption(id, string.IsNullOrWhiteSpace(code) ? name : $"{code} — {name}"));
+ }

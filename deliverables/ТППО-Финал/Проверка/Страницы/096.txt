@@ -1,0 +1,72 @@
+97
+ "Approved" => 2,
+ "PartiallyReceived" => 3,
+ "Received" => 4,
+ "Cancelled" => 5,
+ _ => -1
+ };
+ }
+ return -1;
+ }
+ private static decimal ReadDecimal(JsonElement source, string name)
+ {
+ if (!source.TryGetProperty(name, out var value) &&
+ !source.TryGetProperty(char.ToUpperInvariant(name[0]) + name[1..], out value))
+ return 0m;
+ if (value.ValueKind == JsonValueKind.Number && value.TryGetDecimal(out var number))
+ return number;
+ return value.ValueKind == JsonValueKind.String &&
+ decimal.TryParse(value.GetString(), NumberStyles.Number, CultureInfo.InvariantCulture, out number)
+ ? number
+ : 0m;
+ }
+ private static string? ReadText(JsonElement source, string name) =>
+ CreateEstimateDialog.ReadString(source, name);
+ private sealed record PurchaseOrderLineOption(
+ Guid Id, string Description, string Unit, decimal Ordered, decimal Received, decimal Remaining)
+ {
+ public override string ToString() =>
+ $"{Description} · {Received:N3}/{Ordered:N3} {Unit} received";
+ }
+}
+internal sealed class CreateEmployeeDialog : OperationDialogBase
+{
+ private readonly Guid? _employeeId;
+ private readonly TextBox _employeeNumber = new() { MaxLength = 32 };
+ private readonly TextBox _firstName = new() { MaxLength = 100 };
+ private readonly TextBox _lastName = new() { MaxLength = 100 };
+ private readonly ComboBox _position = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+ private readonly DateTimePicker _hireDate = new()
+ {
+ Format = DateTimePickerFormat.Short,
+ MaxDate = DateTime.Today,
+ Value = DateTime.Today
+ };
+ private readonly TextBox _identityUserId = new() { MaxLength = 36 };
+ private readonly TextBox _email = new() { MaxLength = 254 };
+ private readonly TextBox _phone = new() { MaxLength = 40 };
+ public CreateEmployeeDialog(DesktopApiClient api, Guid? employeeId = null)
+ : base(api, employeeId.HasValue ? "Edit employee" : "New employee",
+ "Employment details are owned by Organization; login credentials remain in Identity.",
+ 760)
+ {
+ _employeeId = employeeId;
+ AddField("Employee number *", _employeeNumber);
+ AddField("First name *", _firstName);
+ AddField("Last name *", _lastName);
+ AddField("Position *", _position);
+ AddField("Hire date *", _hireDate);
+ AddField("Linked Identity user id (optional)", _identityUserId);
+ AddField("Work email", _email);
+ AddField("Work phone", _phone);
+ SaveButton.Values.Text = employeeId.HasValue ? "Save changes →" : "Create employee →";
+ Shown += async (_, _) =>
+ {
+ await LoadPositionsAsync();
+ if (_employeeId.HasValue)
+ await LoadEmployeeAsync();
+ };
+ }
+ private async Task LoadPositionsAsync()
+ {
+ SaveButton.Enabled = false;

@@ -1,0 +1,99 @@
+70
+ else
+ 
+{
+ layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ 
+}
+ var grid = CreateGrid();
+ _currentGrid = grid;
+ if (page.Equals("Projects", StringComparison.OrdinalIgnoreCase))
+ 
+{
+ grid.SelectionChanged += (_, _) =>
+ 
+{
+ if (_editProjectButton is not null && !_editProjectButton.IsDisposed)
+ _editProjectButton.Enabled = GetSelectedGridRecordId().HasValue;
+ };
+ grid.CellDoubleClick += async (_, args) =>
+ 
+{
+ if (args.RowIndex >= 0)
+ await EditProjectAsync();
+ };
+ 
+}
+ if (page.Equals("Clients", StringComparison.OrdinalIgnoreCase) ||
+ page.Equals("Land plots", StringComparison.OrdinalIgnoreCase))
+ 
+{
+ grid.SelectionChanged += (_, _) =>
+ 
+{
+ var selected = GetSelectedGridRecordId().HasValue;
+ if (_editReferenceButton is not null && !_editReferenceButton.IsDisposed)
+ _editReferenceButton.Enabled = selected;
+ if (_archiveReferenceButton is not null && !_archiveReferenceButton.IsDisposed)
+ _archiveReferenceButton.Enabled = selected;
+ };
+ grid.CellDoubleClick += async (_, args) =>
+ 
+{
+ if (args.RowIndex >= 0)
+ await EditReferenceRecordAsync();
+ };
+ 
+}
+ if (page.Equals("Inventory", StringComparison.OrdinalIgnoreCase))
+ 
+{
+ grid.SelectionChanged += (_, _) =>
+ 
+{
+ if (_editStockItemButton is not null && !_editStockItemButton.IsDisposed)
+ _editStockItemButton.Enabled = GetSelectedGridRecordId().HasValue;
+ };
+ grid.CellDoubleClick += async (_, args) =>
+ 
+{
+ if (args.RowIndex >= 0)
+ await EditStockItemAsync();
+ };
+ 
+}
+ if (page.Equals("Plant & material catalog", StringComparison.OrdinalIgnoreCase))
+ 
+{
+ grid.SelectionChanged += (_, _) =>
+ 
+{
+ if (_editCatalogButton is not null && !_editCatalogButton.IsDisposed)
+ _editCatalogButton.Enabled = GetSelectedGridRecordId().HasValue;
+ };
+ grid.CellDoubleClick += async (_, args) =>
+ 
+{
+ if (args.RowIndex >= 0)
+ await EditCatalogRecordAsync();
+ };
+ 
+}
+ if (page.Equals("Suppliers", StringComparison.OrdinalIgnoreCase))
+ 
+{
+ grid.SelectionChanged += (_, _) =>
+ 
+{
+ if (_editSupplierButton is not null && !_editSupplierButton.IsDisposed)
+ _editSupplierButton.Enabled = GetSelectedGridRecordId().HasValue;
+ };
+ grid.CellDoubleClick += async (_, args) =>
+ 
+{
+ if (args.RowIndex >= 0)
+ await EditSupplierAsync();
+ };
+ 
+}
+ if (page.Equals("Organization", StringComparison.OrdinalIgnoreCase))

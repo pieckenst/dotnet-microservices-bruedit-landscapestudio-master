@@ -1,0 +1,73 @@
+81
+ protected OperationDialogBase(DesktopApiClient api, string title, string subtitle, int height = 650)
+ {
+ Api = api ?? throw new ArgumentNullException(nameof(api));
+ Text = title;
+ StartPosition = FormStartPosition.CenterParent;
+ MinimumSize = new Size(620, 520);
+ ClientSize = new Size(680, height);
+ AutoScaleMode = AutoScaleMode.Dpi;
+ Font = new Font("Segoe UI", 10f);
+ BackColor = Color.FromArgb(246, 248, 246);
+ var root = new TableLayoutPanel
+ {
+ Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3,
+ Padding = new Padding(26), BackColor = Color.White
+ };
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 72));
+ root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
+ Controls.Add(root);
+ var header = new Panel { Dock = DockStyle.Fill };
+ header.Controls.Add(new Label
+ {
+ Text = title, AutoSize = true,
+ Font = new Font("Segoe UI Semibold", 17f, FontStyle.Bold),
+ ForeColor = Color.FromArgb(33, 47, 40), Location = new Point(0, 0)
+ });
+ header.Controls.Add(new Label
+ {
+ Text = subtitle, AutoSize = true,
+ Font = new Font("Segoe UI", 9f),
+ ForeColor = Color.FromArgb(112, 127, 118), Location = new Point(1, 39)
+ });
+ root.Controls.Add(header, 0, 0);
+ Fields = new FlowLayoutPanel
+ {
+ Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown,
+ WrapContents = false, AutoScroll = true, BackColor = Color.White,
+ Padding = new Padding(0, 4, 10, 4)
+ };
+ root.Controls.Add(Fields, 0, 1);
+ var footer = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+ footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+ footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+ Status = new Label
+ {
+ Dock = DockStyle.Fill, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft,
+ ForeColor = Color.FromArgb(112, 127, 118), Font = new Font("Segoe UI", 8.5f)
+ };
+ footer.Controls.Add(Status, 0, 0);
+ var actions = new FlowLayoutPanel
+ {
+ Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft,
+ WrapContents = false, AutoSize = true
+ };
+ var cancel = new KryptonButton { Width = 96, Height = 40, ButtonStyle = ButtonStyle.LowProfile };
+ cancel.Values.Text = "Cancel";
+ cancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
+ SaveButton = new KryptonButton { Width = 156, Height = 40, ButtonStyle = ButtonStyle.Standalone };
+ SaveButton.Values.Text = "Create record →";
+ SaveButton.StateCommon.Back.Color1 = Color.FromArgb(66, 125, 91);
+ SaveButton.StateCommon.Back.Color2 = Color.FromArgb(66, 125, 91);
+ SaveButton.StateCommon.Border.DrawBorders = PaletteDrawBorders.None;
+ SaveButton.StateCommon.Content.ShortText.Color1 = Color.White;
+ SaveButton.StateCommon.Content.ShortText.Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold);
+ SaveButton.StateTracking.Back.Color1 = Color.FromArgb(52, 104, 73);
+ SaveButton.StateTracking.Back.Color2 = Color.FromArgb(52, 104, 73);
+ SaveButton.Click += async (_, _) => await SaveAsync();
+ actions.Controls.Add(cancel);
+ actions.Controls.Add(SaveButton);
+ footer.Controls.Add(actions, 1, 0);
+ root.Controls.Add(footer, 0, 2);
+ CancelButton = cancel;

@@ -1,0 +1,70 @@
+55
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = exception.Message;
+ }
+ catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = exception is TaskCanceledException ? "The request timed out." : exception.Message;
+ }
+ finally
+ {
+ if (!IsDisposed) _save.Enabled = _project.Items.Count > 0;
+ }
+ }
+ internal static JsonElement GetItems(JsonElement response)
+ {
+ if (response.ValueKind == JsonValueKind.Object)
+ {
+ if (TryGetProperty(response, "items", out var items)) return items;
+ if (TryGetProperty(response, "data", out var data) && data.ValueKind == JsonValueKind.Array) return data;
+ }
+ return response;
+ }
+ internal static bool TryGetProperty(JsonElement source, string name, out JsonElement value)
+ {
+ if (source.ValueKind == JsonValueKind.Object)
+ foreach (var property in source.EnumerateObject())
+ if (property.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+ {
+ value = property.Value;
+ return true;
+ }
+ value = default;
+ return false;
+ }
+ internal static string? ReadString(JsonElement source, string name)
+ {
+ if (!TryGetProperty(source, name, out var value)) return null;
+ return value.ValueKind == JsonValueKind.String ? value.GetString() : value.ToString();
+ }
+ internal static bool ReadBoolean(JsonElement source, string name) =>
+ TryGetProperty(source, name, out var value) && value.ValueKind == JsonValueKind.True;
+ internal static void SetPrimaryStyle(KryptonButton button)
+ {
+ button.StateCommon.Back.Color1 = Color.FromArgb(66, 125, 91);
+ button.StateCommon.Back.Color2 = Color.FromArgb(66, 125, 91);
+ button.StateCommon.Border.DrawBorders = PaletteDrawBorders.None;
+ button.StateCommon.Content.ShortText.Color1 = Color.White;
+ button.StateCommon.Content.ShortText.Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold);
+ button.StateTracking.Back.Color1 = Color.FromArgb(52, 104, 73);
+ button.StateTracking.Back.Color2 = Color.FromArgb(52, 104, 73);
+ }
+ private sealed record ProjectItem(Guid Id, string Label)
+ {
+ public override string ToString() => Label;
+ }
+}
+internal sealed class EstimateDetailsDialog : KryptonForm
+{
+ private readonly DesktopApiClient _api;
+ private readonly Guid _estimateId;
+ private readonly Label _summary = new() { Dock = DockStyle.Fill, ForeColor = Color.FromArgb(112, 127, 118), AutoSize = false };
+ private readonly Label _status = new() { Dock = DockStyle.Fill, ForeColor = Color.FromArgb(112, 127, 118), AutoSize = false };
+ private readonly DataGridView _grid = CreateGrid();
+ private readonly ComboBox _itemType = new() { Width = 120, DropDownStyle = ComboBoxStyle.DropDownList };
+ private readonly ComboBox _catalogItem = new() { Width = 240, DropDownStyle = ComboBoxStyle.DropDownList };
+ private bool _loadingCatalogItems;
+ private bool _suppressCatalogReload;
+ private readonly TextBox _description = new() { Width = 230, MaxLength = 500 };

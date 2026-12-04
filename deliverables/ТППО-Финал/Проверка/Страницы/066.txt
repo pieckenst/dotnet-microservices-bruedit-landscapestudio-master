@@ -1,0 +1,73 @@
+67
+ create.Margin = new Padding(8, 0, 0, 0);
+ create.Click += async (_, _) => await CreatePositionAsync();
+ actions.Controls.Add(create);
+ var edit = CreateSecondaryButton("Edit selected");
+ edit.Margin = new Padding(8, 0, 0, 0);
+ edit.Enabled = false;
+ edit.Click += async (_, _) => await EditPositionAsync();
+ _editPositionButton = edit;
+ actions.Controls.Add(edit);
+ }
+ if (_api is not null && page.Equals("Organization", StringComparison.OrdinalIgnoreCase))
+ {
+ var create = CreatePrimaryButton("＋ New employee");
+ create.Margin = new Padding(8, 0, 0, 0);
+ create.Click += async (_, _) => await CreateEmployeeAsync();
+ actions.Controls.Add(create);
+ var edit = CreateSecondaryButton("Edit selected");
+ edit.Margin = new Padding(8, 0, 0, 0);
+ edit.Enabled = false;
+ edit.Click += async (_, _) => await EditEmployeeAsync();
+ _editEmployeeButton = edit;
+ actions.Controls.Add(edit);
+ var changeStatus = CreateSecondaryButton("Change status");
+ changeStatus.Margin = new Padding(8, 0, 0, 0);
+ changeStatus.Enabled = false;
+ changeStatus.Click += async (_, _) => await ChangeEmployeeStatusAsync();
+ _changeEmployeeStatusButton = changeStatus;
+ actions.Controls.Add(changeStatus);
+ }
+ if (_api is not null && page.Equals("Procurement", StringComparison.OrdinalIgnoreCase))
+ {
+ var create = CreatePrimaryButton("＋ New purchase order");
+ create.Margin = new Padding(8, 0, 0, 0);
+ create.Click += async (_, _) => await CreatePurchaseOrderAsync();
+ actions.Controls.Add(create);
+ }
+ if (_api is not null && page.Equals("Procurement", StringComparison.OrdinalIgnoreCase))
+ {
+ var manage = CreateSecondaryButton("Manage selected…");
+ manage.Margin = new Padding(8, 0, 0, 0);
+ manage.Click += async (_, _) => await ManagePurchaseOrderAsync();
+ actions.Controls.Add(manage);
+ }
+ }
+ header.Controls.Add(actions, 1, 0);
+ return header;
+ }
+ private static string PageSubtitle(string page) => page switch
+ {
+ "Overview" => "Live activity and operational signals from your service workspace.",
+ "Projects" => "Plan and manage landscaping projects using live Project API records.",
+ "Estimates" => "Review estimates returned by the configured project service.",
+ "Clients" => "Maintain client records owned by the Project service.",
+ "Land plots" => "Maintain project sites and their address, area and soil details.",
+ "Plant & material catalog" => "Browse the plant, material and work-type catalogs.",
+ "Procurement" => "Purchase orders and supplier deliveries from Procurement.",
+ "Inventory" => "Stock levels and inventory records from Procurement.",
+ "Suppliers" => "Supplier records and contact channels from Procurement.",
+ "Organization" => "Employee records and their Identity account links from Organization.",
+ "Positions" => "Manage organizational roles and ranking used by employee records.",
+ "Work assignments" => "Schedule employees and brigades against landscaping projects.",
+ "Settings" => "Configure the gateway connection and authenticate with Identity.",
+ _ => "Live service-backed data from Landscape Studio."
+ };
+ private async Task LoadPageAsync(string page, Panel body, int generation, CancellationToken cancellationToken)
+ {
+ try
+ {
+ if (page.Equals("Overview", StringComparison.OrdinalIgnoreCase))
+ await LoadOverviewAsync(body, generation, cancellationToken);
+ else
+ await LoadTablePageAsync(page, body, generation, cancellationToken);

@@ -1,0 +1,77 @@
+69
+ private async Task LoadTablePageAsync(string page, Panel body, int generation, CancellationToken cancellationToken)
+ {
+ var queryPanel = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(14) };
+ var isCatalog = page.Equals("Plant & material catalog", StringComparison.OrdinalIgnoreCase);
+ var isEstimates = page.Equals("Estimates", StringComparison.OrdinalIgnoreCase);
+ var rowCount = isCatalog || isEstimates ? 2 : 1;
+ var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = rowCount, BackColor = Color.White };
+ if (rowCount == 2)
+ {
+ layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+ layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ var filterBar = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false,
+AutoScroll = true };
+ if (isCatalog)
+ {
+ var plant = CreateSecondaryButton("Plants");
+ var material = CreateSecondaryButton("Materials");
+ var work = CreateSecondaryButton("Work types");
+ plant.Click += async (_, _) => { _catalogResource = "Plants"; await ShowPageAsync(_activePage); };
+ material.Click += async (_, _) => { _catalogResource = "Materials"; await ShowPageAsync(_activePage); };
+ work.Click += async (_, _) => { _catalogResource = "Work types"; await ShowPageAsync(_activePage); };
+ filterBar.Controls.Add(plant);
+ filterBar.Controls.Add(material);
+ filterBar.Controls.Add(work);
+ }
+ else if (isEstimates)
+ {
+ var projects = new ComboBox { Width = 360, DropDownStyle = ComboBoxStyle.DropDownList, Font = new Font("Segoe UI", 9.5f), 
+IntegralHeight = false };
+ var load = CreateSecondaryButton("Load estimates");
+ try
+ {
+ var projectResponse = await _api!.GetAsync("/Projects?page=1&pageSize=200", cancellationToken);
+ var rows = CreateEstimateDialog.GetItems(projectResponse);
+ if (rows.ValueKind == JsonValueKind.Array)
+ {
+ foreach (var row in rows.EnumerateArray())
+ {
+ if (CreateEstimateDialog.ReadBoolean(row, "isArchived")) continue;
+ if (!Guid.TryParse(CreateEstimateDialog.ReadString(row, "id"), out var projectId) || projectId == Guid.Empty) continue;
+ var number = CreateEstimateDialog.ReadString(row, "projectNumber") ?? string.Empty;
+ var name = CreateEstimateDialog.ReadString(row, "name") ?? "(unnamed project)";
+ projects.Items.Add(new EstimateProjectItem(projectId, string.IsNullOrWhiteSpace(number) ? name : $"{number} — {name}"));
+ }
+ }
+ if (_selectedEstimateProjectId.HasValue)
+ {
+ for (var i = 0; i < projects.Items.Count; i++)
+ if (projects.Items[i] is EstimateProjectItem item && item.Id == _selectedEstimateProjectId.Value)
+ {
+ projects.SelectedIndex = i;
+ break;
+ }
+ }
+ if (projects.SelectedIndex < 0 && projects.Items.Count > 0) projects.SelectedIndex = 0;
+ load.Click += async (_, _) =>
+ {
+ if (projects.SelectedItem is EstimateProjectItem item)
+ {
+ _selectedEstimateProjectId = item.Id;
+ await ShowPageAsync("Estimates");
+ }
+ };
+ filterBar.Controls.Add(new Label { Text = "Project", AutoSize = true, Margin = new Padding(0, 9, 0, 0), ForeColor = Muted });
+ filterBar.Controls.Add(projects);
+ filterBar.Controls.Add(load);
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or 
+JsonException)
+ {
+ ShowErrorState(body, $"Projects could not be loaded: {exception.Message}", "Check the Project API and refresh the page.");
+ return;
+ }
+ }
+ layout.Controls.Add(filterBar, 0, 0);
+ }

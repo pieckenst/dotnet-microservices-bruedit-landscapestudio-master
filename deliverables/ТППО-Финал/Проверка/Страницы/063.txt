@@ -1,0 +1,71 @@
+64
+ {
+ var button = new KryptonButton
+ {
+ Width = 210, Height = 42, Margin = new Padding(0, 2, 0, 2),
+ ButtonStyle = ButtonStyle.LowProfile, Cursor = Cursors.Hand, Tag = text, TabStop = false
+ };
+ button.Values.Text = " " + text;
+ button.StateCommon.Back.Color1 = Sidebar;
+ button.StateCommon.Back.Color2 = Sidebar;
+ button.StateCommon.Border.DrawBorders = PaletteDrawBorders.None;
+ button.StateCommon.Content.ShortText.Color1 = Color.FromArgb(218, 230, 222);
+ button.StateCommon.Content.ShortText.Font = new Font("Segoe UI", 9.5f);
+ button.StateCommon.Content.ShortText.TextH = PaletteRelativeAlign.Near;
+ button.StateCommon.Content.ShortText.TextV = PaletteRelativeAlign.Center;
+ button.StateTracking.Back.Color1 = Color.FromArgb(40, 65, 53);
+ button.StateTracking.Back.Color2 = Color.FromArgb(40, 65, 53);
+ button.StatePressed.Back.Color1 = Color.FromArgb(52, 83, 66);
+ button.StatePressed.Back.Color2 = Color.FromArgb(52, 83, 66);
+ button.Click += async (_, _) => await ShowPageAsync(text);
+ return button;
+ }
+ private async Task ShowPageAsync(string page)
+ {
+ _activePage = page;
+ _currentGrid = null;
+ _loadCancellation?.Cancel();
+ _loadCancellation?.Dispose();
+ _loadCancellation = new CancellationTokenSource(TimeSpan.FromSeconds(35));
+ var cancellationToken = _loadCancellation.Token;
+ var generation = ++_loadGeneration;
+ foreach (var pair in _navButtons)
+ {
+ var selected = pair.Key.Equals(page, StringComparison.OrdinalIgnoreCase);
+ pair.Value.StateCommon.Back.Color1 = selected ? Color.FromArgb(218, 232, 220) : Sidebar;
+ pair.Value.StateCommon.Back.Color2 = selected ? Color.FromArgb(218, 232, 220) : Sidebar;
+ pair.Value.StateCommon.Content.ShortText.Color1 = selected ? Ink : Color.FromArgb(218, 230, 222);
+ pair.Value.StateTracking.Back.Color1 = selected ? Color.FromArgb(218, 232, 220) : Color.FromArgb(40, 65, 53);
+ pair.Value.StateTracking.Back.Color2 = selected ? Color.FromArgb(218, 232, 220) : Color.FromArgb(40, 65, 53);
+ }
+ _content.SuspendLayout();
+ _content.Controls.Clear();
+ var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = Canvas, Margin = 
+Padding.Empty };
+ layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 90));
+ layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ _editProjectButton = null;
+ _editReferenceButton = null;
+ _archiveReferenceButton = null;
+ _editStockItemButton = null;
+ _editCatalogButton = null;
+ _editSupplierButton = null;
+ var header = BuildPageHeader(page);
+ layout.Controls.Add(header, 0, 0);
+ var body = new Panel { Dock = DockStyle.Fill, BackColor = Canvas, Padding = Padding.Empty };
+ layout.Controls.Add(body, 0, 1);
+ _content.Controls.Add(layout);
+ _content.ResumeLayout();
+ if (page.Equals("Settings", StringComparison.OrdinalIgnoreCase))
+ {
+ ShowSettings(body);
+ return;
+ }
+ if (_api is null || !_api.IsAuthenticated)
+ {
+ ShowDisconnectedState(body);
+ return;
+ }
+ ShowLoadingState(body);
+ await LoadPageAsync(page, body, generation, cancellationToken);
+ }

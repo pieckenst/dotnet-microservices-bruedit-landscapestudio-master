@@ -1,0 +1,73 @@
+100
+ "The Organization service validates employment status transitions.", 420)
+ {
+ if (employeeId == Guid.Empty) throw new ArgumentException("Employee id is required.", nameof(employeeId));
+ _employeeId = employeeId;
+ _status.Items.AddRange(new object[]
+ {
+ new StatusOption("Active", "Active"),
+ new StatusOption("On leave", "OnLeave"),
+ new StatusOption("Inactive", "Inactive"),
+ new StatusOption("Terminated", "Terminated")
+ });
+ _status.SelectedItem = _status.Items.OfType<StatusOption>()
+ .FirstOrDefault(option => option.Value.Equals(currentStatus, StringComparison.OrdinalIgnoreCase))
+ ?? _status.Items[0];
+ AddField("Employment status", _status);
+ SaveButton.Values.Text = "Save status →";
+ }
+ protected override async Task SaveAsync()
+ {
+ if (_status.SelectedItem is not StatusOption selected) return;
+ SaveButton.Enabled = false;
+ SetInfo("Updating employee status…");
+ try
+ {
+ await Api.PatchAsync($"/Employees/{_employeeId:D}/status?status={Uri.EscapeDataString(selected.Value)}");
+ DialogResult = DialogResult.OK;
+ Close();
+ }
+ catch (DesktopApiException exception)
+ {
+ SetError(exception.Message);
+ }
+ catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError(exception is TaskCanceledException ? "The request timed out." : exception.Message);
+ }
+ finally
+ {
+ if (!IsDisposed) SaveButton.Enabled = true;
+ }
+ }
+ private sealed record StatusOption(string Label, string Value)
+ {
+ public override string ToString() => Label;
+ }
+}
+internal sealed class CreatePositionDialog : OperationDialogBase
+{
+ private readonly Guid? _positionId;
+ private readonly TextBox _code = new() { MaxLength = 32 };
+ private readonly TextBox _title = new() { MaxLength = 120 };
+ private readonly TextBox _description = new() { MaxLength = 1000, Multiline = true, ScrollBars = ScrollBars.Vertical };
+ private readonly NumericUpDown _rank = new() { Minimum = 1, Maximum = 1000, Value = 1, DecimalPlaces = 0 };
+ private readonly CheckBox _isActive = new() { Checked = true };
+ public CreatePositionDialog(DesktopApiClient api, Guid? positionId = null)
+ : base(api, positionId.HasValue ? "Edit position" : "New position",
+ "Positions define organizational roles and ranking; employee records reference an active position.", 650)
+ {
+ _positionId = positionId;
+ AddField("Position code *", _code);
+ AddField("Title *", _title);
+ AddField("Rank *", _rank);
+ AddField("Description", _description, height: 100);
+ AddCheckBox("Active and available for new employee assignments", _isActive);
+ SaveButton.Values.Text = positionId.HasValue ? "Save changes →" : "Create position →";
+ Shown += async (_, _) =>
+ {
+ if (_positionId.HasValue) await LoadPositionAsync();
+ };
+ }
+ private async Task LoadPositionAsync()
+ {

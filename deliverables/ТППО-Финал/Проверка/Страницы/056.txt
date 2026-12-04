@@ -1,0 +1,75 @@
+57
+ Shown += async (_, _) => { await LoadCatalogItemsAsync(); await RefreshEstimateAsync(); };
+ }
+ private Control BuildLineEditor()
+ {
+ var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(0, 8, 0, 0), Margin = 
+Padding.Empty };
+ panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 26));
+ panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+ panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ panel.Controls.Add(new Label { Text = "Add line item (drafts only)", AutoSize = true, ForeColor = Color.FromArgb(33, 47, 40), Font = new 
+Font("Segoe UI Semibold", 11f, FontStyle.Bold) }, 0, 0);
+ var row = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, AutoScroll = 
+true, Margin = Padding.Empty };
+ _itemType.Font = _catalogItem.Font = _description.Font = _unit.Font = new Font("Segoe UI", 9f);
+ _quantity.Font = _price.Font = _cost.Font = new Font("Segoe UI", 9f);
+ row.Controls.Add(_itemType);
+ row.Controls.Add(_catalogItem);
+ row.Controls.Add(_description);
+ row.Controls.Add(_quantity);
+ row.Controls.Add(_unit);
+ row.Controls.Add(_price);
+ row.Controls.Add(_cost);
+ row.Controls.Add(_hasCost);
+ row.Controls.Add(_add);
+ row.Controls.Add(_remove);
+ panel.Controls.Add(row, 0, 1);
+ panel.Controls.Add(_status, 0, 2);
+ return panel;
+ }
+ private Control BuildTransitions()
+ {
+ var panel = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, AutoScroll 
+= true, Padding = new Padding(0, 6, 0, 0) };
+ var refresh = new KryptonButton { Width = 100, Height = 36, ButtonStyle = ButtonStyle.LowProfile };
+ refresh.Values.Text = "Refresh";
+ refresh.Click += async (_, _) => await RefreshEstimateAsync();
+ var close = new KryptonButton { Width = 100, Height = 36, ButtonStyle = ButtonStyle.LowProfile };
+ close.Values.Text = "Close";
+ close.Click += (_, _) => Close();
+ panel.Controls.Add(_submit);
+ panel.Controls.Add(_approve);
+ panel.Controls.Add(_reject);
+ panel.Controls.Add(refresh);
+ panel.Controls.Add(close);
+ return panel;
+ }
+ private async Task RefreshEstimateAsync()
+ {
+ SetBusy(true);
+ _status.ForeColor = Color.FromArgb(112, 127, 118);
+ _status.Text = "Loading estimate…";
+ try
+ {
+ var estimate = await _api.GetAsync($"Estimates/{_estimateId:D}");
+ _state = ReadEnum(estimate, "status", ["Draft", "Submitted", "Approved", "Rejected", "Superseded"]);
+ var version = CreateEstimateDialog.ReadString(estimate, "version") ?? string.Empty;
+ var total = ReadDecimal(estimate, "estimatedTotal");
+ var project = CreateEstimateDialog.ReadString(estimate, "projectId") ?? string.Empty;
+ _summary.Text = $"Version {version} · Status: {_state} · Total: {total:N2} · Project {project}";
+ var lineItems = CreateEstimateDialog.TryGetProperty(estimate, "lineItems", out var returnedLines)
+ ? returnedLines
+ : default;
+ _grid.DataSource = ToDataTable(lineItems);
+ _status.ForeColor = Color.FromArgb(75, 115, 83);
+ _status.Text = $"Loaded {(_grid.Rows.Count):N0} line-item row(s).";
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = exception.Message;
+ }
+ finally
+ {
+ SetBusy(false);

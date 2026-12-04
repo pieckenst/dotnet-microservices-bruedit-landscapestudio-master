@@ -1,0 +1,80 @@
+﻿[
+    {
+        "heading":  "Введение",
+        "key":  "TPPOHeading1",
+        "physical":  3,
+        "page":  4
+    },
+    {
+        "heading":  "1 Описание предметной области",
+        "key":  "TPPOHeading2",
+        "physical":  5,
+        "page":  6
+    },
+    {
+        "heading":  "1.1 Общие положения",
+        "key":  "TPPOHeading3",
+        "physical":  5,
+        "page":  6
+    },
+    {
+        "heading":  "1.2 Постановка задачи",
+        "key":  "TPPOHeading4",
+        "physical":  8,
+        "page":  9
+    },
+    {
+        "heading":  "2 Технологии разработки приложения",
+        "key":  "TPPOHeading5",
+        "physical":  11,
+        "page":  12
+    },
+    {
+        "heading":  "2.1 Алгоритм решения",
+        "key":  "TPPOHeading6",
+        "physical":  11,
+        "page":  12
+    },
+    {
+        "heading":  "2.2 Макет приложения",
+        "key":  "TPPOHeading7",
+        "physical":  13,
+        "page":  14
+    },
+    {
+        "heading":  "2.3 Описание программы",
+        "key":  "TPPOHeading8",
+        "physical":  15,
+        "page":  16
+    },
+    {
+        "heading":  "2.4 Результаты работы программы",
+        "key":  "TPPOHeading9",
+        "physical":  25,
+        "page":  26
+    },
+    {
+        "heading":  "3 Руководство пользователя",
+        "key":  "TPPOHeading10",
+        "physical":  35,
+        "page":  36
+    },
+    {
+        "heading":  "Заключение",
+        "key":  "TPPOHeading11",
+        "physical":  39,
+        "page":  40
+    },
+    {
+        "heading":  "Список использованных источников",
+        "key":  "TPPOHeading12",
+        "physical":  40,
+        "page":  41
+    },
+    {
+        "heading":  "Приложение. Код программы",
+        "key":  "TPPOHeading13",
+        "physical":  41,
+        "page":  42
+    }
+]

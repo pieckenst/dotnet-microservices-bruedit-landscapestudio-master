@@ -1,0 +1,72 @@
+98
+ SetInfo("Loading active positions…");
+ try
+ {
+ var response = await Api.GetAsync("/Positions?page=1&pageSize=200");
+ var items = CreateEstimateDialog.GetItems(response);
+ _position.Items.Clear();
+ if (items.ValueKind == JsonValueKind.Array)
+ {
+ foreach (var item in items.EnumerateArray())
+ {
+ if (!CreateEstimateDialog.ReadBoolean(item, "isActive")) continue;
+ if (!Guid.TryParse(CreateEstimateDialog.ReadString(item, "id"), out var id) || id == Guid.Empty) continue;
+ var code = CreateEstimateDialog.ReadString(item, "code") ?? string.Empty;
+ var title = CreateEstimateDialog.ReadString(item, "title") ?? string.Empty;
+ if (string.IsNullOrWhiteSpace(title)) continue;
+ _position.Items.Add(new PositionOption(id, $"{code} — {title}"));
+ }
+ }
+ if (_position.Items.Count == 0)
+ {
+ SetError("No active positions are available. Create a position before adding an employee.");
+ return;
+ }
+ _position.SelectedIndex = 0;
+ SetInfo($"Loaded {_position.Items.Count} active position(s).");
+ SaveButton.Enabled = true;
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError($"Could not load positions: {exception.Message}");
+ }
+ }
+ private async Task LoadEmployeeAsync()
+ {
+ SaveButton.Enabled = false;
+ SetInfo("Loading employee…");
+ try
+ {
+ var employee = await Api.GetAsync($"/Employees/{_employeeId:D}");
+ _employeeNumber.Text = CreateEstimateDialog.ReadString(employee, "employeeNumber") ?? string.Empty;
+ _firstName.Text = CreateEstimateDialog.ReadString(employee, "firstName") ?? string.Empty;
+ _lastName.Text = CreateEstimateDialog.ReadString(employee, "lastName") ?? string.Empty;
+ _identityUserId.Text = CreateEstimateDialog.ReadString(employee, "identityUserId") ?? string.Empty;
+ _email.Text = CreateEstimateDialog.ReadString(employee, "email") ?? string.Empty;
+ _phone.Text = CreateEstimateDialog.ReadString(employee, "phone") ?? string.Empty;
+ if (DateTime.TryParse(CreateEstimateDialog.ReadString(employee, "hireDate"),
+ CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var hireDate))
+ _hireDate.Value = hireDate.Date > DateTime.Today ? DateTime.Today : hireDate.Date;
+ if (Guid.TryParse(CreateEstimateDialog.ReadString(employee, "positionId"), out var positionId))
+ {
+ var selected = _position.Items.OfType<PositionOption>().FirstOrDefault(x => x.Id == positionId);
+ if (selected is not null) _position.SelectedItem = selected;
+ else
+ {
+ SetError("The employee's current position is inactive or unavailable. Select an active position before saving.");
+ return;
+ }
+ }
+ SetInfo("Employee loaded. Changes will be validated by Organization.");
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError($"Could not load employee: {exception.Message}");
+ }
+ finally
+ {
+ if (!IsDisposed) SaveButton.Enabled = _position.Items.Count > 0;
+ }
+ }
+ protected override async Task SaveAsync()
+ {

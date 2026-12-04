@@ -1,0 +1,75 @@
+65
+ private Control BuildPageHeader(string page)
+ {
+ var header = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Canvas, Margin = 
+Padding.Empty };
+ header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+ header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+ var text = new Panel { Dock = DockStyle.Fill, BackColor = Canvas };
+ var title = new Label { Text = page, AutoSize = true, ForeColor = Ink, Font = new Font("Segoe UI Semibold", 22f, FontStyle.Bold), Location 
+= new Point(0, 0) };
+ var subtitle = new Label
+ {
+ Text = PageSubtitle(page), AutoSize = true, ForeColor = Muted,
+ Font = new Font("Segoe UI", 9.5f), Location = new Point(2, 43)
+ };
+ text.Controls.Add(title);
+ text.Controls.Add(subtitle);
+ header.Controls.Add(text, 0, 0);
+ var actions = new FlowLayoutPanel
+ {
+ Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false,
+ AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(0, 15, 0, 0)
+ };
+ if (!page.Equals("Settings", StringComparison.OrdinalIgnoreCase))
+ {
+ var refresh = CreateSecondaryButton("Refresh");
+ refresh.Click += async (_, _) => await ShowPageAsync(_activePage);
+ actions.Controls.Add(refresh);
+ if (_api is not null && page.Equals("Projects", StringComparison.OrdinalIgnoreCase))
+ {
+ var create = CreatePrimaryButton("＋ New project");
+ create.Margin = new Padding(8, 0, 0, 0);
+ create.Click += async (_, _) => await CreateProjectAsync();
+ actions.Controls.Add(create);
+ }
+ if (_api is not null && page.Equals("Projects", StringComparison.OrdinalIgnoreCase))
+ {
+ var edit = CreateSecondaryButton("Edit selected");
+ edit.Margin = new Padding(8, 0, 0, 0);
+ edit.Enabled = false;
+ edit.Click += async (_, _) => await EditProjectAsync();
+ _editProjectButton = edit;
+ actions.Controls.Add(edit);
+ }
+ if (_api is not null &&
+ (page.Equals("Clients", StringComparison.OrdinalIgnoreCase) ||
+ page.Equals("Land plots", StringComparison.OrdinalIgnoreCase)))
+ {
+ var createLabel = page.Equals("Clients", StringComparison.OrdinalIgnoreCase)
+ ? "＋ New client" : "＋ New land plot";
+ var createReference = CreatePrimaryButton(createLabel);
+ createReference.Margin = new Padding(8, 0, 0, 0);
+ createReference.Click += async (_, _) => await CreateReferenceRecordAsync();
+ actions.Controls.Add(createReference);
+ var editReference = CreateSecondaryButton("Edit selected");
+ editReference.Margin = new Padding(8, 0, 0, 0);
+ editReference.Enabled = false;
+ editReference.Click += async (_, _) => await EditReferenceRecordAsync();
+ _editReferenceButton = editReference;
+ actions.Controls.Add(editReference);
+ var archiveReference = CreateSecondaryButton("Archive selected");
+ archiveReference.Margin = new Padding(8, 0, 0, 0);
+ archiveReference.Enabled = false;
+ archiveReference.Click += async (_, _) => await ArchiveReferenceRecordAsync();
+ _archiveReferenceButton = archiveReference;
+ actions.Controls.Add(archiveReference);
+ }
+ if (_api is not null && page.Equals("Estimates", StringComparison.OrdinalIgnoreCase))
+ {
+ var create = CreatePrimaryButton("＋ New estimate");
+ create.Margin = new Padding(8, 0, 0, 0);
+ create.Click += async (_, _) => await CreateEstimateAsync();
+ actions.Controls.Add(create);
+ }
+ if (_api is not null && page.Equals("Plant & material catalog", StringComparison.OrdinalIgnoreCase))

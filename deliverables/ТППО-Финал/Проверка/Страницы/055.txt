@@ -1,0 +1,74 @@
+56
+ private readonly NumericUpDown _quantity = new() { Width = 86, DecimalPlaces = 3, Minimum = .001M, Maximum = 1000000000M, Value 
+= 1, Increment = .5M };
+ private readonly TextBox _unit = new() { Width = 64, MaxLength = 24, Text = "pcs" };
+ private readonly NumericUpDown _price = new() { Width = 105, DecimalPlaces = 2, Minimum = 0, Maximum = 1000000000M, Increment = 
+1M };
+ private readonly NumericUpDown _cost = new() { Width = 105, DecimalPlaces = 2, Minimum = 0, Maximum = 1000000000M, Increment = 
+1M };
+ private readonly CheckBox _hasCost = new() { Text = "Cost known", AutoSize = true, Checked = false };
+ private readonly KryptonButton _add = new() { Width = 125, Height = 36, ButtonStyle = ButtonStyle.Standalone };
+ private readonly KryptonButton _remove = new() { Width = 105, Height = 36, ButtonStyle = ButtonStyle.LowProfile };
+ private readonly KryptonButton _submit = new() { Width = 155, Height = 36, ButtonStyle = ButtonStyle.Standalone };
+ private readonly KryptonButton _approve = new() { Width = 115, Height = 36, ButtonStyle = ButtonStyle.Standalone };
+ private readonly KryptonButton _reject = new() { Width = 100, Height = 36, ButtonStyle = ButtonStyle.Standalone };
+ private string _state = "Draft";
+ private bool _busy;
+ public EstimateDetailsDialog(DesktopApiClient api, Guid estimateId)
+ {
+ _api = api;
+ _estimateId = estimateId;
+ Text = "Estimate details";
+ StartPosition = FormStartPosition.CenterParent;
+ MinimumSize = new Size(1000, 730);
+ ClientSize = new Size(1160, 800);
+ AutoScaleMode = AutoScaleMode.Dpi;
+ Font = new Font("Segoe UI", 9.5f);
+ BackColor = Color.FromArgb(246, 248, 246);
+ var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(20), BackColor = 
+Color.White };
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
+ root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 165));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
+ Controls.Add(root);
+ var header = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Margin = Padding.Empty };
+ header.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
+ header.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ header.Controls.Add(new Label { Text = "Estimate details", AutoSize = true, ForeColor = Color.FromArgb(33, 47, 40), Font = new 
+Font("Segoe UI Semibold", 17f, FontStyle.Bold) }, 0, 0);
+ header.Controls.Add(_summary, 0, 1);
+ root.Controls.Add(header, 0, 0);
+ root.Controls.Add(_grid, 0, 1);
+ root.Controls.Add(BuildLineEditor(), 0, 2);
+ root.Controls.Add(BuildTransitions(), 0, 3);
+ _itemType.Items.Add(new ItemType(0, "Work"));
+ _itemType.Items.Add(new ItemType(1, "Material"));
+ _itemType.Items.Add(new ItemType(2, "Plant"));
+ _itemType.Items.Add(new ItemType(3, "Equipment"));
+ _itemType.Items.Add(new ItemType(4, "Other"));
+ _itemType.SelectedIndex = 1;
+ _catalogItem.Items.Add(new CatalogItemOption(null, 1, "Custom line — no Catalog reference", string.Empty, "pcs", 0m));
+ _catalogItem.SelectedIndex = 0;
+ _itemType.SelectedIndexChanged += async (_, _) =>
+ {
+ if (!_suppressCatalogReload)
+ await LoadCatalogItemsAsync();
+ };
+ _catalogItem.SelectedIndexChanged += (_, _) => ApplyCatalogSelection();
+ _add.Values.Text = "Add line item";
+ CreateEstimateDialog.SetPrimaryStyle(_add);
+ _add.Click += async (_, _) => await AddLineItemAsync();
+ _remove.Values.Text = "Remove line";
+ _remove.StateCommon.Content.ShortText.Color1 = Color.FromArgb(153, 62, 56);
+ _remove.Enabled = false;
+ _remove.Click += async (_, _) => await RemoveLineItemAsync();
+ _grid.SelectionChanged += (_, _) => UpdateRemoveButton();
+ _submit.Values.Text = "Submit for approval";
+ CreateEstimateDialog.SetPrimaryStyle(_submit);
+ _submit.Click += async (_, _) => await TransitionAsync("submit");
+ _approve.Values.Text = "Approve";
+ CreateEstimateDialog.SetPrimaryStyle(_approve);
+ _approve.Click += async (_, _) => await TransitionAsync("approve");
+ _reject.Values.Text = "Reject";
+ _reject.Click += async (_, _) => await TransitionAsync("reject");

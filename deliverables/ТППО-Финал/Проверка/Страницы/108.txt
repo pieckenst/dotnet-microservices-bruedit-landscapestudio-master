@@ -1,0 +1,71 @@
+109
+ public static AccountProfileDto From(AccountProfile p) =>
+ new(p.Id, p.DisplayName, p.FirstName, p.LastName, p.Email, p.PhoneNumber, p.CompanyName, p.CreatedDate, p.LastModifiedDate);
+}
+public sealed record UpdateAccountPreferenceRequest(
+ [param: Required] string Theme,
+ [param: Required] string Language,
+ [param: Required, StringLength(80)] string TimeZone,
+ bool EmailNotificationsEnabled,
+ bool SmsNotificationsEnabled);
+public sealed record AccountPreferenceDto(
+ Guid UserId, string Theme, string Language, string TimeZone,
+ bool EmailNotificationsEnabled, bool SmsNotificationsEnabled)
+{
+ public static AccountPreferenceDto From(AccountPreference p) =>
+ new(p.Id, p.Theme, p.Language, p.TimeZone, p.EmailNotificationsEnabled, p.SmsNotificationsEnabled);
+}
+public sealed record AccountAddressRequest(
+ [param: Required, StringLength(80, MinimumLength = 1)] string Label,
+ [param: Required, StringLength(160, MinimumLength = 1)] string Line1,
+ [param: StringLength(160)] string? Line2,
+ [param: Required, StringLength(100, MinimumLength = 1)] string City,
+ [param: StringLength(100)] string? Region,
+ [param: StringLength(24)] string? PostalCode,
+ [param: Required, StringLength(2, MinimumLength = 2)] string Country,
+ bool IsDefault);
+public sealed record AccountAddressDto(
+ Guid Id, Guid UserId, string Label, string Line1, string? Line2, string City,
+ string? Region, string? PostalCode, string Country, bool IsDefault, DateTime CreatedDate)
+{
+ public static AccountAddressDto From(AccountAddress a) =>
+ new(a.Id, a.UserId, a.Label, a.Line1, a.Line2, a.City, a.Region, a.PostalCode, a.Country, a.IsDefault, a.CreatedDate);
+}
+using Account.API.EventBus;
+using Account.Application;
+using Account.Infrastructure;
+using Account.Infrastructure.Persistence;
+using Common.Logging;
+using EventBus.Messages.Common;
+using HealthChecks.UI.Client;
+using MassTransit;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using Serilog;
+using Shared.Common.Common;
+using Shared.ServiceKit.Auditing;
+using Shared.ServiceKit.Outbox;
+using Shared.Common.Outbox;
+using System.Security.Claims;
+using System.Text;
+var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog(SeriLogger.Configure);
+var keyText = builder.Configuration["Jwt:SigningKey"];
+if (string.IsNullOrWhiteSpace(keyText))
+{
+ if (!builder.Environment.IsDevelopment())
+ throw new InvalidOperationException("Jwt:SigningKey must be configured outside Development.");
+ keyText = "local-development-signing-key-change-before-deployment-2026";
+}
+if (Encoding.UTF8.GetByteCount(keyText) < 32)
+ throw new InvalidOperationException("Jwt:SigningKey must be at least 32 UTF-8 bytes.");
+var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(keyText));
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+{
+ options.TokenValidationParameters = new TokenValidationParameters
+ {
+ ValidateIssuerSigningKey = true,
+ IssuerSigningKey = signingKey,

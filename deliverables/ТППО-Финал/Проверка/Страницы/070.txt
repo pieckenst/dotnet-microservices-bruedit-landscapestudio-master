@@ -1,0 +1,76 @@
+71
+ {
+ grid.SelectionChanged += (_, _) =>
+ {
+ var hasSelection = GetSelectedGridRecordId().HasValue;
+ if (_editEmployeeButton is not null && !_editEmployeeButton.IsDisposed)
+ _editEmployeeButton.Enabled = hasSelection;
+ var statusColumn = _currentGrid?.Columns.Cast<DataGridViewColumn>()
+ .FirstOrDefault(column => column.Name.Equals("Status", StringComparison.OrdinalIgnoreCase));
+ var employeeStatus = _currentGrid?.SelectedRows.Count > 0 && statusColumn is not null
+ ? _currentGrid.SelectedRows[0].Cells[statusColumn.Index].Value?.ToString()
+ : null;
+ var terminated = employeeStatus is "Terminated" or "3";
+ if (_changeEmployeeStatusButton is not null && !_changeEmployeeStatusButton.IsDisposed)
+ _changeEmployeeStatusButton.Enabled = hasSelection && !terminated;
+ };
+ grid.CellDoubleClick += async (_, args) =>
+ {
+ if (args.RowIndex >= 0)
+ await EditEmployeeAsync();
+ };
+ }
+ if (page.Equals("Positions", StringComparison.OrdinalIgnoreCase))
+ {
+ grid.SelectionChanged += (_, _) =>
+ {
+ if (_editPositionButton is not null && !_editPositionButton.IsDisposed)
+ _editPositionButton.Enabled = GetSelectedGridRecordId().HasValue;
+ };
+ grid.CellDoubleClick += async (_, args) =>
+ {
+ if (args.RowIndex >= 0)
+ await EditPositionAsync();
+ };
+ }
+ if (page.Equals("Work assignments", StringComparison.OrdinalIgnoreCase))
+ {
+ grid.SelectionChanged += (_, _) =>
+ {
+ var selected = GetSelectedGridRecordId().HasValue;
+ var statusColumn = grid.Columns.Cast<DataGridViewColumn>()
+ .FirstOrDefault(column => column.Name.Equals("Status", StringComparison.OrdinalIgnoreCase));
+ var status = grid.SelectedRows.Count > 0 && statusColumn is not null
+ ? grid.SelectedRows[0].Cells[statusColumn.Index].Value?.ToString()
+ : null;
+ var terminal = status is "Completed" or "Cancelled" or "2" or "3";
+ if (_changeAssignmentStatusButton is not null && !_changeAssignmentStatusButton.IsDisposed)
+ _changeAssignmentStatusButton.Enabled = selected && !terminal;
+ };
+ }
+ if (rowCount == 2) layout.Controls.Add(grid, 0, 1); else layout.Controls.Add(grid, 0, 0);
+ queryPanel.Controls.Add(layout);
+ body.Controls.Clear();
+ body.Controls.Add(queryPanel);
+ var route = ResolveRoute(page);
+ if (route is null)
+ {
+ if (isEstimates)
+ SetFeedback(queryPanel, "Choose a project above, then load its estimates.");
+ else
+ ShowErrorState(body, "No gateway route is configured for this resource yet.", "Check the route definitions before enabling this 
+workflow.");
+ return;
+ }
+ var data = await _api!.GetAsync(route, cancellationToken);
+ if (generation != _loadGeneration || body.IsDisposed) return;
+ var items = GetItems(data);
+ grid.DataSource = ToDataTable(items);
+ if (items.ValueKind == JsonValueKind.Array && items.GetArrayLength() == 0)
+ SetFeedback(queryPanel, "The API returned no records for this request.");
+ _connectionState.Text = "CONNECTED";
+ }
+ private string? ResolveRoute(string page) => page switch
+ {
+ "Projects" => "/Projects?page=1&pageSize=100",
+ "Estimates" => _selectedEstimateProjectId is Guid estimateProjectId

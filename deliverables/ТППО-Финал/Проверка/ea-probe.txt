@@ -1,0 +1,7 @@
+Creating COM
+Open C:\Users\rsncra\AppData\Local\Temp\tppo4-e03b7cd5-3669-4f74-ab4f-6c1ba5ce3048.eapx
+opened
+getting interface
+opening diagram
+exporting
+ok

@@ -1,0 +1,76 @@
+110
+ ValidateIssuer = true,
+ ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "LandscapeStudio.Identity",
+ ValidateAudience = true,
+ ValidAudience = builder.Configuration["Jwt:Audience"] ?? "LandscapeStudio.Clients",
+ ValidateLifetime = true,
+ ClockSkew = TimeSpan.FromSeconds(30),
+ NameClaimType = ClaimTypes.Name,
+ RoleClaimType = ClaimTypes.Role
+ };
+});
+builder.Services.AddAuthorization();
+builder.Services.AddApplicationServices();
+builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddMutationAuditEvents<AccountContext>(
+ builder.Configuration,
+ "Account",
+ configureConsumers: registration => registration.AddConsumer<UserRegisteredConsumer>(),
+ configureBus: (context, bus) =>
+ bus.ReceiveEndpoint(EventBusConstants.UserRegisteredQueue, endpoint =>
+ {
+ // A concurrent duplicate delivery can race on the profile's UserId primary key.
+ // Retry the whole idempotent consumer after the winning transaction commits.
+ endpoint.UseMessageRetry(retry => retry.Intervals(
+ TimeSpan.FromMilliseconds(100),
+ TimeSpan.FromMilliseconds(500),
+ TimeSpan.FromSeconds(2),
+ TimeSpan.FromSeconds(5)));
+ endpoint.ConfigureConsumer<UserRegisteredConsumer>(context);
+ }));
+builder.Services.Configure<MassTransitHostOptions>(options =>
+{
+ options.WaitUntilStarted = true;
+ options.StartTimeout = TimeSpan.FromSeconds(30);
+ options.StopTimeout = TimeSpan.FromMinutes(1);
+});
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+ options.SwaggerDoc("v1", new OpenApiInfo
+ {
+ Title = "Landscape Studio Account API",
+ Version = "v1",
+ Description = "User profile, contact information, addresses and preferences; credentials are owned by Identity."
+ });
+ options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+ {
+ Name = "Authorization", Type = SecuritySchemeType.Http, Scheme = "bearer",
+ BearerFormat = "JWT", In = ParameterLocation.Header
+ });
+ options.AddSecurityRequirement(new OpenApiSecurityRequirement
+ {
+ {
+ new OpenApiSecurityScheme
+ {
+ Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+ },
+ Array.Empty<string>()
+ }
+ });
+});
+var rabbitHost = builder.Configuration["EventBusSettings:HostAddress"] ?? "amqp://guest:guest@localhost:5672";
+builder.Services.AddHealthChecks()
+ .AddRabbitMQ(rabbitHost, name: "identity-events")
+ .AddDbContextCheck<AccountContext>("account-profile-database");
+var app = builder.Build();
+app.UseLandscapeRequestLogging();
+await using (var scope = app.Services.CreateAsyncScope())
+{
+ var selection = scope.ServiceProvider.GetRequiredService<DatabaseProviderResolution>();
+ var context = scope.ServiceProvider.GetRequiredService<AccountContext>();
+ if (selection.Strategy.ProviderName.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+ await context.EnsureSqliteSchemaAsync();
+ else
+ await context.Database.MigrateAsync();
+ await context.Database.EnsureIntegrationOutboxSchemaAsync();

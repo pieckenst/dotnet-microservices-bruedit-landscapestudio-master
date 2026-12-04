@@ -1,0 +1,72 @@
+87
+ {
+ name = _name.Text.Trim(), sku = _sku.Text.Trim().ToUpperInvariant(),
+ description = _description.Text.Trim(), measurementUnitId = unit.Id,
+ unitPrice = _price.Value, isActive = _active.Checked
+ });
+ }
+ else if (_resource.Equals("Work types", StringComparison.OrdinalIgnoreCase))
+ {
+ await SaveCatalogPayloadAsync(new
+ {
+ name = _name.Text.Trim(), description = _description.Text.Trim(),
+ measurementUnitId = unit.Id, basePrice = _price.Value, isActive = _active.Checked
+ });
+ }
+ else
+ {
+ await SaveCatalogPayloadAsync(new
+ {
+ name = _name.Text.Trim(), latinName = Clean(_latinName.Text),
+ description = _description.Text.Trim(), measurementUnitId = unit.Id,
+ unitPrice = _price.Value, isActive = _active.Checked
+ });
+ }
+ }
+ private async Task SaveCatalogPayloadAsync(object payload)
+ {
+ if (_recordId is not Guid id)
+ {
+ await SubmitAsync(Endpoint, payload);
+ return;
+ }
+ SaveButton.Enabled = false;
+ SetInfo("Saving catalog changes…");
+ try
+ {
+ await Api.PutAsync($"/{Endpoint}/{id:D}", payload);
+ SetInfo("Catalog record updated.");
+ DialogResult = DialogResult.OK;
+ Close();
+ }
+ catch (DesktopApiException exception) { SetError(exception.Message); }
+ catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError(exception is TaskCanceledException ? "The update timed out. Refresh the catalog record before retrying." : exception.Message);
+ }
+ finally
+ {
+ if (!IsDisposed) SaveButton.Enabled = true;
+ }
+ }
+ private static string? Clean(string? value) =>
+ string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+ private sealed record UnitOption(Guid Id, string Name, string Symbol)
+ {
+ public override string ToString() => string.IsNullOrWhiteSpace(Symbol) ? Name : $"{Name} ({Symbol})";
+ }
+}
+internal sealed class CreateSupplierDialog : OperationDialogBase
+{
+ private readonly Guid? _recordId;
+ private readonly TextBox _code = new() { MaxLength = 32 };
+ private readonly TextBox _name = new() { MaxLength = 200 };
+ private readonly TextBox _contact = new() { MaxLength = 120 };
+ private readonly TextBox _email = new() { MaxLength = 254 };
+ private readonly TextBox _phone = new() { MaxLength = 40 };
+ private readonly TextBox _taxId = new() { MaxLength = 80 };
+ private readonly TextBox _address = new() { MaxLength = 500 };
+ private readonly NumericUpDown _paymentDays = new() { Minimum = 0, Maximum = 365, Value = 30 };
+ private readonly TextBox _currency = new() { MaxLength = 3, Text = "BYN" };
+ private readonly CheckBox _active = new() { Checked = true };
+ public CreateSupplierDialog(DesktopApiClient api, Guid? recordId = null)

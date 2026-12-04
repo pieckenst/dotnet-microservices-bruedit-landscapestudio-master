@@ -1,0 +1,68 @@
+93
+ }
+ });
+ }
+ private sealed record SupplierOption(Guid Id, string Label)
+ {
+ public override string ToString() => Label;
+ }
+ private sealed record ItemTypeOption(int Value, string Label)
+ {
+ public override string ToString() => Label;
+ }
+}
+internal sealed class StockMovementDialog : OperationDialogBase
+{
+ private readonly Guid _stockItemId;
+ private readonly ComboBox _movementType = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+ private readonly NumericUpDown _quantity = new()
+ {
+ Minimum = 0.001m, Maximum = 1_000_000_000m, DecimalPlaces = 3, Increment = 1m, Value = 1m
+ };
+ private readonly TextBox _sourceDocument = new() { MaxLength = 100 };
+ private readonly TextBox _projectId = new() { MaxLength = 36 };
+ private readonly TextBox _notes = new() { MaxLength = 2000, Multiline = true };
+ public StockMovementDialog(DesktopApiClient api, Guid stockItemId, string itemLabel)
+ : base(api, "Record stock movement", $"Inventory ledger entry for {itemLabel}.", 610)
+ {
+ if (stockItemId == Guid.Empty) throw new ArgumentException("A stock item id is required.", nameof(stockItemId));
+ _stockItemId = stockItemId;
+ _movementType.Items.AddRange(new object[]
+ {
+ new MovementOption(0, "Receipt — stock increases"),
+ new MovementOption(1, "Consumption — stock decreases"),
+ new MovementOption(2, "Return — stock increases"),
+ new MovementOption(3, "Adjustment — apply signed correction as increase"),
+ new MovementOption(4, "Transfer in — stock increases"),
+ new MovementOption(5, "Transfer out — stock decreases")
+ });
+ _movementType.SelectedIndex = 0;
+ AddField("Movement type *", _movementType);
+ AddField("Quantity *", _quantity);
+ AddField("Source document *", _sourceDocument);
+ AddField("Project ID (optional)", _projectId);
+ AddField("Notes", _notes, height: 90);
+ SetInfo("Consumption and transfer-out quantities are deducted from on-hand stock.");
+ }
+ protected override async Task SaveAsync()
+ {
+ if (_movementType.SelectedItem is not MovementOption movement)
+ {
+ SetError("Choose a movement type.");
+ return;
+ }
+ if (string.IsNullOrWhiteSpace(_sourceDocument.Text))
+ {
+ SetError("A source document or reference is required.");
+ return;
+ }
+ Guid? projectId = null;
+ if (!string.IsNullOrWhiteSpace(_projectId.Text))
+ {
+ if (!Guid.TryParse(_projectId.Text.Trim(), out var parsed) || parsed == Guid.Empty)
+ {
+ SetError("Project ID must be a valid GUID or left blank.");
+ return;
+ }
+ projectId = parsed;
+ }

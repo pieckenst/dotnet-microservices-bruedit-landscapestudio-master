@@ -1,0 +1,73 @@
+86
+ foreach (var item in items.EnumerateArray())
+ {
+ if (!CreateEstimateDialog.ReadBoolean(item, "isActive")) continue;
+ if (!Guid.TryParse(CreateEstimateDialog.ReadString(item, "id"), out var id) || id == Guid.Empty) continue;
+ var name = CreateEstimateDialog.ReadString(item, "name") ?? "Unit";
+ var symbol = CreateEstimateDialog.ReadString(item, "symbol") ?? string.Empty;
+ _unit.Items.Add(new UnitOption(id, name, symbol));
+ }
+ }
+ if (_unit.Items.Count == 0)
+ {
+ SetError("No active units found. Create or activate a unit in Catalog before adding this item.");
+ return;
+ }
+ _unit.SelectedIndex = 0;
+ if (_recordId is Guid recordId)
+ await LoadRecordAsync(recordId);
+ else
+ {
+ SaveButton.Enabled = true;
+ SetInfo($"Loaded {_unit.Items.Count} active measurement unit(s).");
+ }
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError("Measurement units could not be loaded: " + exception.Message);
+ }
+ }
+ private async Task LoadRecordAsync(Guid id)
+ {
+ SaveButton.Enabled = false;
+ SetInfo("Loading catalog record…");
+ try
+ {
+ var item = await Api.GetAsync($"/{Endpoint}/{id:D}");
+ _name.Text = CreateEstimateDialog.ReadString(item, "name") ?? string.Empty;
+ _latinName.Text = CreateEstimateDialog.ReadString(item, "latinName") ?? string.Empty;
+ _sku.Text = CreateEstimateDialog.ReadString(item, "sku") ?? string.Empty;
+ _description.Text = CreateEstimateDialog.ReadString(item, "description") ?? string.Empty;
+ _active.Checked = CreateEstimateDialog.ReadBoolean(item, "isActive");
+ var priceText = CreateEstimateDialog.ReadString(item,
+ _resource.Equals("Work types", StringComparison.OrdinalIgnoreCase) ? "basePrice" : "unitPrice");
+ if (decimal.TryParse(priceText, NumberStyles.Number, CultureInfo.InvariantCulture, out var price))
+ _price.Value = Math.Clamp(price, _price.Minimum, _price.Maximum);
+ if (Guid.TryParse(CreateEstimateDialog.ReadString(item, "measurementUnitId"), out var unitId))
+ _unit.SelectedItem = _unit.Items.OfType<UnitOption>().FirstOrDefault(unit => unit.Id == unitId);
+ if (_unit.SelectedItem is null)
+ SetInfo("The previous unit is inactive or unavailable. Select an active replacement unit.");
+ else
+ SetInfo("Catalog record loaded.");
+ SaveButton.Enabled = true;
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError("Catalog record could not be loaded: " + exception.Message);
+ }
+ }
+ protected override async Task SaveAsync()
+ {
+ if (string.IsNullOrWhiteSpace(_name.Text) || _unit.SelectedItem is not UnitOption unit)
+ {
+ SetError("Enter a name and select an active measurement unit.");
+ return;
+ }
+ if (_resource.Equals("Materials", StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(_sku.Text))
+ {
+ SetError("A material SKU is required.");
+ return;
+ }
+ if (_resource.Equals("Materials", StringComparison.OrdinalIgnoreCase))
+ {
+ await SaveCatalogPayloadAsync(new

@@ -1,0 +1,71 @@
+95
+ 2 => "Approved",
+ 3 => "Partially received",
+ 4 => "Received",
+ 5 => "Cancelled",
+ _ => "Unknown"
+ };
+ _orderState.Text = $"Current status: {statusName} · Order value: {ReadDecimal(order, "orderTotal").ToString("N2", 
+CultureInfo.InvariantCulture)}";
+ if (order.TryGetProperty("lines", out var lineItems) && lineItems.ValueKind == JsonValueKind.Array)
+ {
+ foreach (var line in lineItems.EnumerateArray())
+ {
+ if (!Guid.TryParse(ReadText(line, "id"), out var lineId) || lineId == Guid.Empty)
+ continue;
+ var ordered = ReadDecimal(line, "quantity");
+ var received = ReadDecimal(line, "receivedQuantity");
+ var remaining = decimal.Round(ordered - received, 3, MidpointRounding.AwayFromZero);
+ var description = ReadText(line, "description") ?? "Purchase-order line";
+ var unit = ReadText(line, "unitSymbol") ?? string.Empty;
+ _lines.Items.Add(new PurchaseOrderLineOption(
+ lineId, description, unit, ordered, received, remaining));
+ }
+ }
+ if (_lines.Items.Count > 0)
+ {
+ _lines.SelectedIndex = 0;
+ UpdateRemainingQuantity();
+ }
+ SaveButton.Enabled = true;
+ if (_cancelOrder is not null)
+ _cancelOrder.Enabled = _status is 0 or 1 or 2;
+ SaveButton.Values.Text = _status switch
+ {
+ 0 => "Submit order →",
+ 1 => "Approve order →",
+ 2 or 3 => "Receive line →",
+ _ => "No action available"
+ };
+ if (_status is 2 or 3 && _lines.Items.Count == 0)
+ {
+ SaveButton.Enabled = false;
+ SetInfo("This order has no receivable lines.");
+ }
+ else if (_status is 0)
+ SetInfo("Submit this draft when its lines and supplier details are correct.");
+ else if (_status is 1)
+ SetInfo("Approval records the date and allows line receipts.");
+ else if (_status is 2 or 3)
+ SetInfo("Choose a line with remaining quantity, then record the quantity received.");
+ else
+ {
+ SaveButton.Enabled = false;
+ SetInfo(statusName is "Received" ? "All ordered quantities have been received." : "This purchase order is not open for further actions.");
+ }
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SaveButton.Enabled = false;
+ if (_cancelOrder is not null) _cancelOrder.Enabled = false;
+ SetError("Purchase order could not be loaded: " + exception.Message);
+ }
+ }
+ private void UpdateRemainingQuantity()
+ {
+ if (_lines.SelectedItem is not PurchaseOrderLineOption line)
+ return;
+ var remaining = line.Remaining;
+ if (remaining <= 0)
+ {
+ _quantity.Enabled = false;

@@ -1,0 +1,75 @@
+88
+ : base(api, recordId.HasValue ? "Edit supplier" : "New supplier",
+ "Supplier contact information, purchasing terms and availability.", 790)
+ {
+ _recordId = recordId;
+ AddField("Supplier code *", _code);
+ AddField("Supplier name *", _name);
+ AddField("Primary contact *", _contact);
+ AddField("Email", _email);
+ AddField("Phone", _phone);
+ AddField("Tax identifier", _taxId);
+ AddField("Address *", _address, height: 82);
+ AddField("Payment terms (days)", _paymentDays);
+ AddField("Currency code *", _currency);
+ if (recordId.HasValue)
+ AddCheckBox("Active and available for new purchase orders", _active);
+ SaveButton.Values.Text = recordId.HasValue ? "Save changes →" : "Create supplier →";
+ if (recordId.HasValue)
+ {
+ SaveButton.Enabled = false;
+ Shown += async (_, _) => await LoadRecordAsync(recordId.Value);
+ }
+ }
+ private async Task LoadRecordAsync(Guid id)
+ {
+ SetInfo("Loading supplier…");
+ try
+ {
+ var supplier = await Api.GetAsync($"/Suppliers/{id:D}");
+ _code.Text = CreateEstimateDialog.ReadString(supplier, "code") ?? string.Empty;
+ _name.Text = CreateEstimateDialog.ReadString(supplier, "name") ?? string.Empty;
+ _contact.Text = CreateEstimateDialog.ReadString(supplier, "contactName") ?? string.Empty;
+ _email.Text = CreateEstimateDialog.ReadString(supplier, "email") ?? string.Empty;
+ _phone.Text = CreateEstimateDialog.ReadString(supplier, "phone") ?? string.Empty;
+ _taxId.Text = CreateEstimateDialog.ReadString(supplier, "taxIdentifier") ?? string.Empty;
+ _address.Text = CreateEstimateDialog.ReadString(supplier, "address") ?? string.Empty;
+ if (int.TryParse(CreateEstimateDialog.ReadString(supplier, "paymentTermDays"), out var days))
+ _paymentDays.Value = Math.Clamp(days, (int)_paymentDays.Minimum, (int)_paymentDays.Maximum);
+ _currency.Text = CreateEstimateDialog.ReadString(supplier, "currencyCode") ?? "BYN";
+ _active.Checked = CreateEstimateDialog.ReadBoolean(supplier, "isActive");
+ SetInfo("Supplier loaded.");
+ SaveButton.Enabled = true;
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError("Supplier could not be loaded: " + exception.Message);
+ }
+ }
+ protected override async Task SaveAsync()
+ {
+ if (string.IsNullOrWhiteSpace(_code.Text) || string.IsNullOrWhiteSpace(_name.Text) ||
+ string.IsNullOrWhiteSpace(_contact.Text) || string.IsNullOrWhiteSpace(_address.Text))
+ {
+ SetError("Supplier code, name, contact person and address are required.");
+ return;
+ }
+ var currency = _currency.Text.Trim().ToUpperInvariant();
+ if (currency.Length != 3 || !currency.All(char.IsLetter))
+ {
+ SetError("Enter a three-letter currency code.");
+ return;
+ }
+ if (!string.IsNullOrWhiteSpace(_email.Text) &&
+ !System.Net.Mail.MailAddress.TryCreate(_email.Text.Trim(), out _))
+ {
+ SetError("Enter a valid email address.");
+ return;
+ }
+ var payload = new
+ {
+ code = _code.Text.Trim().ToUpperInvariant(),
+ name = _name.Text.Trim(),
+ contactName = _contact.Text.Trim(),
+ email = Clean(_email.Text),
+ phone = Clean(_phone.Text),

@@ -1,0 +1,68 @@
+52
+ throw new DesktopApiException(response.StatusCode, await ReadErrorAsync(response, cancellationToken));
+ if (response.StatusCode == HttpStatusCode.NoContent)
+ return JsonDocument.Parse("{}").RootElement.Clone();
+ await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+ using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+ return document.RootElement.Clone();
+ }
+ public async Task PutAsync<T>(string path, T payload, CancellationToken cancellationToken = default)
+ {
+ using var request = CreateRequest(HttpMethod.Put, path, payload);
+ using var response = await _http.SendAsync(request, cancellationToken);
+ if (!response.IsSuccessStatusCode)
+ throw new DesktopApiException(response.StatusCode, await ReadErrorAsync(response, cancellationToken));
+ }
+ public async Task DeleteAsync(string path, CancellationToken cancellationToken = default)
+ {
+ using var request = CreateRequest(HttpMethod.Delete, path);
+ using var response = await _http.SendAsync(request, cancellationToken);
+ if (!response.IsSuccessStatusCode)
+ throw new DesktopApiException(response.StatusCode, await ReadErrorAsync(response, cancellationToken));
+ }
+ public async Task PatchAsync(string path, CancellationToken cancellationToken = default)
+ {
+ using var request = CreateRequest(HttpMethod.Patch, path);
+ using var response = await _http.SendAsync(request, cancellationToken);
+ if (!response.IsSuccessStatusCode)
+ throw new DesktopApiException(response.StatusCode, await ReadErrorAsync(response, cancellationToken));
+ }
+ private HttpRequestMessage CreateRequest<T>(HttpMethod method, string path, T? payload)
+ {
+ var request = new HttpRequestMessage(method, path);
+ if (payload is not null) request.Content = JsonContent.Create(payload, options: JsonOptions);
+ if (!string.IsNullOrWhiteSpace(_accessToken))
+ request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
+ request.Headers.TryAddWithoutValidation("X-Correlation-ID", Guid.NewGuid().ToString("N"));
+ return request;
+ }
+ private HttpRequestMessage CreateRequest(HttpMethod method, string path) =>
+ CreateRequest<object>(method, path, null);
+ private static string? ReadString(JsonElement parent, params string[] properties)
+ {
+ if (parent.ValueKind != JsonValueKind.Object) return null;
+ foreach (var property in properties)
+ if (parent.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String)
+ return value.GetString();
+ return null;
+ }
+ private static async Task<string> ReadErrorAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+ {
+ var body = await response.Content.ReadAsStringAsync(cancellationToken);
+ if (string.IsNullOrWhiteSpace(body)) return $"Gateway returned {(int)response.StatusCode} ({response.ReasonPhrase}).";
+ try
+ {
+ using var document = JsonDocument.Parse(body);
+ foreach (var key in new[] { "detail", "message", "title", "error" })
+ if (document.RootElement.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String)
+ return value.GetString() ?? body;
+ }
+ catch (JsonException) { }
+ return body.Length > 500 ? body[..500] : body;
+ }
+ public void Dispose() => _http.Dispose();
+ private sealed record LoginRequest(string UserName, string Password);
+}
+internal sealed class DesktopApiException(HttpStatusCode statusCode, string message) : Exception(message)
+{
+ public HttpStatusCode StatusCode { get; } = statusCode;

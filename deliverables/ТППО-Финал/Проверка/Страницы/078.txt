@@ -1,0 +1,71 @@
+79
+ if (control is DataGridView grid) return grid;
+ foreach (Control child in control.Controls)
+ {
+ var found = FindFirstGrid(child);
+ if (found is not null) return found;
+ }
+ return null;
+ }
+ private static DataTable ToDataTable(JsonElement items)
+ {
+ var table = new DataTable();
+ if (items.ValueKind != JsonValueKind.Array) return table;
+ var rows = items.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Object).ToArray();
+ var columns = rows.SelectMany(row => row.EnumerateObject())
+ .Where(property => property.Value.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array or JsonValueKind.Null or 
+JsonValueKind.Undefined))
+ .Select(property => property.Name)
+ .Distinct(StringComparer.OrdinalIgnoreCase)
+ .ToArray();
+ foreach (var column in columns) table.Columns.Add(column, typeof(string));
+ foreach (var row in rows)
+ {
+ var data = table.NewRow();
+ foreach (var property in row.EnumerateObject())
+ {
+ if (!table.Columns.Contains(property.Name)) continue;
+ data[property.Name] = property.Value.ValueKind == JsonValueKind.String
+ ? property.Value.GetString() ?? string.Empty
+ : property.Value.ToString();
+ }
+ table.Rows.Add(data);
+ }
+ return table;
+ }
+ private static JsonElement GetItems(JsonElement response)
+ {
+ if (response.ValueKind == JsonValueKind.Object)
+ {
+ if (TryGetProperty(response, "items", out var items)) return items;
+ if (TryGetProperty(response, "data", out var data) && data.ValueKind == JsonValueKind.Array) return data;
+ }
+ return response;
+ }
+ private static JsonElement GetProperty(JsonElement source, string key) =>
+ TryGetProperty(source, key, out var value) ? value : default;
+ private static bool TryGetProperty(JsonElement source, string name, out JsonElement value)
+ {
+ if (source.ValueKind == JsonValueKind.Object)
+ {
+ foreach (var property in source.EnumerateObject())
+ {
+ if (property.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+ {
+ value = property.Value;
+ return true;
+ }
+ }
+ }
+ value = default;
+ return false;
+ }
+ private static long? ReadLong(JsonElement source, string key)
+ {
+ var value = GetProperty(source, key);
+ if (value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var number)) return number;
+ return null;
+ }
+ private static long? ReadCount(JsonElement source) => ReadLong(source, "totalCount") ?? ReadLong(source, "TotalCount");
+ private static void SetFeedback(Control control, string message)
+ {

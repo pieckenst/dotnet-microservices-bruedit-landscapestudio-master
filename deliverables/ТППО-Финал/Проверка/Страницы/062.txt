@@ -1,0 +1,71 @@
+63
+ shell.Controls.Add(BuildSidebar(), 0, 0);
+ var main = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = Canvas, Margin = Padding.Empty 
+};
+ main.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
+ main.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ shell.Controls.Add(main, 1, 0);
+ var topbar = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(28, 0, 28, 0) };
+ var topbarLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, BackColor = Color.White };
+ topbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+ topbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+ topbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
+ var breadcrumb = new Label
+ {
+ Text = "WORKSPACE / LANDSCAPE STUDIO", AutoSize = true, ForeColor = Muted,
+ Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold), Anchor = AnchorStyles.Left
+ };
+ _connectionState.Anchor = AnchorStyles.Right;
+ topbarLayout.Controls.Add(breadcrumb, 0, 0);
+ topbarLayout.Controls.Add(_connectionState, 1, 0);
+ ConfigurePrimaryButton(_connectButton, "Connect to API");
+ _connectButton.Anchor = AnchorStyles.Right;
+ _connectButton.Click += async (_, _) => await OpenConnectionDialogAsync();
+ topbarLayout.Controls.Add(_connectButton, 2, 0);
+ topbar.Controls.Add(topbarLayout);
+ main.Controls.Add(topbar, 0, 0);
+ main.Controls.Add(_content, 0, 1);
+ }
+ private Control BuildSidebar()
+ {
+ var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, BackColor = Sidebar, Margin = Padding.Empty 
+};
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 104));
+ root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
+ var brand = new Panel { Dock = DockStyle.Fill, Padding = new Padding(22, 20, 12, 10), BackColor = Sidebar };
+ brand.Controls.Add(new Label { Text = "LANDSCAPE", AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 
+16f, FontStyle.Bold), Location = new Point(22, 19) });
+ brand.Controls.Add(new Label { Text = "STUDIO / MANAGEMENT", AutoSize = true, ForeColor = Color.FromArgb(160, 187, 171), Font 
+= new Font("Segoe UI", 8f), Location = new Point(23, 52) });
+ root.Controls.Add(brand, 0, 0);
+ var groups = new[]
+ {
+ ("WORKSPACE", new[] { "Overview", "Projects", "Estimates", "Clients", "Land plots" }),
+ ("OPERATIONS", new[] { "Plant & material catalog", "Procurement", "Inventory", "Suppliers" }),
+ ("ADMINISTRATION", new[] { "Organization", "Positions", "Work assignments", "Settings" })
+ };
+ foreach (var group in groups)
+ {
+ _navigation.Controls.Add(new Label
+ {
+ Text = group.Item1, AutoSize = true, ForeColor = Color.FromArgb(133, 160, 144),
+ Font = new Font("Segoe UI Semibold", 8f, FontStyle.Bold), Margin = new Padding(10, 13, 0, 7)
+ });
+ foreach (var item in group.Item2)
+ {
+ var button = CreateNavButton(item);
+ _navButtons[item] = button;
+ _navigation.Controls.Add(button);
+ }
+ }
+ root.Controls.Add(_navigation, 0, 1);
+ var footer = new Panel { Dock = DockStyle.Fill, BackColor = Sidebar, Padding = new Padding(18, 12, 18, 12) };
+ footer.Controls.Add(new Label { Text = "TPPO PROJECT", AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI 
+Semibold", 9f, FontStyle.Bold), Location = new Point(18, 12) });
+ footer.Controls.Add(new Label { Text = "Desktop client · .NET 10", AutoSize = true, ForeColor = Color.FromArgb(160, 187, 171), Font = 
+new Font("Segoe UI", 8.5f), Location = new Point(18, 34) });
+ root.Controls.Add(footer, 0, 2);
+ return root;
+ }
+ private KryptonButton CreateNavButton(string text)

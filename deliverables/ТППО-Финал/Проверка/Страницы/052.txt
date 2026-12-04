@@ -1,0 +1,69 @@
+53
+ public bool IsUnauthorized => StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden;
+}
+using System.Data;
+using System.Text.Json;
+using Krypton.Toolkit;
+namespace by.pieckenst.bru.windowsclient.landscapestudio;
+internal sealed class CreateEstimateDialog : KryptonForm
+{
+ private readonly DesktopApiClient _api;
+ private readonly ComboBox _project = new() { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
+ private readonly TextBox _version = new() { Dock = DockStyle.Fill, MaxLength = 40, Text = "V1" };
+ private readonly TextBox _notes = new() { Dock = DockStyle.Fill, Multiline = true, MaxLength = 4000 };
+ private readonly Label _status = new() { Dock = DockStyle.Fill, ForeColor = Color.FromArgb(112, 127, 118), AutoSize = false };
+ private readonly KryptonButton _save = new() { Width = 155, Height = 40, ButtonStyle = ButtonStyle.Standalone };
+ public CreateEstimateDialog(DesktopApiClient api)
+ {
+ _api = api;
+ Text = "Create estimate";
+ StartPosition = FormStartPosition.CenterParent;
+ MinimumSize = new Size(650, 500);
+ ClientSize = new Size(680, 510);
+ AutoScaleMode = AutoScaleMode.Dpi;
+ Font = new Font("Segoe UI", 10f);
+ BackColor = Color.FromArgb(246, 248, 246);
+ var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Padding = new Padding(28), BackColor = 
+Color.White };
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 73));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 73));
+ root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 72));
+ Controls.Add(root);
+ var heading = new Panel { Dock = DockStyle.Fill };
+ heading.Controls.Add(new Label { Text = "New estimate draft", AutoSize = true, Font = new Font("Segoe UI Semibold", 17f, 
+FontStyle.Bold), ForeColor = Color.FromArgb(33, 47, 40) });
+ heading.Controls.Add(new Label { Text = "Choose a project and create a versioned estimate.", AutoSize = true, Location = new Point(1, 34), 
+Font = new Font("Segoe UI", 9f), ForeColor = Color.FromArgb(112, 127, 118) });
+ root.Controls.Add(heading, 0, 0);
+ root.Controls.Add(Field("Project", _project), 0, 1);
+ root.Controls.Add(Field("Version", _version), 0, 2);
+ var notePanel = Field("Notes", _notes);
+ root.Controls.Add(notePanel, 0, 3);
+ var bottom = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+ bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+ bottom.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+ bottom.Controls.Add(_status, 0, 0);
+ var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false };
+ var cancel = new KryptonButton { Width = 95, Height = 40, ButtonStyle = ButtonStyle.LowProfile };
+ cancel.Values.Text = "Cancel";
+ cancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
+ _save.Values.Text = "Create draft →";
+ SetPrimaryStyle(_save);
+ _save.Enabled = false;
+ _save.Click += async (_, _) => await CreateAsync();
+ buttons.Controls.Add(cancel);
+ buttons.Controls.Add(_save);
+ bottom.Controls.Add(buttons, 1, 0);
+ root.Controls.Add(bottom, 0, 4);
+ Shown += async (_, _) => await LoadProjectsAsync();
+ AcceptButton = _save;
+ CancelButton = cancel;
+ }
+ public Guid CreatedEstimateId { get; private set; }
+ private static Control Field(string label, Control input)
+ {
+ var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Margin = Padding.Empty };
+ panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+ panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));

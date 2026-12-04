@@ -1,0 +1,68 @@
+75
+ status = status switch { "0" => "Active", "1" => "OnLeave", "2" => "Inactive", "3" => "Terminated", _ => status };
+ using var dialog = new ChangeEmployeeStatusDialog(_api, id.Value, status);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync("Organization");
+ }
+ private async Task CreateSupplierAsync()
+ {
+ if (_api is null) return;
+ using var dialog = new CreateSupplierDialog(_api);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync("Suppliers");
+ }
+ private async Task EditSupplierAsync()
+ {
+ if (_api is null) return;
+ var id = GetSelectedGridRecordId();
+ if (!id.HasValue)
+ {
+ MessageBox.Show(this, "Select a supplier in the table first.",
+ "No supplier selected", MessageBoxButtons.OK, MessageBoxIcon.Information);
+ return;
+ }
+ using var dialog = new CreateSupplierDialog(_api, id.Value);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync("Suppliers");
+ }
+ private async Task CreateStockItemAsync()
+ {
+ if (_api is null) return;
+ using var dialog = new CreateStockItemDialog(_api);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync("Inventory");
+ }
+ private async Task EditStockItemAsync()
+ {
+ if (_api is null) return;
+ var id = GetSelectedGridRecordId();
+ if (!id.HasValue)
+ {
+ MessageBox.Show(this, "Select a stock item in the inventory table first.",
+ "No stock item selected", MessageBoxButtons.OK, MessageBoxIcon.Information);
+ return;
+ }
+ using var dialog = new CreateStockItemDialog(_api, id.Value);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync("Inventory");
+ }
+ private async Task CreatePurchaseOrderAsync()
+ {
+ if (_api is null) return;
+ using var dialog = new CreatePurchaseOrderDialog(_api);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync("Procurement");
+ }
+ private async Task RecordStockMovementAsync()
+ {
+ if (_api is null) return;
+ var stockItemId = GetSelectedGridRecordId();
+ if (stockItemId is null)
+ {
+ MessageBox.Show(this, "Select a stock item in the inventory table first.",
+ "No stock item selected", MessageBoxButtons.OK, MessageBoxIcon.Information);
+ return;
+ }
+ var itemLabel = GetSelectedGridValue("sku") ?? stockItemId.Value.ToString("D");
+ using var dialog = new StockMovementDialog(_api, stockItemId.Value, itemLabel);
+ if (dialog.ShowDialog(this) == DialogResult.OK)

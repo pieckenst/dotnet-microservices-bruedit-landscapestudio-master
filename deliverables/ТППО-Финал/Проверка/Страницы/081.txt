@@ -1,0 +1,72 @@
+82
+ AcceptButton = SaveButton;
+ }
+ protected virtual Task SaveAsync() => Task.CompletedTask;
+ protected void AddField(string label, Control editor, int width = 580, int height = 64)
+ {
+ var panel = new TableLayoutPanel
+ {
+ Width = width, Height = height, ColumnCount = 1, RowCount = 2,
+ Margin = new Padding(0, 2, 0, 3), BackColor = Color.White
+ };
+ panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 23));
+ panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ panel.Controls.Add(new Label
+ {
+ Text = label, Dock = DockStyle.Fill,
+ ForeColor = Color.FromArgb(80, 98, 86),
+ Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold)
+ }, 0, 0);
+ editor.Dock = DockStyle.Fill;
+ if (editor is TextBox text)
+ {
+ text.BorderStyle = BorderStyle.FixedSingle;
+ text.Font = new Font("Segoe UI", 10f);
+ }
+ else if (editor is ComboBox combo)
+ {
+ combo.Font = new Font("Segoe UI", 10f);
+ combo.IntegralHeight = false;
+ combo.DropDownHeight = 220;
+ }
+ else if (editor is NumericUpDown number)
+ number.Font = new Font("Segoe UI", 10f);
+ panel.Controls.Add(editor, 0, 1);
+ Fields.Controls.Add(panel);
+ }
+ protected void AddCheckBox(string text, CheckBox checkBox, int width = 580)
+ {
+ checkBox.Text = text;
+ checkBox.Width = width;
+ checkBox.Height = 34;
+ checkBox.Font = new Font("Segoe UI", 9.5f);
+ checkBox.ForeColor = Color.FromArgb(55, 73, 61);
+ Fields.Controls.Add(checkBox);
+ }
+ protected void SetError(string message)
+ {
+ Status.ForeColor = Color.Firebrick;
+ Status.Text = message.Length > 240 ? message[..240] : message;
+ }
+ protected void SetInfo(string message)
+ {
+ Status.ForeColor = Color.FromArgb(75, 115, 83);
+ Status.Text = message;
+ }
+ protected async Task<bool> SubmitAsync(string path, object payload)
+ {
+ SaveButton.Enabled = false;
+ SetInfo("Saving through the API gateway…");
+ try
+ {
+ var result = await Api.PostAsync(path, payload);
+ var id = CreateEstimateDialog.ReadString(result, "id");
+ if (!Guid.TryParse(id, out var recordId) || recordId == Guid.Empty)
+ throw new DesktopApiException(HttpStatusCode.OK, "The service did not return a record id. Check the service response before 
+retrying.");
+ DialogResult = DialogResult.OK;
+ Close();
+ return true;
+ }
+ catch (DesktopApiException exception)
+ {

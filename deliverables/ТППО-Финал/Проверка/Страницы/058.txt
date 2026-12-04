@@ -1,0 +1,74 @@
+59
+ _status.ForeColor = Color.DarkGoldenrod;
+ _status.Text = $"Catalog lookup unavailable; custom estimate lines remain available. {exception.Message}";
+ if (_catalogItem.Items.Count == 0)
+ {
+ _catalogItem.Items.Add(new CatalogItemOption(
+ null, itemType.Value, "Custom line — no Catalog reference", string.Empty, "pcs", 0m));
+ _catalogItem.SelectedIndex = 0;
+ }
+ }
+ finally
+ {
+ if (_catalogItem.IsHandleCreated) _catalogItem.EndUpdate();
+ _catalogItem.Enabled = !IsDisposed;
+ _loadingCatalogItems = false;
+ }
+ }
+ private void ApplyCatalogSelection()
+ {
+ if (_catalogItem.SelectedItem is not CatalogItemOption selected || !selected.Id.HasValue)
+ return;
+ var matchingType = Enumerable.Range(0, _itemType.Items.Count)
+ .Select(index => _itemType.Items[index])
+ .OfType<ItemType>()
+ .FirstOrDefault(item => item.Value == selected.ItemType);
+ if (matchingType is not null && !Equals(_itemType.SelectedItem, matchingType))
+ {
+ _suppressCatalogReload = true;
+ try { _itemType.SelectedItem = matchingType; }
+ finally { _suppressCatalogReload = false; }
+ }
+ _description.Text = selected.Description;
+ _unit.Text = selected.UnitSymbol;
+ _price.Value = Math.Clamp(decimal.Round(selected.UnitPrice, 2), _price.Minimum, _price.Maximum);
+ _status.ForeColor = Color.FromArgb(75, 115, 83);
+ _status.Text = $"Catalog item selected: {selected.Name}. You can adjust the estimate description and selling price.";
+ }
+ private async Task AddLineItemAsync()
+ {
+ if (_state != "Draft")
+ {
+ _status.Text = "Line items can only be edited while the estimate is a draft.";
+ return;
+ }
+ if (_itemType.SelectedItem is not ItemType itemType || string.IsNullOrWhiteSpace(_description.Text) || 
+string.IsNullOrWhiteSpace(_unit.Text))
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = "Choose a line type and enter a description and unit.";
+ return;
+ }
+ SetBusy(true);
+ try
+ {
+ var payload = new
+ {
+ itemType = itemType.Value,
+ description = _description.Text.Trim(),
+ quantity = _quantity.Value,
+ unitSymbol = _unit.Text.Trim(),
+ unitPrice = _price.Value,
+ unitCost = _hasCost.Checked ? _cost.Value : (decimal?)null,
+ catalogItemId = (_catalogItem.SelectedItem as CatalogItemOption)?.Id
+ };
+ await _api.PostAsync($"Estimates/{_estimateId:D}/line-items", payload);
+ _description.Clear();
+ _status.ForeColor = Color.FromArgb(75, 115, 83);
+ _status.Text = "Line item added.";
+ await RefreshEstimateAsync();
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = exception.Message;

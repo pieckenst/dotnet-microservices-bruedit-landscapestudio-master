@@ -1,0 +1,70 @@
+76
+ await ShowPageAsync("Inventory");
+ }
+ private async Task ManagePurchaseOrderAsync()
+ {
+ if (_api is null) return;
+ var orderId = GetSelectedGridRecordId();
+ if (orderId is null)
+ {
+ MessageBox.Show(this, "Select a purchase order in the table first.",
+ "No purchase order selected", MessageBoxButtons.OK, MessageBoxIcon.Information);
+ return;
+ }
+ using var dialog = new PurchaseOrderManagementDialog(_api, orderId.Value);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync("Procurement");
+ }
+ private Guid? GetSelectedGridRecordId()
+ {
+ var row = _currentGrid?.SelectedRows.Count > 0
+ ? _currentGrid.SelectedRows[0]
+ : _currentGrid?.CurrentRow;
+ if (row is null || row.IsNewRow) return null;
+ foreach (DataGridViewCell cell in row.Cells)
+ {
+ var propertyName = cell.OwningColumn?.DataPropertyName;
+ if (string.IsNullOrWhiteSpace(propertyName))
+ propertyName = cell.OwningColumn?.Name;
+ if (string.Equals(propertyName, "id", StringComparison.OrdinalIgnoreCase) &&
+ Guid.TryParse(Convert.ToString(cell.Value), out var id) && id != Guid.Empty)
+ return id;
+ }
+ return null;
+ }
+ private string? GetSelectedGridValue(string columnName)
+ {
+ var row = _currentGrid?.SelectedRows.Count > 0
+ ? _currentGrid.SelectedRows[0]
+ : _currentGrid?.CurrentRow;
+ if (row is null || row.IsNewRow) return null;
+ foreach (DataGridViewCell cell in row.Cells)
+ {
+ var propertyName = cell.OwningColumn?.DataPropertyName;
+ if (string.IsNullOrWhiteSpace(propertyName))
+ propertyName = cell.OwningColumn?.Name;
+ if (string.Equals(propertyName, columnName, StringComparison.OrdinalIgnoreCase))
+ return Convert.ToString(cell.Value);
+ }
+ return null;
+ }
+ private async Task OpenConnectionDialogAsync()
+ {
+ using var dialog = new ConnectionDialog();
+ if (dialog.ShowDialog(this) != DialogResult.OK || dialog.ConnectedClient is null) return;
+ _api?.Dispose();
+ _api = dialog.ConnectedClient;
+ SetConnected();
+ await ShowPageAsync(_activePage == "Settings" ? "Overview" : _activePage);
+ }
+ private void ShowSettings(Panel body)
+ {
+ var surface = new Panel { Dock = DockStyle.Top, Height = 250, BackColor = Color.White, Padding = new Padding(24) };
+ surface.Paint += (_, e) => { using var p = new Pen(Color.FromArgb(229, 235, 230)); e.Graphics.DrawRectangle(p, 0, 0, surface.Width - 1, 
+surface.Height - 1); };
+ surface.Controls.Add(new Label { Text = "API gateway and authentication", AutoSize = true, Font = new Font("Segoe UI Semibold", 14f, 
+FontStyle.Bold), ForeColor = Ink, Location = new Point(24, 22) });
+ surface.Controls.Add(new Label
+ {
+ Text = "Gateway URL: " + ClientSettingsStore.LoadGatewayUri().AbsoluteUri + Environment.NewLine +
+ "Access tokens are held in memory only; only the gateway URL is written to local settings." +

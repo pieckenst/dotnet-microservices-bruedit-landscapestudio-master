@@ -1,0 +1,72 @@
+96
+ SaveButton.Enabled = false;
+ SetInfo("This line is fully received.");
+ return;
+ }
+ _quantity.Enabled = true;
+ _quantity.Maximum = Math.Max(_quantity.Minimum, remaining);
+ _quantity.Value = Math.Min(_quantity.Maximum, Math.Max(_quantity.Minimum, Math.Min(1m, remaining)));
+ if (_status is 2 or 3)
+ SaveButton.Enabled = true;
+ }
+ protected override async Task SaveAsync()
+ {
+ switch (_status)
+ {
+ case 0:
+ await SubmitAsync($"PurchaseOrders/{_orderId:D}/submit", new { });
+ break;
+ case 1:
+ await SubmitAsync($"PurchaseOrders/{_orderId:D}/approve", new
+ {
+ approvalDate = DateOnly.FromDateTime(_actionDate.Value.Date)
+ });
+ break;
+ case 2:
+ case 3:
+ if (_lines.SelectedItem is not PurchaseOrderLineOption line)
+ {
+ SetError("Choose a purchase-order line.");
+ return;
+ }
+ if (line.Remaining <= 0 || _quantity.Value > line.Remaining)
+ {
+ SetError("Receipt quantity must not exceed the remaining ordered quantity.");
+ return;
+ }
+ await SubmitAsync($"PurchaseOrders/{_orderId:D}/receive-lines/{line.Id:D}", new
+ {
+ quantity = _quantity.Value,
+ receivedDate = DateOnly.FromDateTime(_actionDate.Value.Date)
+ });
+ break;
+ default:
+ SetError("This purchase order has no available state transition.");
+ break;
+ }
+ }
+ private async Task CancelOrderAsync()
+ {
+ if (_status is not (0 or 1 or 2))
+ return;
+ var confirmed = MessageBox.Show(this,
+ "Cancel this purchase order? This action cannot be undone.",
+ "Confirm cancellation", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+ if (confirmed != DialogResult.Yes)
+ return;
+ await SubmitAsync($"PurchaseOrders/{_orderId:D}/cancel", new { });
+ }
+ private static int ReadStatus(JsonElement source)
+ {
+ if (!source.TryGetProperty("status", out var value) &&
+ !source.TryGetProperty("Status", out value))
+ return -1;
+ if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var numeric))
+ return numeric;
+ if (value.ValueKind == JsonValueKind.String)
+ {
+ var text = value.GetString();
+ return text switch
+ {
+ "Draft" => 0,
+ "Submitted" => 1,

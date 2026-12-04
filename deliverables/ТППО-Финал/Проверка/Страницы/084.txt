@@ -1,0 +1,71 @@
+85
+ ? "The request timed out. Refresh the record before retrying."
+ : exception.Message);
+ }
+ finally
+ {
+ if (!IsDisposed) SaveButton.Enabled = true;
+ }
+ }
+ private static bool TryReadDecimal(JsonElement source, string property, out decimal value)
+ {
+ value = 0m;
+ return source.ValueKind == JsonValueKind.Object &&
+ source.TryGetProperty(property, out var raw) &&
+ raw.ValueKind == JsonValueKind.Number && raw.TryGetDecimal(out value);
+ }
+ private static string? Clean(string? value) =>
+ string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}
+internal sealed class CreateCatalogRecordDialog : OperationDialogBase
+{
+ private readonly string _resource;
+ private readonly Guid? _recordId;
+ private readonly TextBox _name = new() { MaxLength = 160 };
+ private readonly TextBox _latinName = new() { MaxLength = 200 };
+ private readonly TextBox _sku = new() { MaxLength = 64 };
+ private readonly TextBox _description = new() { MaxLength = 4000 };
+ private readonly ComboBox _unit = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+ private readonly NumericUpDown _price = new() { Minimum = 0, Maximum = 1000000000, DecimalPlaces = 2, Increment = 1 };
+ private readonly CheckBox _active = new() { Checked = true };
+ public CreateCatalogRecordDialog(DesktopApiClient api, string resource, Guid? recordId = null)
+ : base(api, (recordId.HasValue ? "Edit " : "New ") + ResourceLabel(resource),
+ recordId.HasValue ? "Update catalog details while preserving the owning Catalog record." :
+ "Create a catalog record with an active unit of measurement.", 650)
+ {
+ _resource = resource;
+ _recordId = recordId;
+ AddField("Name *", _name);
+ if (resource.Equals("Plants", StringComparison.OrdinalIgnoreCase))
+ AddField("Latin name", _latinName);
+ if (resource.Equals("Materials", StringComparison.OrdinalIgnoreCase))
+ AddField("SKU *", _sku);
+ AddField("Description", _description, height: 92);
+ AddField("Measurement unit *", _unit);
+ AddField(resource.Equals("Work types", StringComparison.OrdinalIgnoreCase) ? "Base price" : "Unit price", _price);
+ AddCheckBox("Active and available for new estimates", _active);
+ SaveButton.Values.Text = recordId.HasValue ? "Save changes →" : "Create record →";
+ SaveButton.Enabled = false;
+ Shown += async (_, _) => await LoadUnitsAsync();
+ }
+ private static string ResourceLabel(string resource) => resource switch
+ {
+ "Materials" => "material",
+ "Work types" => "work type",
+ _ => "plant"
+ };
+ private string Endpoint => _resource switch
+ {
+ "Materials" => "Catalog/Materials",
+ "Work types" => "Catalog/WorkTypes",
+ _ => "Catalog/Plants"
+ };
+ private async Task LoadUnitsAsync()
+ {
+ SetInfo("Loading measurement units…");
+ try
+ {
+ var response = await Api.GetAsync("Catalog/MeasurementUnits?page=1&pageSize=200");
+ var items = CreateEstimateDialog.GetItems(response);
+ if (items.ValueKind == JsonValueKind.Array)
+ {

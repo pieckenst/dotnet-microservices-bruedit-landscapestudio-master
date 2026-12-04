@@ -1,0 +1,1356 @@
+[
+ {
+  "page": 1,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 594,
+  "first": "1 МЕЖГОСУДАРСТВЕННОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ 2 «БЕЛОРУССКО-РОССИЙСКИЙ УНИВЕРСИТЕТ» 3 Кафедра «Автоматизированные системы управления» Проектирование и разрабо",
+  "last": "ка к защите __________________ Дата защиты __________________ Оценка __________________ Могилев 2026",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 2,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 604,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 3 301.6-05-0612-03.24040286.23 ПЗ Разраб. Савич А.О Провер. Денисевич Д.А. Н. Контр Утверд. «Проектирование и разработка информационной системы",
+  "last": "дство пользователя 36 Заключение 40 Список использованных источников 41 Приложение. Код программы 42",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 3,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2854,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 4 301.6-05-0612-03.24040286.23 ПЗ Введение В деятельности организаций, выполняющих проектные и производственные работы, значительная часть врем",
+  "last": "ми и участками, проектами, сметами, справочниками, организационной структурой, снабжением и аудитом.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 4,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2422,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 5 301.6-05-0612-03.24040286.23 ПЗ Программный комплекс реализован на платформе .NET и включает несколько взаимодействующих сервисов, пользовате",
+  "last": "ых операций, а механизм аудита обеспечивает возможность восстановления последовательности изменений.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 5,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2809,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 6 301.6-05-0612-03.24040286.23 ПЗ 1 Описание предметной области 1.1 Общие положения Ландшафтный дизайн включает работы по планированию и благоу",
+  "last": " Для выполнения заказов используются растения, грунт, покрытия, элементы освещения и иные материалы.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 6,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2732,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 7 301.6-05-0612-03.24040286.23 ПЗ Потребность в ресурсах формируется на основе планируемых работ, после чего специалист по снабжению взаимодейс",
+  "last": "и показывают действия участников и результат, а техническая модель раскрывает программную структуру.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 7,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2066,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 8 301.6-05-0612-03.24040286.23 ПЗ Таблица 1 – Основные бизнес процессы студии ландшафтного дизайна Процесс Входные данные Результат Ответственн",
+  "last": " разрешение. Такой подход сочетает централизованную идентификацию и локальную защиту конечных точек.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 8,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2469,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 9 301.6-05-0612-03.24040286.23 ПЗ Таблица 2 – Типовые роли Роль Основные операции Ограничения Администратор Учетные записи, роли, права, аудит ",
+  "last": "а выполняется на стороне сервиса, чтобы правило не зависело от используемого клиентского приложения.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 9,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2922,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 10 301.6-05-0612-03.24040286.23 ПЗ Выходные данные системы. Пользователь должен получать списки клиентов и проектов, карточки объектов, сведени",
+  "last": "нности в предметной области и не заменяют проверку фактической конфигурации разрешений в приложении.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 10,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 411,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 11 301.6-05-0612-03.24040286.23 ПЗ Результатом выполнения курсовой работы должен стать программный комплекс, позволяющий реализовать перечислен",
+  "last": "тупных тестов, запуска инфраструктуры и, при наличии условий, выполнение пользовательских сценариев.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 11,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2913,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 12 301.6-05-0612-03.24040286.23 ПЗ 2 Технологии разработки приложения 2.1 Алгоритм решения Разработка алгоритма для информационной системы начи",
+  "last": "а или у пользователя нет прав на утверждение, система объясняет причину отказа, не изменяя документ.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 12,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2943,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 13 301.6-05-0612-03.24040286.23 ПЗ Порядок приёмки материалов. Специалист по снабжению открывает раздел поставок, выбирает заказ и видит ожидае",
+  "last": "еряет проект и задачи перед назначением. Клиент передаёт bearer-токен и корреляционный идентификатор",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 13,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2645,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 14 301.6-05-0612-03.24040286.23 ПЗ 2.2 Макет приложения Проектирование пользовательского интерфейса начинается с анализа потребностей сотрудник",
+  "last": "я не влияют на предметные правила: оба варианта используют общие функции через доступные интерфейсы.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 14,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 1791,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 15 301.6-05-0612-03.24040286.23 ПЗ Таблица 3 – Иерархия основных элементов интерфейса Уровень Элемент Назначение 1 Вход Аутентификация и первич",
+  "last": "тапы, специалист по снабжению оформляет заказы и приёмку. Администратор просматривает журнал аудита.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 15,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 1656,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 16 301.6-05-0612-03.24040286.23 ПЗ Рисунок 1 – Основные варианты использования Landscape Studio 2.3 Описание программы Информационная система L",
+  "last": "Специалист по снабжению Ландшафтный дизайнер Руководитель проекта Подготовить смету Landscape Studio",
+  "captions": [
+   "Рисунок 1 – Основные варианты использования Landscape Studio"
+  ],
+  "errors": []
+ },
+ {
+  "page": 16,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 1477,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 17 301.6-05-0612-03.24040286.23 ПЗ - Organization: должности, сотрудники, бригады и назначения. - Procurement: поставщики, заказы, поставки и с",
+  "last": "yUserId указывает на его учётную запись. Связь со справочником должностей задаётся полем PositionId.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 17,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 311,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 18 301.6-05-0612-03.24040286.23 ПЗ Рисунок 2 – Проекты, клиенты и исполнители Смета содержит строки с количеством и ценой (рисунок 3). После ут",
+  "last": "но оформить заказ поставщику. При приёмке система регистрирует движение и изменяет остаток складской",
+  "captions": [
+   "Рисунок 2 – Проекты, клиенты и исполнители"
+  ],
+  "errors": []
+ },
+ {
+  "page": 18,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 205,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 19 301.6-05-0612-03.24040286.23 ПЗ позиции. CatalogItemId и UnitSymbol связывают складские данные со справочными сведениями. Рисунок 3 – Сметы,",
+  "last": "ol связывают складские данные со справочными сведениями. Рисунок 3 – Сметы, закупки и складской учёт",
+  "captions": [
+   "Рисунок 3 – Сметы, закупки и складской учёт"
+  ],
+  "errors": []
+ },
+ {
+  "page": 19,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2989,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 20 301.6-05-0612-03.24040286.23 ПЗ Проект — центральная сущность. Он объединяет основные характеристики заказа, сроки и текущее состояние выпол",
+  "last": "адская позиция. Она содержит сведения о доступном количестве соответствующего материала. Поступление",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 20,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2995,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 21 301.6-05-0612-03.24040286.23 ПЗ увеличивает остаток, расход уменьшает его. Каждое движение сопровождается причиной и ссылкой на документ, чт",
+  "last": "ирается на этапе запуска: PostgreSQL, SQL Server или SQLite. Переключение возможно на этапе запуска;",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 21,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2764,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 22 301.6-05-0612-03.24040286.23 ПЗ изменение поставщика в процессе работы не поддерживается, чтобы не нарушить согласованность подключений и ми",
+  "last": "й и белорусский языки. Локализация не должна изменять машинно￾генерируемые значения и контракты API.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 22,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2758,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 23 301.6-05-0612-03.24040286.23 ПЗ Надежность системы обеспечивается на нескольких уровнях: локальная транзакция защищает сервисные данные, out",
+  "last": ") менеджер выбирает существующего клиента и земельный участок. Веб-клиент передаёт реквизиты сервису",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 23,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 688,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 24 301.6-05-0612-03.24040286.23 ПЗ проектов. После проверки и сохранения записи менеджеру доступна карточка нового проекта. Рисунок 4 – Последо",
+  "last": "ентификатор проекта() Передать реквизиты() Карточка проекта() Показать результат() Записать проект()",
+  "captions": [
+   "Рисунок 4 – Последовательность создания проекта"
+  ],
+  "errors": []
+ },
+ {
+  "page": 24,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 631,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 25 301.6-05-0612-03.24040286.23 ПЗ Рисунок 5 – Последовательность утверждения сметы При приёмке (рисунок 6) специалист указывает фактическое ко",
+  "last": "ус() Передать решение() Открыть смету() Сведения о смете() Запросить смету() Сохранить утверждение()",
+  "captions": [
+   "Рисунок 5 – Последовательность утверждения сметы"
+  ],
+  "errors": []
+ },
+ {
+  "page": 25,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 1325,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 26 301.6-05-0612-03.24040286.23 ПЗ Рисунок 6 – Последовательность приёмки материалов 2.4 Результаты работы программы В рамках курсовой работы б",
+  "last": "() Запросить заказ() Сверить с заказом() Ожидаемые позиции() Открыть поставку() Показать результат()",
+  "captions": [
+   "Рисунок 6 – Последовательность приёмки материалов"
+  ],
+  "errors": []
+ },
+ {
+  "page": 26,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 893,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 27 301.6-05-0612-03.24040286.23 ПЗ После ввода данных пользователь может перейти к рабочему пространству (рисунок 7). Рисунок 7 – Страница вход",
+  "last": "ылка на профиль и настройки пользователя. Текущий пункт меню выделен, чтобы указать активный раздел.",
+  "captions": [
+   "Рисунок 7 – Страница входа в информационную систему Landscape Studio"
+  ],
+  "errors": []
+ },
+ {
+  "page": 27,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 1327,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 28 301.6-05-0612-03.24040286.23 ПЗ Рисунок 8 – Главная страница и навигационное меню информационной системы Раздел управления проектами. В табл",
+  "last": "тория, и только потом сроки выполнения. Форма отображает последовательность ввода и проверки данных.",
+  "captions": [
+   "Рисунок 8 – Главная страница и навигационное меню информационной "
+  ],
+  "errors": []
+ },
+ {
+  "page": 28,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 683,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 29 301.6-05-0612-03.24040286.23 ПЗ Рисунок 9 – Форма создания нового ландшафтного проекта Рисунок 10 – Раздел просмотра и управления ландшафтны",
+  "last": " требует указать имя, электронную почту и телефон, а также многострочное поле для платёжного адреса.",
+  "captions": [
+   "Рисунок 9 – Форма создания нового ландшафтного проекта",
+   "Рисунок 10 – Раздел просмотра и управления ландшафтными проектами"
+  ],
+  "errors": []
+ },
+ {
+  "page": 29,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 1018,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 30 301.6-05-0612-03.24040286.23 ПЗ Рисунок 11 – Форма добавления нового клиента Каталог растений и материалов. В данном разделе пользователю до",
+  "last": "исполнителем — сотрудником либо бригадой — и показывает планируемые сроки, состояние и примечания. В",
+  "captions": [
+   "Рисунок 11 – Форма добавления нового клиента",
+   "Рисунок 12 – Раздел каталога растений и материалов"
+  ],
+  "errors": []
+ },
+ {
+  "page": 30,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 829,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 31 301.6-05-0612-03.24040286.23 ПЗ строках таблицы присутствуют элементы выбора состояния и команды сохранения. Таким образом, пользователь пол",
+  "last": "ам и условиям расчётов (рисунок 14). Рисунок 14 – Раздел управления закупками и заказами поставщикам",
+  "captions": [
+   "Рисунок 13 – Раздел назначения исполнителей на проектные работы",
+   "Рисунок 14 – Раздел управления закупками и заказами поставщикам"
+  ],
+  "errors": []
+ },
+ {
+  "page": 31,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 1019,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 32 301.6-05-0612-03.24040286.23 ПЗ Для планирования поставки открывается отдельная форма. Пользователь выбирает согласованный заказ, задаёт ном",
+  "last": "ременно определить необходимость дополнительной закупки. Рисунок 16 – Раздел учёта складских запасов",
+  "captions": [
+   "Рисунок 15 – Форма планирования поставки по согласованному заказу",
+   "Рисунок 16 – Раздел учёта складских запасов"
+  ],
+  "errors": []
+ },
+ {
+  "page": 32,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 1969,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 33 301.6-05-0612-03.24040286.23 ПЗ Журнал аудита. На рисунке 17 показана форма отбора событий по периоду, сервису и действию. Пустая область ре",
+  "last": "рживаются добавление и удаление строк, передача сметы на утверждение, её утверждение или отклонение.",
+  "captions": [
+   "Рисунок 17 – Журнал аудита с настройками фильтрации событий"
+  ],
+  "errors": []
+ },
+ {
+  "page": 33,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 1001,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 34 301.6-05-0612-03.24040286.23 ПЗ Разделы «Clients» и «Land plots» предназначены для управления клиентами и земельными участками. Здесь можно ",
+  "last": "ые сроки. Рисунок 18 – Форма входа в информационную систему Landscape Studio в клиенте Windows Forms",
+  "captions": [
+   "Рисунок 18 – Форма входа в информационную систему Landscape Studio в "
+  ],
+  "errors": []
+ },
+ {
+  "page": 34,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 310,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 35 301.6-05-0612-03.24040286.23 ПЗ Рисунок 19 – Форма обзора в клиенте Windows Forms Таким образом, получен программный комплекс, включающий се",
+  "last": "рабочими разделами, формами создания записей, сводными показателями и механизмом отображения данных.",
+  "captions": [
+   "Рисунок 19 – Форма обзора в клиенте Windows Forms"
+  ],
+  "errors": []
+ },
+ {
+  "page": 35,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2744,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 36 301.6-05-0612-03.24040286.23 ПЗ 3 Руководство пользователя Landscape Studio — информационная система для сотрудников студии ландшафтного диз",
+  "last": "стоимостью. До передачи документа на утверждение необходимо проверить состав строк и итоговую сумму.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 36,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2984,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 37 301.6-05-0612-03.24040286.23 ПЗ Руководитель рассматривает представленную смету и в соответствии со своими полномочиями утверждает либо откл",
+  "last": "димо использовать соответствующую кнопку сохранения и убедиться, что система приняла новые сведения.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 37,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2967,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 38 301.6-05-0612-03.24040286.23 ПЗ Обработка ошибок и завершение работы. При появлении сообщения об отсутствии обязательного поля, неверном зна",
+  "last": "уются через «Record movement», где необходимо указать тип движения, количество и документ-основание.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 38,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 552,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 39 301.6-05-0612-03.24040286.23 ПЗ Разделы «Organization», «Positions» и «Work assignments» предназначены для работы с персоналом. Через соотве",
+  "last": " При необходимости подключение можно изменить, повторно указав параметры сервера и данные для входа.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 39,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 1741,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 40 301.6-05-0612-03.24040286.23 ПЗ Заключение В ходе выполнения курсовой работы разработана многопользовательская информационная система Landsc",
+  "last": "дином программном комплексе и служит основой для дальнейшего развития автоматизации её деятельности.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 40,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 995,
+  "first": "Изм. Лист № докум. Подпись Дата Лист 41 301.6-05-0612-03.24040286.23 ПЗ Список использованных источников 1 Волков О. И. Экономика предприятия: Учебное пособие / О.И. Волков, В.К. С",
+  "last": "2006. – 496 с. 7 Фаулер, М. UML. Основы / М. Фаулер. – 3-е изд. – СПб. : Символ￾Плюс, 2004. – 192 с.",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 41,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2427,
+  "first": "42 Приложение. Код программы (обязательное) Текст программы using Common.Logging; using Microsoft.AspNetCore.Authentication.JwtBearer; using Microsoft.IdentityModel.Tokens; using O",
+  "last": "cation(); app.UseAuthorization(); await app.UseOcelot(); app.Run(); public partial class Program { }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 42,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2197,
+  "first": "43 using Microsoft.AspNetCore.Builder; using Microsoft.AspNetCore.Http; using Serilog; using Serilog.Context; using Serilog.Events; namespace Common.Logging; public static class Re",
+  "last": "oft.Extensions.Hosting; using Serilog; using Serilog.Sinks.Elasticsearch; namespace Common.Logging {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 43,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2709,
+  "first": "44 public static class SeriLogger { public static Action<HostBuilderContext, LoggerConfiguration> Configure => (context, configuration) => { configuration .Enrich.FromLogContext() ",
+  "last": "solute, out var stored) && stored.Scheme is \"http\" or \"https\") return EnsureTrailingSlash(stored); }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 44,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3587,
+  "first": "45 } catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException) { } return new Uri(\"http://localhost:8010/\", UriKind.Absolute); } p",
+  "last": "r2 = Color.FromArgb(66, 125, 91); _connect.StateCommon.Border.DrawBorders = PaletteDrawBorders.None;",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 45,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2510,
+  "first": "46 _connect.StateCommon.Content.ShortText.Color1 = Color.White; _connect.StateCommon.Content.ShortText.Font = new Font(\"Segoe UI Semibold\", 9f, FontStyle.Bold); _connect.Click += a",
+  "last": " and try again.\" : exception.Message; } finally { candidate?.Dispose(); _connect.Enabled = true; } }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 46,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 4226,
+  "first": "47 } using System.Text.Json; using Krypton.Toolkit; namespace by.pieckenst.bru.windowsclient.landscapestudio; internal sealed class CreateProjectDialog : KryptonForm { private read",
+  "last": "0, 0); descriptionPanel.Controls.Add(_description, 0, 1); root.Controls.Add(descriptionPanel, 0, 6);",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 47,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3817,
+  "first": "48 var bottom = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 }; bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); bottom.ColumnStyles.",
+  "last": "Color = Color.Firebrick; _status.Text = $\"Could not load project references: {exception.Message}\"; }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 48,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2620,
+  "first": "49 } private static void FillCombo(ComboBox combo, JsonElement root, string primary, string id, string? secondary = null) { var rows = root; if (root.ValueKind == JsonValueKind.Obj",
+  "last": "cription, plannedStartDate = request.PlannedStartDate, plannedEndDate = request.PlannedEndDate }); }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 49,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2054,
+  "first": "50 else { await _api.PostAsync(\"Projects\", request); } _status.ForeColor = Color.FromArgb(75, 115, 83); _status.Text = _projectId.HasValue ? \"Project updated successfully.\" : \"Proj",
+  "last": "otId, string Description, DateOnly? PlannedStartDate, DateOnly? PlannedEndDate); } using System.Net;",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 50,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3783,
+  "first": "51 using System.Net.Http.Headers; using System.Net.Http.Json; using System.Text.Json; namespace by.pieckenst.bru.windowsclient.landscapestudio; internal sealed class DesktopApiClie",
+  "last": "var response = await _http.SendAsync(request, cancellationToken); if (!response.IsSuccessStatusCode)",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 51,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3378,
+  "first": "52 throw new DesktopApiException(response.StatusCode, await ReadErrorAsync(response, cancellationToken)); if (response.StatusCode == HttpStatusCode.NoContent) return JsonDocument.P",
+  "last": "Code, string message) : Exception(message) { public HttpStatusCode StatusCode { get; } = statusCode;",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 52,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3605,
+  "first": "53 public bool IsUnauthorized => StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden; } using System.Data; using System.Text.Json; using Krypton.Toolkit; namespac",
+  "last": ".Add(new RowStyle(SizeType.Absolute, 24)); panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 53,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2464,
+  "first": "54 panel.Controls.Add(new Label { Text = label, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(80, 98, 86), Font = new Font(\"Segoe UI Semibold\", 9f, FontStyle.Bold) }, 0, 0); if",
+  "last": "tedEstimateId = id; DialogResult = DialogResult.OK; Close(); } catch (DesktopApiException exception)",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 54,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2864,
+  "first": "55 { _status.ForeColor = Color.Firebrick; _status.Text = exception.Message; } catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonEx",
+  "last": "ppressCatalogReload; private readonly TextBox _description = new() { Width = 230, MaxLength = 500 };",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 55,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 4007,
+  "first": "56 private readonly NumericUpDown _quantity = new() { Width = 86, DecimalPlaces = 3, Minimum = .001M, Maximum = 1000000000M, Value = 1, Increment = .5M }; private readonly TextBox ",
+  "last": "); _reject.Values.Text = \"Reject\"; _reject.Click += async (_, _) => await TransitionAsync(\"reject\");",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 56,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3232,
+  "first": "57 Shown += async (_, _) => { await LoadCatalogItemsAsync(); await RefreshEstimateAsync(); }; } private Control BuildLineEditor() { var panel = new TableLayoutPanel { Dock = DockSt",
+  "last": "{ _status.ForeColor = Color.Firebrick; _status.Text = exception.Message; } finally { SetBusy(false);",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 57,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2801,
+  "first": "58 } } private async Task LoadCatalogItemsAsync() { if (_loadingCatalogItems || IsDisposed) return; if (_itemType.SelectedItem is not ItemType itemType) return; var resource = item",
+  "last": "xception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException) {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 58,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2520,
+  "first": "59 _status.ForeColor = Color.DarkGoldenrod; _status.Text = $\"Catalog lookup unavailable; custom estimate lines remain available. {exception.Message}\"; if (_catalogItem.Items.Count ",
+  "last": "Exception or JsonException) { _status.ForeColor = Color.Firebrick; _status.Text = exception.Message;",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 59,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2128,
+  "first": "60 } finally { SetBusy(false); } } private void UpdateRemoveButton() => _remove.Enabled = !_busy && _state == \"Draft\" && _grid.SelectedRows.Count > 0; private async Task RemoveLine",
+  "last": " JsonException) { _status.ForeColor = Color.Firebrick; _status.Text = exception.Message; } finally {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 60,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3450,
+  "first": "61 SetBusy(false); } } private void SetBusy(bool busy) { _busy = busy; _add.Enabled = !busy && _state == \"Draft\"; _remove.Enabled = !busy && _state == \"Draft\" && _grid.SelectedRows",
+  "last": "on( Guid? Id, int ItemType, string Name, string Description, string UnitSymbol, decimal UnitPrice) {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 61,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3052,
+  "first": "62 public override string ToString() => Name; } } using System.Data; using System.Text.Json; using Krypton.Toolkit; namespace by.pieckenst.bru.windowsclient.landscapestudio; public",
+  "last": "bsolute, 246)); shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); Controls.Add(shell);",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 62,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3597,
+  "first": "63 shell.Controls.Add(BuildSidebar(), 0, 0); var main = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = Canvas, Margin = Padding.Empty }; m",
+  "last": "; root.Controls.Add(footer, 0, 2); return root; } private KryptonButton CreateNavButton(string text)",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 63,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2911,
+  "first": "64 { var button = new KryptonButton { Width = 210, Height = 42, Margin = new Padding(0, 2, 0, 2), ButtonStyle = ButtonStyle.LowProfile, Cursor = Cursors.Hand, Tag = text, TabStop =",
+  "last": " return; } ShowLoadingState(body); await LoadPageAsync(page, body, generation, cancellationToken); }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 64,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3270,
+  "first": "65 private Control BuildPageHeader(string page) { var header = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Canvas, Margin = Padding.Emp",
+  "last": "if (_api is not null && page.Equals(\"Plant & material catalog\", StringComparison.OrdinalIgnoreCase))",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 65,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2842,
+  "first": "66 { var label = _catalogResource switch { \"Materials\" => \"＋ New material\", \"Work types\" => \"＋ New work type\", _ => \"＋ New plant\" }; var create = CreatePrimaryButton(label); create",
+  "last": "sitions\", StringComparison.OrdinalIgnoreCase)) { var create = CreatePrimaryButton(\"＋ New position\");",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 66,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3275,
+  "first": "67 create.Margin = new Padding(8, 0, 0, 0); create.Click += async (_, _) => await CreatePositionAsync(); actions.Controls.Add(create); var edit = CreateSecondaryButton(\"Edit select",
+  "last": "ation, cancellationToken); else await LoadTablePageAsync(page, body, generation, cancellationToken);",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 67,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3531,
+  "first": "68 } catch (OperationCanceledException) { } catch (DesktopApiException exception) { if (generation != _loadGeneration || body.IsDisposed) return; if (exception.IsUnauthorized) SetD",
+  "last": "\"—\"; } if (generation == _loadGeneration && _api is not null) _connectionState.Text = \"CONNECTED\"; }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 68,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3359,
+  "first": "69 private async Task LoadTablePageAsync(string page, Panel body, int generation, CancellationToken cancellationToken) { var queryPanel = new Panel { Dock = DockStyle.Fill, BackCol",
+  "last": " \"Check the Project API and refresh the page.\"); return; } } layout.Controls.Add(filterBar, 0, 0); }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 69,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2158,
+  "first": "70 else { layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); } var grid = CreateGrid(); _currentGrid = grid; if (page.Equals(\"Projects\", StringComparison.OrdinalIgnoreCase)",
+  "last": "await EditSupplierAsync(); }; } if (page.Equals(\"Organization\", StringComparison.OrdinalIgnoreCase))",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 70,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2919,
+  "first": "71 { grid.SelectionChanged += (_, _) => { var hasSelection = GetSelectedGridRecordId().HasValue; if (_editEmployeeButton is not null && !_editEmployeeButton.IsDisposed) _editEmploy",
+  "last": "\"/Projects?page=1&pageSize=100\", \"Estimates\" => _selectedEstimateProjectId is Guid estimateProjectId",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 71,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2631,
+  "first": "72 ? $\"/Estimates?projectId={estimateProjectId:D}&page=1&pageSize=100\" : null, \"Clients\" => \"/Clients?page=1&pageSize=100\", \"Land plots\" => \"/LandPlots?page=1&pageSize=100\", \"Plant",
+  "last": "el = GetSelectedGridValue(resource == \"Clients\" ? \"displayName\" : \"name\") ?? id.Value.ToString(\"D\");",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 72,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2729,
+  "first": "73 if (MessageBox.Show(this, $\"Archive {label}? Existing project history will retain its reference.\", \"Archive record\", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogRe",
+  "last": "terminal.\", \"Status cannot be changed\", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 73,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2312,
+  "first": "74 using var dialog = new ChangeAssignmentStatusDialog(_api, id.Value, currentStatus); if (dialog.ShowDialog(this) == DialogResult.OK) await ShowPageAsync(\"Work assignments\"); } pr",
+  "last": "null) status = _currentGrid.SelectedRows[0].Cells[statusColumn.Index].Value?.ToString() ?? \"Active\";",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 74,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2269,
+  "first": "75 status = status switch { \"0\" => \"Active\", \"1\" => \"OnLeave\", \"2\" => \"Inactive\", \"3\" => \"Terminated\", _ => status }; using var dialog = new ChangeEmployeeStatusDialog(_api, id.Val",
+  "last": "kMovementDialog(_api, stockItemId.Value, itemLabel); if (dialog.ShowDialog(this) == DialogResult.OK)",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 75,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2658,
+  "first": "76 await ShowPageAsync(\"Inventory\"); } private async Task ManagePurchaseOrderAsync() { if (_api is null) return; var orderId = GetSelectedGridRecordId(); if (orderId is null) { Mes",
+  "last": "Line + \"Access tokens are held in memory only; only the gateway URL is written to local settings.\" +",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 76,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3632,
+  "first": "77 Environment.NewLine + Environment.NewLine + (_api?.IsAuthenticated == true ? $\"Signed in as {_api.UserName} ({_api.Role}).\" : \"No authenticated API session is active.\"), AutoSiz",
+  "last": "var i = 0; i < entries.Length; i++) { cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 77,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3974,
+  "first": "78 var card = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = new Padding(0, 0, 12, 0), Padding = new Padding(18) }; card.Paint += (_, e) => { using var pen = ",
+  "last": "idViewSelectionMode.FullRowSelect }; } private static DataGridView? FindFirstGrid(Control control) {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 78,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2322,
+  "first": "79 if (control is DataGridView grid) return grid; foreach (Control child in control.Controls) { var found = FindFirstGrid(child); if (found is not null) return found; } return null",
+  "last": "? ReadLong(source, \"TotalCount\"); private static void SetFeedback(Control control, string message) {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 79,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2775,
+  "first": "80 control.Controls.Add(new Label { Name = \"api-feedback\", Text = message, AutoSize = true, ForeColor = Muted, Font = new Font(\"Segoe UI\", 9f), Location = new Point(22, Math.Max(50",
+  "last": "lowLayoutPanel Fields; protected readonly Label Status; protected readonly KryptonButton SaveButton;",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 80,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3058,
+  "first": "81 protected OperationDialogBase(DesktopApiClient api, string title, string subtitle, int height = 650) { Api = api ?? throw new ArgumentNullException(nameof(api)); Text = title; S",
+  "last": "Button); footer.Controls.Add(actions, 1, 0); root.Controls.Add(footer, 0, 2); CancelButton = cancel;",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 81,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2140,
+  "first": "82 AcceptButton = SaveButton; } protected virtual Task SaveAsync() => Task.CompletedTask; protected void AddField(string label, Control editor, int width = 580, int height = 64) { ",
+  "last": ".\"); DialogResult = DialogResult.OK; Close(); return true; } catch (DesktopApiException exception) {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 82,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2604,
+  "first": "83 SetError(exception.Message); } catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException) { SetError(exception is TaskCancele",
+  "last": "tem, _resource == \"Clients\" ? \"displayName\" : \"name\") ?? string.Empty; if (_resource == \"Clients\") {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 83,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2163,
+  "first": "84 _email.Text = CreateEstimateDialog.ReadString(item, \"email\") ?? string.Empty; _phone.Text = CreateEstimateDialog.ReadString(item, \"phone\") ?? string.Empty; _address.Text = Creat",
+  "last": "stException or TaskCanceledException or JsonException) { SetError(exception is TaskCanceledException",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 84,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2779,
+  "first": "85 ? \"The request timed out. Refresh the record before retrying.\" : exception.Message); } finally { if (!IsDisposed) SaveButton.Enabled = true; } } private static bool TryReadDecim",
+  "last": "; var items = CreateEstimateDialog.GetItems(response); if (items.ValueKind == JsonValueKind.Array) {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 85,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2929,
+  "first": "86 foreach (var item in items.EnumerateArray()) { if (!CreateEstimateDialog.ReadBoolean(item, \"isActive\")) continue; if (!Guid.TryParse(CreateEstimateDialog.ReadString(item, \"id\"),",
+  "last": "esource.Equals(\"Materials\", StringComparison.OrdinalIgnoreCase)) { await SaveCatalogPayloadAsync(new",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 86,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2542,
+  "first": "87 { name = _name.Text.Trim(), sku = _sku.Text.Trim().ToUpperInvariant(), description = _description.Text.Trim(), measurementUnitId = unit.Id, unitPrice = _price.Value, isActive = ",
+  "last": "= new() { Checked = true }; public CreateSupplierDialog(DesktopApiClient api, Guid? recordId = null)",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 87,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2967,
+  "first": "88 : base(api, recordId.HasValue ? \"Edit supplier\" : \"New supplier\", \"Supplier contact information, purchasing terms and availability.\", 790) { _recordId = recordId; AddField(\"Supp",
+  "last": ".Trim(), contactName = _contact.Text.Trim(), email = Clean(_email.Text), phone = Clean(_phone.Text),",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 88,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2669,
+  "first": "89 taxIdentifier = Clean(_taxId.Text), address = _address.Text.Trim(), paymentTermDays = (int)_paymentDays.Value, currencyCode = currency }; if (_recordId is not Guid id) { await S",
+  "last": "fo(\"Loading stock item…\"); try { var item = await Api.GetAsync($\"/StockItems/{_recordId!.Value:D}\");",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 89,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2438,
+  "first": "90 _sku.Text = CreateEstimateDialog.ReadString(item, \"sku\") ?? string.Empty; _description.Text = CreateEstimateDialog.ReadString(item, \"description\") ?? string.Empty; _unit.Text = ",
+  "last": ") { SetError(\"Catalog item ID must be a valid GUID or left blank.\"); return; } catalogId = parsed; }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 90,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3186,
+  "first": "91 await SubmitAsync(\"StockItems\", new { catalogItemId = catalogId, payload.sku, payload.description, payload.unitSymbol, payload.storageLocation, payload.reorderLevel }); } } inte",
+  "last": "er.Items.Add(new SupplierOption(id, string.IsNullOrWhiteSpace(code) ? name : $\"{code} — {name}\")); }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 91,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2144,
+  "first": "92 } if (_supplier.Items.Count == 0) { SetError(\"No active suppliers found. Create a supplier before creating a purchase order.\"); return; } _supplier.SelectedIndex = 0; SaveButton",
+  "last": "t.Trim(), unitSymbol = _unit.Text.Trim(), quantity = _quantity.Value, unitPrice = _unitPrice.Value }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 92,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2358,
+  "first": "93 } }); } private sealed record SupplierOption(Guid Id, string Label) { public override string ToString() => Label; } private sealed record ItemTypeOption(int Value, string Label)",
+  "last": "Empty) { SetError(\"Project ID must be a valid GUID or left blank.\"); return; } projectId = parsed; }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 93,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2632,
+  "first": "94 await SubmitAsync($\"StockItems/{_stockItemId:D}/movements\", new { movementType = movement.Value, quantity = _quantity.Value, sourceDocument = _sourceDocument.Text.Trim(), projec",
+  "last": "e\"}\"; _status = ReadStatus(order); var statusName = _status switch { 0 => \"Draft\", 1 => \"Submitted\",",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 94,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2351,
+  "first": "95 2 => \"Approved\", 3 => \"Partially received\", 4 => \"Received\", 5 => \"Cancelled\", _ => \"Unknown\" }; _orderState.Text = $\"Current status: {statusName} · Order value: {ReadDecimal(or",
+  "last": "ption line) return; var remaining = line.Remaining; if (remaining <= 0) { _quantity.Enabled = false;",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 95,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 1921,
+  "first": "96 SaveButton.Enabled = false; SetInfo(\"This line is fully received.\"); return; } _quantity.Enabled = true; _quantity.Maximum = Math.Max(_quantity.Minimum, remaining); _quantity.Va",
+  "last": "lueKind.String) { var text = value.GetString(); return text switch { \"Draft\" => 0, \"Submitted\" => 1,",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 96,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2525,
+  "first": "97 \"Approved\" => 2, \"PartiallyReceived\" => 3, \"Received\" => 4, \"Cancelled\" => 5, _ => -1 }; } return -1; } private static decimal ReadDecimal(JsonElement source, string name) { if ",
+  "last": "wait LoadEmployeeAsync(); }; } private async Task LoadPositionsAsync() { SaveButton.Enabled = false;",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 97,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2924,
+  "first": "98 SetInfo(\"Loading active positions…\"); try { var response = await Api.GetAsync(\"/Positions?page=1&pageSize=200\"); var items = CreateEstimateDialog.GetItems(response); _position.I",
+  "last": "sed) SaveButton.Enabled = _position.Items.Count > 0; } } protected override async Task SaveAsync() {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 98,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2297,
+  "first": "99 var number = _employeeNumber.Text.Trim(); var firstName = _firstName.Text.Trim(); var lastName = _lastName.Text.Trim(); if (string.IsNullOrWhiteSpace(number) || string.IsNullOrW",
+  "last": "g(DesktopApiClient api, Guid employeeId, string currentStatus) : base(api, \"Change employee status\",",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 99,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2687,
+  "first": "100 \"The Organization service validates employment status transitions.\", 420) { if (employeeId == Guid.Empty) throw new ArgumentException(\"Employee id is required.\", nameof(employe",
+  "last": "{ if (_positionId.HasValue) await LoadPositionAsync(); }; } private async Task LoadPositionAsync() {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 100,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2250,
+  "first": "101 SaveButton.Enabled = false; SetInfo(\"Loading position…\"); try { var item = await Api.GetAsync($\"/Positions/{_positionId:D}\"); _code.Text = CreateEstimateDialog.ReadString(item,",
+  "last": "on) { SetError(exception is TaskCanceledException ? \"The request timed out.\" : exception.Message); }",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 101,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3394,
+  "first": "102 finally { if (!IsDisposed) SaveButton.Enabled = true; } } } internal sealed class CreateWorkAssignmentDialog : OperationDialogBase { private readonly ComboBox _project = new() ",
+  "last": "yee.Items.Clear(); foreach (var item in CreateEstimateDialog.GetItems(employees).EnumerateArray()) {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 102,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2514,
+  "first": "103 var status = CreateEstimateDialog.ReadString(item, \"status\"); if (!string.Equals(status, \"Active\", StringComparison.OrdinalIgnoreCase) && status != \"0\") continue; if (!Guid.Try",
+  "last": "ce(_taskId.Text)) { if (!Guid.TryParse(_taskId.Text.Trim(), out var taskId) || taskId == Guid.Empty)",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 103,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2648,
+  "first": "104 { SetError(\"Project task id must be a valid GUID or left blank.\"); return; } projectTaskId = taskId; } var startDate = DateOnly.FromDateTime(_startDate.Value); var endDate = _h",
+  "last": "not string selected) return; SaveButton.Enabled = false; SetInfo(\"Updating assignment status…\"); try",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 104,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2420,
+  "first": "105 { await Api.PatchAsync($\"/WorkAssignments/{_assignmentId:D}/status?status={Uri.EscapeDataString(selected)}\"); DialogResult = DialogResult.OK; Close(); } catch (DesktopApiExcept",
+  "last": "nToken cancellationToken) { var userId = GetUserId(); if (userId is null) return Unauthorized(); try",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 105,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2844,
+  "first": "106 { var profile = await mediator.Send(new UpdateMyProfileCommand( userId.Value, request.DisplayName, request.FirstName, request.LastName, request.Email, request.PhoneNumber, requ",
+  "last": "ateMyAddressCommand( userId.Value, User.Identity?.Name, request.Label, request.Line1, request.Line2,",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 106,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2662,
+  "first": "107 request.City, request.Region, request.PostalCode, request.Country, request.IsDefault), cancellationToken); return Created($\"/api/v1/accounts/me/addresses/{address.Id}\", Account",
+  "last": "tities; using Account.Infrastructure.Persistence; using EventBus.Messages.Events; using MassTransit;",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 107,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2761,
+  "first": "108 using Microsoft.EntityFrameworkCore; namespace Account.API.EventBus; public sealed class UserRegisteredConsumer( AccountContext context, ILogger<UserRegisteredConsumer> logger)",
+  "last": "ng? Email, string? PhoneNumber, string? CompanyName, DateTime CreatedDate, DateTime? UpdatedAtUtc) {",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 108,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 3095,
+  "first": "109 public static AccountProfileDto From(AccountProfile p) => new(p.Id, p.DisplayName, p.FirstName, p.LastName, p.Email, p.PhoneNumber, p.CompanyName, p.CreatedDate, p.LastModified",
+  "last": "rs = new TokenValidationParameters { ValidateIssuerSigningKey = true, IssuerSigningKey = signingKey,",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 109,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 2870,
+  "first": "110 ValidateIssuer = true, ValidIssuer = builder.Configuration[\"Jwt:Issuer\"] ?? \"LandscapeStudio.Identity\", ValidateAudience = true, ValidAudience = builder.Configuration[\"Jwt:Audi",
+  "last": " await context.Database.MigrateAsync(); await context.Database.EnsureIntegrationOutboxSchemaAsync();",
+  "captions": [],
+  "errors": []
+ },
+ {
+  "page": 110,
+  "size": [
+   595.3200073242188,
+   841.9199829101562
+  ],
+  "chars": 879,
+  "first": "111 var seedLogger = scope.ServiceProvider.GetRequiredService<ILogger<AccountContextSeed>>(); await AccountContextSeed.SeedAsync(context, seedLogger); } if (app.Environment.IsDevel",
+  "last": "OwnedBy = \"Identity\", health = \"/health\" })); await app.RunAsync(); public partial class Program { }",
+  "captions": [],
+  "errors": []
+ }
+]

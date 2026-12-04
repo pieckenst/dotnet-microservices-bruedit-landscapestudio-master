@@ -1,0 +1,74 @@
+84
+ _email.Text = CreateEstimateDialog.ReadString(item, "email") ?? string.Empty;
+ _phone.Text = CreateEstimateDialog.ReadString(item, "phone") ?? string.Empty;
+ _address.Text = CreateEstimateDialog.ReadString(item, "billingAddress") ?? string.Empty;
+ }
+ else
+ {
+ _address.Text = CreateEstimateDialog.ReadString(item, "address") ?? string.Empty;
+ if (TryReadDecimal(item, "areaSquareMetres", out var area))
+ _area.Value = Math.Clamp(area, _area.Minimum, _area.Maximum);
+ _soilType.Text = CreateEstimateDialog.ReadString(item, "soilType") ?? string.Empty;
+ _notes.Text = CreateEstimateDialog.ReadString(item, "notes") ?? string.Empty;
+ }
+ SetInfo("Record loaded. Changes will be validated by the Project service.");
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError("Record could not be loaded: " + exception.Message);
+ return;
+ }
+ finally
+ {
+ if (!IsDisposed) SaveButton.Enabled = true;
+ }
+ }
+ protected override async Task SaveAsync()
+ {
+ if (string.IsNullOrWhiteSpace(_name.Text))
+ {
+ SetError(_resource == "Clients" ? "Client display name is required." : "Land plot name is required.");
+ return;
+ }
+ if (_resource == "LandPlots" && string.IsNullOrWhiteSpace(_address.Text))
+ {
+ SetError("A site address is required.");
+ return;
+ }
+ object payload = _resource == "Clients"
+ ? new
+ {
+ displayName = _name.Text.Trim(),
+ email = Clean(_email.Text),
+ phone = Clean(_phone.Text),
+ billingAddress = Clean(_address.Text)
+ }
+ : new
+ {
+ name = _name.Text.Trim(),
+ address = _address.Text.Trim(),
+ areaSquareMetres = _area.Value,
+ soilType = Clean(_soilType.Text),
+ notes = Clean(_notes.Text)
+ };
+ if (!_recordId.HasValue)
+ {
+ await SubmitAsync("/" + _resource, payload);
+ return;
+ }
+ SaveButton.Enabled = false;
+ SetInfo("Saving changes through the API gateway…");
+ try
+ {
+ await Api.PutAsync($"/{_resource}/{_recordId:D}", payload);
+ SetInfo("Changes saved.");
+ DialogResult = DialogResult.OK;
+ Close();
+ }
+ catch (DesktopApiException exception)
+ {
+ SetError(exception.Message);
+ }
+ catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError(exception is TaskCanceledException

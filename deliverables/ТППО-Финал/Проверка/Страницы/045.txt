@@ -1,0 +1,73 @@
+46
+ _connect.StateCommon.Content.ShortText.Color1 = Color.White;
+ _connect.StateCommon.Content.ShortText.Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold);
+ _connect.Click += async (_, _) => await ConnectAsync();
+ actions.Controls.Add(cancel);
+ actions.Controls.Add(_connect);
+ layout.Controls.Add(actions, 0, 5);
+ _gateway.Text = ClientSettingsStore.LoadGatewayUri().AbsoluteUri;
+ AcceptButton = _connect;
+ CancelButton = cancel;
+ }
+ public DesktopApiClient? ConnectedClient => _client;
+ private static Control BuildField(string labelText, Control editor)
+ {
+ var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Margin = Padding.Empty };
+ panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 21));
+ panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ panel.Controls.Add(new Label { Text = labelText, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(80, 98, 86), Font = new Font("Segoe 
+UI Semibold", 9f, FontStyle.Bold) }, 0, 0);
+ editor.Margin = new Padding(0, 2, 0, 0);
+ if (editor is TextBox textBox)
+ {
+ textBox.BorderStyle = BorderStyle.FixedSingle;
+ textBox.Font = new Font("Segoe UI", 10f);
+ }
+ panel.Controls.Add(editor, 0, 1);
+ return panel;
+ }
+ private async Task ConnectAsync()
+ {
+ if (!Uri.TryCreate(_gateway.Text.Trim(), UriKind.Absolute, out var baseUri) ||
+ baseUri.Scheme is not ("http" or "https"))
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = "Enter a valid absolute HTTP or HTTPS gateway URL.";
+ return;
+ }
+ _connect.Enabled = false;
+ _status.ForeColor = Color.FromArgb(112, 127, 118);
+ _status.Text = "Contacting Identity through the API gateway…";
+ DesktopApiClient? candidate = null;
+ try
+ {
+ candidate = new DesktopApiClient(baseUri);
+ await candidate.LoginAsync(_userName.Text, _password.Text);
+ ClientSettingsStore.SaveGatewayUri(candidate.BaseAddress);
+ _client?.Dispose();
+ _client = candidate;
+ candidate = null;
+ DialogResult = DialogResult.OK;
+ Close();
+ }
+ catch (DesktopApiException exception)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = exception.IsUnauthorized
+ ? "Login rejected. Verify the username and password."
+ : $"Gateway response: {exception.Message}";
+ }
+ catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or IOException or 
+UnauthorizedAccessException or ArgumentException)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = exception is TaskCanceledException
+ ? "The request timed out. Check the gateway and try again."
+ : exception.Message;
+ }
+ finally
+ {
+ candidate?.Dispose();
+ _connect.Enabled = true;
+ }
+ }

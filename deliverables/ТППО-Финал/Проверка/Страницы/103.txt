@@ -1,0 +1,72 @@
+104
+ {
+ SetError("Project task id must be a valid GUID or left blank.");
+ return;
+ }
+ projectTaskId = taskId;
+ }
+ var startDate = DateOnly.FromDateTime(_startDate.Value);
+ var endDate = _hasEndDate.Checked ? DateOnly.FromDateTime(_endDate.Value) : (DateOnly?)null;
+ if (endDate.HasValue && endDate.Value < startDate)
+ {
+ SetError("End date cannot precede the start date.");
+ return;
+ }
+ SaveButton.Enabled = false;
+ try
+ {
+ var created = await Api.PostAsync("/WorkAssignments", new
+ {
+ employeeId,
+ brigadeId,
+ projectId = project.Id,
+ projectTaskId,
+ title = _title.Text.Trim(),
+ startDate,
+ endDate,
+ notes = _notes.Text.Trim()
+ });
+ if (!Guid.TryParse(CreateEstimateDialog.ReadString(created, "id"), out var id) || id == Guid.Empty)
+ throw new DesktopApiException(HttpStatusCode.OK, "Organization did not return the created assignment id.");
+ DialogResult = DialogResult.OK;
+ Close();
+ }
+ catch (DesktopApiException exception)
+ {
+ SetError(exception.Message);
+ }
+ catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError(exception is TaskCanceledException ? "The request timed out. Refresh the assignment list before retrying." : exception.Message);
+ }
+ finally
+ {
+ if (!IsDisposed) SaveButton.Enabled = true;
+ }
+ }
+ private sealed record ProjectOption(Guid Id, string Label) { public override string ToString() => Label; }
+ private sealed record EmployeeOption(Guid Id, string Label) { public override string ToString() => Label; }
+ private sealed record BrigadeOption(Guid Id, string Label) { public override string ToString() => Label; }
+}
+internal sealed class ChangeAssignmentStatusDialog : OperationDialogBase
+{
+ private readonly Guid _assignmentId;
+ private readonly ComboBox _status = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+ public ChangeAssignmentStatusDialog(DesktopApiClient api, Guid assignmentId, string currentStatus)
+ : base(api, "Change assignment status",
+ "Completed and cancelled assignments are terminal. Organization validates the transition.", 420)
+ {
+ if (assignmentId == Guid.Empty) throw new ArgumentException("Assignment id is required.", nameof(assignmentId));
+ _assignmentId = assignmentId;
+ _status.Items.AddRange(new object[] { "Planned", "Active", "Completed", "Cancelled" });
+ _status.SelectedItem = _status.Items.Cast<string>()
+ .FirstOrDefault(value => value.Equals(currentStatus, StringComparison.OrdinalIgnoreCase)) ?? "Planned";
+ AddField("Assignment status", _status);
+ SaveButton.Values.Text = "Save status →";
+ }
+ protected override async Task SaveAsync()
+ {
+ if (_status.SelectedItem is not string selected) return;
+ SaveButton.Enabled = false;
+ SetInfo("Updating assignment status…");
+ try

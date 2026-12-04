@@ -1,0 +1,72 @@
+68
+ }
+ catch (OperationCanceledException) { }
+ catch (DesktopApiException exception)
+ {
+ if (generation != _loadGeneration || body.IsDisposed) return;
+ if (exception.IsUnauthorized) SetDisconnected("SESSION REJECTED");
+ ShowErrorState(body, exception.Message, exception.IsUnauthorized ? "Reconnect and sign in with an authorized account." : "Refresh the 
+page after checking the service and your permissions.");
+ }
+ catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or 
+InvalidOperationException)
+ {
+ if (generation != _loadGeneration || body.IsDisposed) return;
+ ShowErrorState(body, exception is TaskCanceledException ? "The API request timed out." : exception.Message,
+ "Check the API gateway and the service health page, then refresh.");
+ }
+ }
+ private async Task LoadOverviewAsync(Panel body, int generation, CancellationToken cancellationToken)
+ {
+ var metrics = BuildMetricCards();
+ var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = Canvas, Margin = 
+Padding.Empty };
+ content.RowStyles.Add(new RowStyle(SizeType.Absolute, 145));
+ content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ content.Controls.Add(metrics, 0, 0);
+ var lower = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Canvas, Margin = 
+Padding.Empty };
+ lower.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64));
+ lower.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36));
+ lower.Controls.Add(BuildSurfaceWithGrid("Recent projects", CreateGrid()), 0, 0);
+ lower.Controls.Add(BuildActivitySurface(CreateGrid()), 1, 0);
+ content.Controls.Add(lower, 0, 1);
+ body.Controls.Clear();
+ body.Controls.Add(content);
+ var projects = await _api!.GetAsync("/Projects?page=1&pageSize=8", cancellationToken);
+ if (generation != _loadGeneration || body.IsDisposed) return;
+ var projectItems = GetItems(projects);
+ var projectGrid = FindFirstGrid(lower.Controls[0]);
+ if (projectGrid is not null) projectGrid.DataSource = ToDataTable(projectItems);
+ _metricValues["PROJECTS"].Text = ReadCount(projects)?.ToString("N0") ?? projectItems.GetArrayLength().ToString("N0");
+ try
+ {
+ var analytics = await _api.GetAsync("/Analytics/Summary", cancellationToken);
+ if (generation != _loadGeneration || body.IsDisposed) return;
+ _metricValues["AUDIT EVENTS"].Text = ReadLong(analytics, "totalEvents")?.ToString("N0") ?? "0";
+ var services = GetProperty(analytics, "byService");
+ var activityGrid = FindFirstGrid(lower.Controls[1]);
+ if (activityGrid is not null) activityGrid.DataSource = ToDataTable(services);
+ _metricValues["EVENT SOURCES"].Text = services.ValueKind == JsonValueKind.Array
+ ? services.GetArrayLength().ToString("N0")
+ : "0";
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ _metricValues["AUDIT EVENTS"].Text = "—";
+ _metricValues["EVENT SOURCES"].Text = "—";
+ SetFeedback(lower.Controls[1], "Analytics is currently unavailable.");
+ }
+ try
+ {
+ var orders = await _api.GetAsync("/PurchaseOrders?page=1&pageSize=1", cancellationToken);
+ if (generation == _loadGeneration)
+ _metricValues["PURCHASE ORDERS"].Text = ReadCount(orders)?.ToString("N0") ?? "0";
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ if (generation == _loadGeneration) _metricValues["PURCHASE ORDERS"].Text = "—";
+ }
+ if (generation == _loadGeneration && _api is not null)
+ _connectionState.Text = "CONNECTED";
+ }

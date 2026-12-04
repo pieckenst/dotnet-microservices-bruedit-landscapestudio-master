@@ -1,0 +1,70 @@
+73
+ if (MessageBox.Show(this, $"Archive {label}? Existing project history will retain its reference.",
+ "Archive record", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+ return;
+ try
+ {
+ var path = resource == "Clients"
+ ? $"/Clients/{id.Value:D}/archive"
+ : $"/LandPlots/{id.Value:D}/archive?archived=true";
+ await _api.PostAsync(path, new { });
+ await ShowPageAsync(_activePage);
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ MessageBox.Show(this, exception.Message, "Archive failed",
+ MessageBoxButtons.OK, MessageBoxIcon.Error);
+ }
+ }
+ private async Task CreateEstimateAsync()
+ {
+ if (_api is null) return;
+ using var createDialog = new CreateEstimateDialog(_api);
+ if (createDialog.ShowDialog(this) != DialogResult.OK || createDialog.CreatedEstimateId == Guid.Empty) return;
+ using var details = new EstimateDetailsDialog(_api, createDialog.CreatedEstimateId);
+ details.ShowDialog(this);
+ await ShowPageAsync("Estimates");
+ }
+ private async Task CreateCatalogRecordAsync()
+ {
+ if (_api is null) return;
+ using var dialog = new CreateCatalogRecordDialog(_api, _catalogResource);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync("Plant & material catalog");
+ }
+ private async Task EditCatalogRecordAsync()
+ {
+ if (_api is null) return;
+ var id = GetSelectedGridRecordId();
+ if (!id.HasValue)
+ {
+ MessageBox.Show(this, "Select a catalog record in the table first.",
+ "No catalog record selected", MessageBoxButtons.OK, MessageBoxIcon.Information);
+ return;
+ }
+ using var dialog = new CreateCatalogRecordDialog(_api, _catalogResource, id.Value);
+ if (dialog.ShowDialog(this) == DialogResult.OK)
+ await ShowPageAsync("Plant & material catalog");
+ }
+ private async Task ChangeAssignmentStatusAsync()
+ {
+ if (_api is null) return;
+ var id = GetSelectedGridRecordId();
+ if (!id.HasValue)
+ {
+ MessageBox.Show(this, "Select a work assignment in the table first.",
+ "No assignment selected", MessageBoxButtons.OK, MessageBoxIcon.Information);
+ return;
+ }
+ var statusColumn = _currentGrid?.Columns.Cast<DataGridViewColumn>()
+ .FirstOrDefault(column => column.Name.Equals("Status", StringComparison.OrdinalIgnoreCase));
+ var currentStatus = _currentGrid?.SelectedRows.Count > 0 && statusColumn is not null
+ ? _currentGrid.SelectedRows[0].Cells[statusColumn.Index].Value?.ToString() ?? "Planned"
+ : "Planned";
+ currentStatus = currentStatus switch { "0" => "Planned", "1" => "Active", "2" => "Completed", "3" => "Cancelled", _ => currentStatus };
+ if (currentStatus is "Completed" or "Cancelled")
+ {
+ MessageBox.Show(this, "Completed and cancelled assignments are terminal.",
+ "Status cannot be changed", MessageBoxButtons.OK, MessageBoxIcon.Information);
+ return;
+ }

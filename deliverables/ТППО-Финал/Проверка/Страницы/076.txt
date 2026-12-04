@@ -1,0 +1,73 @@
+77
+ Environment.NewLine + Environment.NewLine +
+ (_api?.IsAuthenticated == true ? $"Signed in as {_api.UserName} ({_api.Role})." : "No authenticated API session is active."),
+ AutoSize = false, Size = new Size(760, 76), Location = new Point(26, 62), ForeColor = Muted, Font = new Font("Segoe UI", 10f)
+ });
+ var action = CreatePrimaryButton(_api?.IsAuthenticated == true ? "Change connection" : "Connect and sign in");
+ action.Location = new Point(24, 164);
+ action.Click += async (_, _) => await OpenConnectionDialogAsync();
+ surface.Controls.Add(action);
+ body.Controls.Clear();
+ body.Controls.Add(surface);
+ }
+ private void ShowDisconnectedState(Panel body)
+ {
+ var surface = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(28) };
+ surface.Paint += (_, e) => { using var p = new Pen(Color.FromArgb(229, 235, 230)); e.Graphics.DrawRectangle(p, 0, 0, surface.Width - 1, 
+surface.Height - 1); };
+ var icon = new Label { Text = "↗", AutoSize = true, ForeColor = Accent, Font = new Font("Segoe UI", 29f), Location = new Point(28, 23) };
+ var title = new Label { Text = "Connect your Landscape Studio workspace", AutoSize = true, ForeColor = Ink, Font = new Font("Segoe UI 
+Semibold", 15f, FontStyle.Bold), Location = new Point(31, 78) };
+ var description = new Label
+ {
+ Text = "Sign in through the Identity service to load real projects, catalog records, procurement data and analytics. The desktop client does 
+not store your password or persist access tokens.",
+ AutoSize = false, Size = new Size(650, 52), ForeColor = Muted, Font = new Font("Segoe UI", 10f), Location = new Point(33, 114)
+ };
+ var button = CreatePrimaryButton("Connect to API");
+ button.Location = new Point(31, 185);
+ button.Click += async (_, _) => await OpenConnectionDialogAsync();
+ surface.Controls.Add(icon);
+ surface.Controls.Add(title);
+ surface.Controls.Add(description);
+ surface.Controls.Add(button);
+ body.Controls.Clear();
+ body.Controls.Add(surface);
+ }
+ private void ShowLoadingState(Panel body)
+ {
+ var loading = new Label { Text = "Loading live data…", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, ForeColor = 
+Muted, Font = new Font("Segoe UI", 11f) };
+ body.Controls.Clear();
+ body.Controls.Add(loading);
+ }
+ private void ShowErrorState(Panel body, string message, string hint)
+ {
+ var panel = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(26) };
+ panel.Controls.Add(new Label { Text = "The service request could not be completed.", AutoSize = true, ForeColor = Color.FromArgb(143, 
+65, 52), Font = new Font("Segoe UI Semibold", 13f, FontStyle.Bold), Location = new Point(24, 24) });
+ panel.Controls.Add(new Label { Text = message, AutoSize = false, Size = new Size(820, 52), ForeColor = Muted, Font = new Font("Segoe 
+UI", 10f), Location = new Point(26, 64) });
+ panel.Controls.Add(new Label { Text = hint, AutoSize = true, ForeColor = Muted, Font = new Font("Segoe UI", 9f), Location = new Point(26, 
+122) });
+ var refresh = CreateSecondaryButton("Try again");
+ refresh.Location = new Point(24, 158);
+ refresh.Click += async (_, _) => await ShowPageAsync(_activePage);
+ panel.Controls.Add(refresh);
+ body.Controls.Clear();
+ body.Controls.Add(panel);
+ }
+ private Control BuildMetricCards()
+ {
+ var cards = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, BackColor = Canvas, Padding = new 
+Padding(0, 3, 0, 12) };
+ var entries = new[]
+ {
+ ("PROJECTS", "PROJECT RECORDS"),
+ ("AUDIT EVENTS", "AUDIT EVENTS"),
+ ("PURCHASE ORDERS", "PURCHASE ORDERS"),
+ ("EVENT SOURCES", "EVENT SOURCES")
+ };
+ for (var i = 0; i < entries.Length; i++)
+ {
+ cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));

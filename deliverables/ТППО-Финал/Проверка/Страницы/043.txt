@@ -1,0 +1,69 @@
+44
+ public static class SeriLogger
+ {
+ public static Action<HostBuilderContext, LoggerConfiguration> Configure =>
+ (context, configuration) =>
+ {
+ configuration
+ .Enrich.FromLogContext()
+ .Enrich.WithMachineName()
+ .WriteTo.Debug()
+ .WriteTo.Console();
+ // Elasticsearch is an optional log sink. Local development and CI must
+ // remain able to start without requiring a separate Elasticsearch node.
+ var elasticUri = context.Configuration["ElasticConfiguration:Uri"];
+ if (Uri.TryCreate(elasticUri, UriKind.Absolute, out var elasticEndpoint) &&
+ (elasticEndpoint.Scheme == Uri.UriSchemeHttp || elasticEndpoint.Scheme == Uri.UriSchemeHttps))
+ {
+ configuration.WriteTo.Elasticsearch(
+ new ElasticsearchSinkOptions(elasticEndpoint)
+ {
+ IndexFormat = $"applogs-{context.HostingEnvironment.ApplicationName?.ToLower().Replace(".", "-")}-
+{context.HostingEnvironment.EnvironmentName?.ToLower().Replace(".", "-")}-{DateTime.UtcNow:yyyy-MM}",
+ AutoRegisterTemplate = true,
+ NumberOfShards = 2,
+ NumberOfReplicas = 1
+ });
+ }
+ configuration
+ .Enrich.WithProperty("Environment", context.HostingEnvironment.EnvironmentName)
+ .Enrich.WithProperty("Application", context.HostingEnvironment.ApplicationName)
+ .ReadFrom.Configuration(context.Configuration);
+ };
+ }
+}
+namespace EventBus.Messages.Common
+{
+ public static class EventBusConstants
+ {
+ public const string AuditEventQueue = "audit-events-queue";
+ // Landscape Studio integration event queues
+ public const string ProjectStageCompletedQueue = "projectstage-completed-queue";
+ public const string EmployeeAssignedQueue = "employee-assigned-queue";
+ public const string PurchaseOrderCreatedQueue = "purchaseorder-created-queue";
+ public const string EstimateApprovedQueue = "estimate-approved-queue";
+ public const string MaterialReceivedQueue = "material-received-queue";
+ public const string UserRegisteredQueue = "user-registered-queue";
+ public const string ProfileUpdatedQueue = "profile-updated-queue";
+ }
+}
+using System.Text.Json;
+namespace by.pieckenst.bru.windowsclient.landscapestudio;
+internal static class ClientSettingsStore
+{
+ private static readonly string SettingsDirectory = Path.Combine(
+ Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LandscapeStudio");
+ private static readonly string SettingsPath = Path.Combine(SettingsDirectory, "desktop-settings.json");
+ public static Uri LoadGatewayUri()
+ {
+ try
+ {
+ if (File.Exists(SettingsPath))
+ {
+ using var document = JsonDocument.Parse(File.ReadAllText(SettingsPath));
+ if (document.RootElement.TryGetProperty("gatewayBaseUrl", out var value) &&
+ value.ValueKind == JsonValueKind.String &&
+ Uri.TryCreate(value.GetString(), UriKind.Absolute, out var stored) &&
+ stored.Scheme is "http" or "https")
+ return EnsureTrailingSlash(stored);
+ }

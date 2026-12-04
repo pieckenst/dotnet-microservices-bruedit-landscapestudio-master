@@ -1,0 +1,70 @@
+106
+ {
+ var profile = await mediator.Send(new UpdateMyProfileCommand(
+ userId.Value, request.DisplayName, request.FirstName, request.LastName,
+ request.Email, request.PhoneNumber, request.CompanyName), cancellationToken);
+ outbox.Enqueue(new ProfileUpdatedEvent
+ {
+ UserId = profile.Id,
+ UpdatedFields = "profile",
+ UpdatedAt = DateTime.UtcNow
+ });
+ return Ok(AccountProfileDto.From(profile));
+ }
+ catch (Exception exception) when (exception is ArgumentException or FluentValidation.ValidationException)
+ {
+ return InvalidInput(exception, "Invalid profile");
+ }
+ }
+ [HttpGet("me/preferences")]
+ [ProducesResponseType(typeof(AccountPreferenceDto), StatusCodes.Status200OK)]
+ public async Task<ActionResult<AccountPreferenceDto>> GetMyPreferences(CancellationToken cancellationToken)
+ {
+ var userId = GetUserId();
+ if (userId is null) return Unauthorized();
+ var preferences = await mediator.Send(
+ new GetMyPreferencesQuery(userId.Value, User.Identity?.Name), cancellationToken);
+ return Ok(AccountPreferenceDto.From(preferences));
+ }
+ [HttpPut("me/preferences")]
+ [ProducesResponseType(typeof(AccountPreferenceDto), StatusCodes.Status200OK)]
+ [ProducesResponseType(StatusCodes.Status400BadRequest)]
+ public async Task<ActionResult<AccountPreferenceDto>> UpdateMyPreferences(
+ UpdateAccountPreferenceRequest request, CancellationToken cancellationToken)
+ {
+ var userId = GetUserId();
+ if (userId is null) return Unauthorized();
+ try
+ {
+ var preferences = await mediator.Send(new UpdateMyPreferencesCommand(
+ userId.Value, request.Theme, request.Language, request.TimeZone,
+ request.EmailNotificationsEnabled, request.SmsNotificationsEnabled), cancellationToken);
+ return Ok(AccountPreferenceDto.From(preferences));
+ }
+ catch (Exception exception) when (exception is ArgumentException or FluentValidation.ValidationException)
+ {
+ return InvalidInput(exception, "Invalid preferences");
+ }
+ }
+ [HttpGet("me/addresses")]
+ [ProducesResponseType(typeof(IReadOnlyList<AccountAddressDto>), StatusCodes.Status200OK)]
+ public async Task<ActionResult<IReadOnlyList<AccountAddressDto>>> GetMyAddresses(CancellationToken cancellationToken)
+ {
+ var userId = GetUserId();
+ if (userId is null) return Unauthorized();
+ var addresses = await mediator.Send(
+ new GetMyAddressesQuery(userId.Value, User.Identity?.Name), cancellationToken);
+ return Ok(addresses.Select(AccountAddressDto.From).ToArray());
+ }
+ [HttpPost("me/addresses")]
+ [ProducesResponseType(typeof(AccountAddressDto), StatusCodes.Status201Created)]
+ [ProducesResponseType(StatusCodes.Status400BadRequest)]
+ public async Task<ActionResult<AccountAddressDto>> CreateAddress(
+ AccountAddressRequest request, CancellationToken cancellationToken)
+ {
+ var userId = GetUserId();
+ if (userId is null) return Unauthorized();
+ try
+ {
+ var address = await mediator.Send(new CreateMyAddressCommand(
+ userId.Value, User.Identity?.Name, request.Label, request.Line1, request.Line2,

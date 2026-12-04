@@ -1,0 +1,68 @@
+47
+}
+using System.Text.Json;
+using Krypton.Toolkit;
+namespace by.pieckenst.bru.windowsclient.landscapestudio;
+internal sealed class CreateProjectDialog : KryptonForm
+{
+ private readonly DesktopApiClient _api;
+ private readonly Guid? _projectId;
+ private readonly TextBox _number = new() { Dock = DockStyle.Fill, MaxLength = 40 };
+ private readonly TextBox _name = new() { Dock = DockStyle.Fill, MaxLength = 200 };
+ private readonly TextBox _description = new() { Dock = DockStyle.Fill, Multiline = true, ScrollBars = ScrollBars.Vertical, MaxLength = 4000 
+};
+ private readonly ComboBox _client = new() { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
+ private readonly ComboBox _plot = new() { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
+ private readonly DateTimePicker _start = new() { Dock = DockStyle.Left, Width = 210, Format = DateTimePickerFormat.Custom, 
+CustomFormat = "dd MMM yyyy", ShowCheckBox = true };
+ private readonly DateTimePicker _end = new() { Dock = DockStyle.Left, Width = 210, Format = DateTimePickerFormat.Custom, 
+CustomFormat = "dd MMM yyyy", ShowCheckBox = true };
+ private readonly Label _status = new() { Dock = DockStyle.Fill, ForeColor = Color.FromArgb(112, 127, 118), AutoSize = false };
+ private readonly KryptonButton _save = new() { Width = 175, Height = 40, ButtonStyle = ButtonStyle.Standalone };
+ private bool _referencesLoaded;
+ public CreateProjectDialog(DesktopApiClient api, Guid? projectId = null)
+ {
+ _api = api;
+ _projectId = projectId;
+ Text = projectId.HasValue ? "Edit project" : "Create project";
+ StartPosition = FormStartPosition.CenterParent;
+ MinimumSize = new Size(760, 760);
+ ClientSize = new Size(790, 790);
+ AutoScaleMode = AutoScaleMode.Dpi;
+ Font = new Font("Segoe UI", 10f);
+ BackColor = Color.FromArgb(246, 248, 246);
+ var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(28), ColumnCount = 1, RowCount = 8, BackColor = 
+Color.White };
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 72));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 72));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 72));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 60));
+ root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ root.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
+ Controls.Add(root);
+ var heading = new Panel { Dock = DockStyle.Fill };
+ heading.Controls.Add(new Label { Text = projectId.HasValue ? "Edit landscape project" : "New landscape project", AutoSize = true, Font = 
+new Font("Segoe UI Semibold", 18f, FontStyle.Bold), ForeColor = Color.FromArgb(33, 47, 40) });
+ heading.Controls.Add(new Label { Text = projectId.HasValue ? "Update project details and its active client/site references." : "Create a project 
+using existing client and site records.", AutoSize = true, Location = new Point(1, 37), Font = new Font("Segoe UI", 9f), ForeColor = 
+Color.FromArgb(112, 127, 118) });
+ root.Controls.Add(heading, 0, 0);
+ root.Controls.Add(Field("Project number", _number), 0, 1);
+ root.Controls.Add(Field("Project name", _name), 0, 2);
+ root.Controls.Add(Field("Client", _client), 0, 3);
+ root.Controls.Add(Field("Land plot", _plot), 0, 4);
+ var schedule = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new Padding(0, 3, 0, 2) };
+ schedule.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+ schedule.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+ schedule.Controls.Add(Field("Planned start (optional)", _start), 0, 0);
+ schedule.Controls.Add(Field("Planned end (optional)", _end), 1, 0);
+ root.Controls.Add(schedule, 0, 5);
+ var descriptionPanel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+ descriptionPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+ descriptionPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ descriptionPanel.Controls.Add(new Label { Text = "Description", Dock = DockStyle.Fill, ForeColor = Color.FromArgb(80, 98, 86), Font = 
+new Font("Segoe UI Semibold", 9f, FontStyle.Bold) }, 0, 0);
+ descriptionPanel.Controls.Add(_description, 0, 1);
+ root.Controls.Add(descriptionPanel, 0, 6);

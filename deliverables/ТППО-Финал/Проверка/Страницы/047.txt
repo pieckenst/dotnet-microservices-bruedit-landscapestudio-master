@@ -1,0 +1,74 @@
+48
+ var bottom = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+ bottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+ bottom.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+ _status.Text = "Loading clients and land plots…";
+ bottom.Controls.Add(_status, 0, 0);
+ var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false };
+ var cancel = new KryptonButton { Width = 100, Height = 40, ButtonStyle = ButtonStyle.LowProfile };
+ cancel.Values.Text = "Cancel";
+ cancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
+ _save.Values.Text = projectId.HasValue ? "Save changes →" : "Create project →";
+ _save.StateCommon.Back.Color1 = Color.FromArgb(66, 125, 91);
+ _save.StateCommon.Back.Color2 = Color.FromArgb(66, 125, 91);
+ _save.StateCommon.Border.DrawBorders = PaletteDrawBorders.None;
+ _save.StateCommon.Content.ShortText.Color1 = Color.White;
+ _save.StateCommon.Content.ShortText.Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold);
+ _save.Click += async (_, _) => await SaveAsync();
+ _save.Enabled = false;
+ buttons.Controls.Add(cancel);
+ buttons.Controls.Add(_save);
+ bottom.Controls.Add(buttons, 1, 0);
+ root.Controls.Add(bottom, 0, 7);
+ Shown += async (_, _) => await LoadReferencesAsync();
+ AcceptButton = _save;
+ CancelButton = cancel;
+ }
+ private static Control Field(string labelText, Control editor)
+ {
+ var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Margin = Padding.Empty };
+ panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 23));
+ panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+ panel.Controls.Add(new Label { Text = labelText, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(80, 98, 86), Font = new Font("Segoe 
+UI Semibold", 9f, FontStyle.Bold) }, 0, 0);
+ if (editor is TextBox text) { text.BorderStyle = BorderStyle.FixedSingle; text.Font = new Font("Segoe UI", 10f); }
+ if (editor is DateTimePicker date) { date.Font = new Font("Segoe UI", 9.5f); date.Margin = new Padding(0, 0, 5, 0); }
+ if (editor is ComboBox combo) { combo.Font = new Font("Segoe UI", 10f); combo.IntegralHeight = false; combo.DropDownHeight = 240; 
+}
+ panel.Controls.Add(editor, 0, 1);
+ return panel;
+ }
+ private async Task LoadReferencesAsync()
+ {
+ _save.Enabled = false;
+ try
+ {
+ var clients = await _api.GetAsync("/Clients?page=1&pageSize=200");
+ var plots = await _api.GetAsync("/LandPlots?page=1&pageSize=200");
+ FillCombo(_client, clients, "displayName", "id");
+ FillCombo(_plot, plots, "name", "id", "address");
+ if (_projectId is Guid projectId)
+ {
+ var project = await _api.GetAsync($"Projects/{projectId:D}");
+ _number.Text = ReadString(project, "projectNumber") ?? string.Empty;
+ _name.Text = ReadString(project, "name") ?? string.Empty;
+ _description.Text = ReadString(project, "description") ?? string.Empty;
+ if (Guid.TryParse(ReadString(project, "clientId"), out var clientId))
+ SelectReference(_client, clientId);
+ if (Guid.TryParse(ReadString(project, "landPlotId"), out var plotId))
+ SelectReference(_plot, plotId);
+ SetDate(_start, ReadString(project, "plannedStartDate"));
+ SetDate(_end, ReadString(project, "plannedEndDate"));
+ }
+ _referencesLoaded = _client.Items.Count > 0 && _plot.Items.Count > 0;
+ _status.ForeColor = _referencesLoaded ? Color.FromArgb(75, 115, 83) : Color.DarkGoldenrod;
+ _status.Text = _referencesLoaded
+ ? $"Loaded {_client.Items.Count} clients and {_plot.Items.Count} land plots."
+ : "At least one active client and land plot are required before creating a project.";
+ _save.Enabled = _referencesLoaded;
+ }
+ catch (Exception exception) when (exception is DesktopApiException or HttpRequestException or TaskCanceledException or JsonException)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = $"Could not load project references: {exception.Message}";
+ }

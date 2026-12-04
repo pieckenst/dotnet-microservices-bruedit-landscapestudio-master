@@ -1,0 +1,70 @@
+80
+ control.Controls.Add(new Label
+ {
+ Name = "api-feedback", Text = message, AutoSize = true, ForeColor = Muted,
+ Font = new Font("Segoe UI", 9f), Location = new Point(22, Math.Max(50, control.Height - 45))
+ });
+ }
+ private void SetConnected()
+ {
+ _connectionState.Text = "CONNECTED";
+ _connectionState.ForeColor = Color.FromArgb(48, 105, 64);
+ _connectionState.BackColor = Color.FromArgb(229, 244, 228);
+ _connectButton.Values.Text = "Change connection";
+ }
+ private void SetDisconnected(string status)
+ {
+ _connectionState.Text = status;
+ _connectionState.ForeColor = Color.FromArgb(160, 105, 28);
+ _connectionState.BackColor = Color.FromArgb(255, 244, 220);
+ _connectButton.Values.Text = "Connect to API";
+ }
+ private static KryptonButton CreatePrimaryButton(string label)
+ {
+ var button = new KryptonButton { Height = 40, ButtonStyle = ButtonStyle.Standalone, Cursor = Cursors.Hand };
+ button.Values.Text = label;
+ ConfigurePrimaryButton(button, label);
+ return button;
+ }
+ private static KryptonButton CreateSecondaryButton(string label)
+ {
+ var button = new KryptonButton { Height = 36, ButtonStyle = ButtonStyle.Standalone, Cursor = Cursors.Hand };
+ button.Values.Text = label;
+ button.StateCommon.Back.Color1 = Color.White;
+ button.StateCommon.Back.Color2 = Color.White;
+ button.StateCommon.Border.Color1 = Color.FromArgb(217, 227, 216);
+ button.StateCommon.Content.ShortText.Color1 = Ink;
+ button.StateCommon.Content.ShortText.Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold);
+ return button;
+ }
+ private sealed record EstimateProjectItem(Guid Id, string Label)
+ {
+ public override string ToString() => Label;
+ }
+ private static void ConfigurePrimaryButton(KryptonButton button, string label)
+ {
+ button.Values.Text = label;
+ button.StateCommon.Back.Color1 = Accent;
+ button.StateCommon.Back.Color2 = Accent;
+ button.StateCommon.Border.DrawBorders = PaletteDrawBorders.None;
+ button.StateCommon.Content.ShortText.Color1 = Color.White;
+ button.StateCommon.Content.ShortText.Font = new Font("Segoe UI Semibold", 9f, FontStyle.Bold);
+ button.StateCommon.Content.ShortText.TextH = PaletteRelativeAlign.Center;
+ button.StateCommon.Content.ShortText.TextV = PaletteRelativeAlign.Center;
+ button.StateTracking.Back.Color1 = Color.FromArgb(52, 104, 73);
+ button.StateTracking.Back.Color2 = Color.FromArgb(52, 104, 73);
+ button.StatePressed.Back.Color1 = Color.FromArgb(42, 88, 61);
+ button.StatePressed.Back.Color2 = Color.FromArgb(42, 88, 61);
+ }
+}
+using System.Globalization;
+using System.Net;
+using System.Text.Json;
+using Krypton.Toolkit;
+namespace by.pieckenst.bru.windowsclient.landscapestudio;
+internal abstract class OperationDialogBase : KryptonForm
+{
+ protected readonly DesktopApiClient Api;
+ protected readonly FlowLayoutPanel Fields;
+ protected readonly Label Status;
+ protected readonly KryptonButton SaveButton;

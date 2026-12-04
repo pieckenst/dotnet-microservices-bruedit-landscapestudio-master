@@ -1,0 +1,72 @@
+89
+ taxIdentifier = Clean(_taxId.Text),
+ address = _address.Text.Trim(),
+ paymentTermDays = (int)_paymentDays.Value,
+ currencyCode = currency
+ };
+ if (_recordId is not Guid id)
+ {
+ await SubmitAsync("Suppliers", payload);
+ return;
+ }
+ SaveButton.Enabled = false;
+ SetInfo("Saving supplier changes…");
+ try
+ {
+ await Api.PutAsync($"/Suppliers/{id:D}", new
+ {
+ payload.code, payload.name, payload.contactName, payload.email, payload.phone,
+ payload.taxIdentifier, payload.address, payload.paymentTermDays, payload.currencyCode,
+ isActive = _active.Checked
+ });
+ SetInfo("Supplier updated.");
+ DialogResult = DialogResult.OK;
+ Close();
+ }
+ catch (DesktopApiException exception) { SetError(exception.Message); }
+ catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError(exception is TaskCanceledException ? "The update timed out. Refresh the supplier before retrying." : exception.Message);
+ }
+ finally
+ {
+ if (!IsDisposed) SaveButton.Enabled = true;
+ }
+ }
+ private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}
+internal sealed class CreateStockItemDialog : OperationDialogBase
+{
+ private readonly Guid? _recordId;
+ private readonly TextBox _sku = new() { MaxLength = 48 };
+ private readonly TextBox _description = new() { MaxLength = 200 };
+ private readonly TextBox _unit = new() { MaxLength = 24 };
+ private readonly TextBox _location = new() { MaxLength = 100 };
+ private readonly TextBox _catalogId = new() { MaxLength = 36, ReadOnly = true };
+ private readonly NumericUpDown _reorder = new() { Minimum = 0, Maximum = 1000000000, DecimalPlaces = 3, Increment = 1 };
+ public CreateStockItemDialog(DesktopApiClient api, Guid? recordId = null)
+ : base(api, recordId.HasValue ? "Edit stock item" : "New stock item",
+ recordId.HasValue ? "Update stock metadata without changing stock quantity or its Catalog link." :
+ "Create the inventory item before recording its first movement.", 640)
+ {
+ _recordId = recordId;
+ _catalogId.ReadOnly = recordId.HasValue;
+ AddField("Stock-keeping unit (SKU) *", _sku);
+ AddField("Description *", _description);
+ AddField("Unit symbol *", _unit);
+ AddField("Storage location *", _location);
+ AddField(recordId.HasValue ? "Catalog item link (read-only)" : "Catalog item ID (optional)", _catalogId);
+ AddField("Reorder level", _reorder);
+ SaveButton.Values.Text = recordId.HasValue ? "Save changes →" : "Create stock item →";
+ Shown += async (_, _) =>
+ {
+ if (_recordId.HasValue) await LoadRecordAsync();
+ };
+ }
+ private async Task LoadRecordAsync()
+ {
+ SaveButton.Enabled = false;
+ SetInfo("Loading stock item…");
+ try
+ {
+ var item = await Api.GetAsync($"/StockItems/{_recordId!.Value:D}");

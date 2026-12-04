@@ -1,0 +1,28 @@
+111
+ var seedLogger = scope.ServiceProvider.GetRequiredService<ILogger<AccountContextSeed>>();
+ await AccountContextSeed.SeedAsync(context, seedLogger);
+}
+if (app.Environment.IsDevelopment())
+{
+ app.UseSwagger();
+ app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Account API v1"));
+}
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseMiddleware<OutboxTransactionMiddleware<AccountContext>>();
+app.MapControllers();
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+ Predicate = _ => true,
+ ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
+app.MapGet("/", () => Results.Ok(new
+{
+ service = "Landscape Studio Account",
+ owns = new[] { "profiles", "contact information", "addresses", "preferences" },
+ credentialsOwnedBy = "Identity",
+ health = "/health"
+}));
+await app.RunAsync();
+public partial class Program { }

@@ -1,0 +1,71 @@
+99
+ var number = _employeeNumber.Text.Trim();
+ var firstName = _firstName.Text.Trim();
+ var lastName = _lastName.Text.Trim();
+ if (string.IsNullOrWhiteSpace(number) || string.IsNullOrWhiteSpace(firstName) ||
+ string.IsNullOrWhiteSpace(lastName) || _position.SelectedItem is not PositionOption position)
+ {
+ SetError("Employee number, first name, last name and an active position are required.");
+ return;
+ }
+ Guid? identityUserId = null;
+ if (!string.IsNullOrWhiteSpace(_identityUserId.Text))
+ {
+ if (!Guid.TryParse(_identityUserId.Text.Trim(), out var parsedId) || parsedId == Guid.Empty)
+ {
+ SetError("Identity user id must be a valid GUID or left blank.");
+ return;
+ }
+ identityUserId = parsedId;
+ }
+ var payload = new
+ {
+ employeeNumber = number.ToUpperInvariant(),
+ firstName,
+ lastName,
+ positionId = position.Id,
+ hireDate = DateOnly.FromDateTime(_hireDate.Value),
+ identityUserId,
+ email = string.IsNullOrWhiteSpace(_email.Text) ? null : _email.Text.Trim(),
+ phone = string.IsNullOrWhiteSpace(_phone.Text) ? null : _phone.Text.Trim()
+ };
+ SaveButton.Enabled = false;
+ try
+ {
+ if (_employeeId.HasValue)
+ {
+ await Api.PutAsync($"/Employees/{_employeeId:D}", payload);
+ }
+ else
+ {
+ var created = await Api.PostAsync("/Employees", payload);
+ if (!Guid.TryParse(CreateEstimateDialog.ReadString(created, "id"), out var id) || id == Guid.Empty)
+ throw new DesktopApiException(HttpStatusCode.OK, "Organization did not return the created employee id.");
+ }
+ DialogResult = DialogResult.OK;
+ Close();
+ }
+ catch (DesktopApiException exception)
+ {
+ SetError(exception.Message);
+ }
+ catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+ {
+ SetError(exception is TaskCanceledException ? "The request timed out. Refresh the employee list before retrying." : exception.Message);
+ }
+ finally
+ {
+ if (!IsDisposed) SaveButton.Enabled = _position.Items.Count > 0;
+ }
+ }
+ private sealed record PositionOption(Guid Id, string Label)
+ {
+ public override string ToString() => Label;
+ }
+}
+internal sealed class ChangeEmployeeStatusDialog : OperationDialogBase
+{
+ private readonly Guid _employeeId;
+ private readonly ComboBox _status = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+ public ChangeEmployeeStatusDialog(DesktopApiClient api, Guid employeeId, string currentStatus)
+ : base(api, "Change employee status",

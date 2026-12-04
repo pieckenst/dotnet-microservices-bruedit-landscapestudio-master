@@ -1,0 +1,1204 @@
+[
+ {
+  "name": "Projects, Clients and Teams",
+  "items": [
+   {
+    "id": 212,
+    "x": 16,
+    "y": 15,
+    "w": 168,
+    "h": 102,
+    "hide": [],
+    "full": "Organization.API.EmployeesController",
+    "guid": "{DCC020B7-A306-417b-8BBC-7B218F141DF1}",
+    "attributes": [],
+    "operations": [
+     "Get",
+     "Create",
+     "Update",
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 213,
+    "x": 239,
+    "y": 14,
+    "w": 156,
+    "h": 85,
+    "hide": [],
+    "full": "Organization.API.PositionsController",
+    "guid": "{D6FCA487-935D-4d20-B4D9-6BA05B98746D}",
+    "attributes": [],
+    "operations": [
+     "Get",
+     "Create",
+     "Update"
+    ]
+   },
+   {
+    "id": 229,
+    "x": 485,
+    "y": 53,
+    "w": 185,
+    "h": 125,
+    "hide": [
+     "7C5D3A",
+     "751809",
+     "AD82F0",
+     "AD18F8",
+     "A30C01",
+     "74AF40",
+     "DD9522",
+     "2B6417",
+     "86BAF9"
+    ],
+    "full": "Organization.Domain.Brigade",
+    "guid": "{960BB5B8-BD92-46fa-9455-8CC25A690B69}",
+    "attributes": [
+     "Code",
+     "Name",
+     "ForepersonEmployeeId",
+     "IsActive"
+    ],
+    "operations": [
+     "AddMember"
+    ]
+   },
+   {
+    "id": 209,
+    "x": 8,
+    "y": 168,
+    "w": 143,
+    "h": 85,
+    "hide": [],
+    "full": "Identity.API.AuthController",
+    "guid": "{EC3F75DB-925B-4f4b-8A12-A4878CA11194}",
+    "attributes": [],
+    "operations": [
+     "Login",
+     "ChangePassword",
+     "Me"
+    ]
+   },
+   {
+    "id": 228,
+    "x": 235,
+    "y": 154,
+    "w": 188,
+    "h": 142,
+    "hide": [
+     "21CAD4",
+     "06B5E1",
+     "2B2A68",
+     "B23249",
+     "D108F4",
+     "B2F7D1",
+     "CB90D2",
+     "5CD50B",
+     "AEA242",
+     "9E7D0F",
+     "3780F4"
+    ],
+    "full": "Organization.Domain.Employee",
+    "guid": "{A3EF3187-0CFC-4344-91EE-2CA863A9CDBA}",
+    "attributes": [
+     "EmployeeNumber",
+     "FullName",
+     "PositionId",
+     "IdentityUserId",
+     "Status"
+    ],
+    "operations": [
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 235,
+    "x": 17,
+    "y": 326,
+    "w": 185,
+    "h": 176,
+    "hide": [
+     "0E22B1",
+     "46C8B4",
+     "4679F9",
+     "4D53C7",
+     "54FC1B",
+     "59979F",
+     "4F4328",
+     "595776",
+     "015DBE",
+     "DA0C79",
+     "38AC9D",
+     "396B37",
+     "2703CD",
+     "9ED5E3"
+    ],
+    "full": "Identity.Domain.UserCredential",
+    "guid": "{CA707E99-6017-4e39-A65B-4FA72EFA6CE2}",
+    "attributes": [
+     "Id",
+     "UserName",
+     "RoleId",
+     "IsActive",
+     "LockoutEndUtc"
+    ],
+    "operations": [
+     "AssignRole",
+     "IsLockedOut",
+     "SetActive"
+    ]
+   },
+   {
+    "id": 230,
+    "x": 444,
+    "y": 308,
+    "w": 216,
+    "h": 159,
+    "hide": [
+     "964246",
+     "E383B1",
+     "5F4EE7",
+     "B3C1C9",
+     "EB0623",
+     "8F5FB1",
+     "0C1082"
+    ],
+    "full": "Organization.Domain.WorkAssignment",
+    "guid": "{C540D4D7-D724-4cfa-B6B3-F12ADC43AF75}",
+    "attributes": [
+     "EmployeeId",
+     "BrigadeId",
+     "ProjectId",
+     "ProjectTaskId",
+     "StartDate",
+     "Status"
+    ],
+    "operations": [
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 210,
+    "x": 24,
+    "y": 532,
+    "w": 152,
+    "h": 85,
+    "hide": [],
+    "full": "Identity.API.UsersController",
+    "guid": "{56F3F887-EBB2-4362-BE11-DA30397DCBB5}",
+    "attributes": [],
+    "operations": [
+     "Get",
+     "GetById",
+     "Create"
+    ]
+   },
+   {
+    "id": 225,
+    "x": 482,
+    "y": 540,
+    "w": 186,
+    "h": 176,
+    "hide": [
+     "2D9FFF",
+     "9E5D2C",
+     "463CF7",
+     "56833C",
+     "98D90E",
+     "FD37FA"
+    ],
+    "full": "Project.Domain.ProjectTask",
+    "guid": "{E246F78E-FB40-469a-B406-AD71DA033FA6}",
+    "attributes": [
+     "StageId",
+     "Title",
+     "DueDate",
+     "AssignedEmployeeId",
+     "AssignedBrigadeId",
+     "Status"
+    ],
+    "operations": [
+     "Update",
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 223,
+    "x": 230,
+    "y": 601,
+    "w": 171,
+    "h": 159,
+    "hide": [
+     "2D1B8B",
+     "5C636C",
+     "072A86",
+     "7772E9",
+     "DBA1CA",
+     "48FE47",
+     "B4EB63",
+     "F5F057",
+     "14C6F6"
+    ],
+    "full": "Project.Domain.LandscapeProject",
+    "guid": "{117F580F-B8BF-4869-9B3C-6152E0D55A01}",
+    "attributes": [
+     "Id",
+     "ProjectNumber",
+     "Name",
+     "ClientId",
+     "Status"
+    ],
+    "operations": [
+     "UpdateDetails",
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 221,
+    "x": 16,
+    "y": 710,
+    "w": 151,
+    "h": 142,
+    "hide": [
+     "22E828",
+     "C5223D",
+     "3B190B",
+     "4B30AD"
+    ],
+    "full": "Project.Domain.Client",
+    "guid": "{FB35B39A-E6DD-463a-BC51-1866B7509FEB}",
+    "attributes": [
+     "Id",
+     "DisplayName",
+     "Email",
+     "Phone"
+    ],
+    "operations": [
+     "Update",
+     "Archive"
+    ]
+   },
+   {
+    "id": 224,
+    "x": 475,
+    "y": 780,
+    "w": 180,
+    "h": 142,
+    "hide": [
+     "6B59EE",
+     "A6FC27",
+     "98E7D1",
+     "666685",
+     "AD3505",
+     "6DB9FD",
+     "970174",
+     "23C7A6",
+     "745723"
+    ],
+    "full": "Project.Domain.ProjectStage",
+    "guid": "{329CF9DD-F960-43b3-AE5B-AC5C260F719B}",
+    "attributes": [
+     "ProjectId",
+     "Name",
+     "Sequence",
+     "Status"
+    ],
+    "operations": [
+     "Update",
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 219,
+    "x": 152,
+    "y": 913,
+    "w": 157,
+    "h": 51,
+    "hide": [],
+    "full": "Project.API.ClientsController",
+    "guid": "{927E0C22-99B1-4a07-8033-79040B4DDB6C}",
+    "attributes": [],
+    "operations": [
+     "Get"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Estimates, Procurement and Inventory",
+  "items": [
+   {
+    "id": 227,
+    "x": 12,
+    "y": 30,
+    "w": 181,
+    "h": 142,
+    "hide": [
+     "6F9800",
+     "A89D7C",
+     "A13880",
+     "067196",
+     "C16D17",
+     "753B05",
+     "8F0F48",
+     "71AE04"
+    ],
+    "full": "Project.Domain.EstimateLineItem",
+    "guid": "{C78DE493-D4D6-4df8-A25D-1FE84E9EA8B6}",
+    "attributes": [
+     "EstimateId",
+     "Description",
+     "Quantity",
+     "UnitPrice",
+     "LineTotal"
+    ],
+    "operations": [
+     "Update"
+    ]
+   },
+   {
+    "id": 216,
+    "x": 463,
+    "y": 12,
+    "w": 183,
+    "h": 119,
+    "hide": [],
+    "full": "Procurement.API.SuppliersController",
+    "guid": "{ED16F689-A28A-46ca-8F64-26F5183C118E}",
+    "attributes": [],
+    "operations": [
+     "Get",
+     "GetById",
+     "Create",
+     "Update",
+     "SetActive"
+    ]
+   },
+   {
+    "id": 223,
+    "x": 225,
+    "y": 129,
+    "w": 175,
+    "h": 159,
+    "hide": [
+     "2D1B8B",
+     "5C636C",
+     "072A86",
+     "7772E9",
+     "DBA1CA",
+     "48FE47",
+     "B4EB63",
+     "F5F057",
+     "14C6F6"
+    ],
+    "full": "Project.Domain.LandscapeProject",
+    "guid": "{117F580F-B8BF-4869-9B3C-6152E0D55A01}",
+    "attributes": [
+     "Id",
+     "ProjectNumber",
+     "Name",
+     "ClientId",
+     "Status"
+    ],
+    "operations": [
+     "UpdateDetails",
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 231,
+    "x": 458,
+    "y": 189,
+    "w": 184,
+    "h": 142,
+    "hide": [
+     "441A58",
+     "3C6FBE",
+     "C5F2C6",
+     "9880D7",
+     "84DA01",
+     "FA090A",
+     "CB1089",
+     "6FF70E",
+     "F63231"
+    ],
+    "full": "Procurement.Domain.Supplier",
+    "guid": "{646A804C-657C-4451-B516-102FD75DE182}",
+    "attributes": [
+     "Id",
+     "Code",
+     "Name",
+     "IsActive"
+    ],
+    "operations": [
+     "Update",
+     "SetActive"
+    ]
+   },
+   {
+    "id": 226,
+    "x": 17,
+    "y": 268,
+    "w": 168,
+    "h": 193,
+    "hide": [
+     "843EA4",
+     "EE404A",
+     "AE53EA",
+     "08C2BA",
+     "189DF9",
+     "2AC2B8",
+     "E2364C",
+     "9300A3",
+     "C2F828",
+     "4BE2EC",
+     "4D9B3B"
+    ],
+    "full": "Project.Domain.Estimate",
+    "guid": "{EBF7F73A-BF2A-45d8-801E-32C908310455}",
+    "attributes": [
+     "Id",
+     "ProjectId",
+     "Version",
+     "Status",
+     "EstimatedTotal"
+    ],
+    "operations": [
+     "AddLineItem",
+     "Submit",
+     "Approve",
+     "Reject"
+    ]
+   },
+   {
+    "id": 232,
+    "x": 350,
+    "y": 424,
+    "w": 208,
+    "h": 159,
+    "hide": [
+     "355EF6",
+     "2880C4",
+     "364BA0",
+     "AD8428",
+     "02C3CB",
+     "835107",
+     "E72EA6",
+     "37C1EF",
+     "9748CA",
+     "803FCB",
+     "4984AD",
+     "13923B",
+     "E16006",
+     "24A021",
+     "52211B"
+    ],
+    "full": "Procurement.Domain.PurchaseOrder",
+    "guid": "{512F7314-F4C6-4bd4-B308-515CE2548597}",
+    "attributes": [
+     "OrderNumber",
+     "SupplierId",
+     "ProjectId",
+     "Status",
+     "OrderTotal"
+    ],
+    "operations": [
+     "Approve",
+     "ReceiveLine"
+    ]
+   },
+   {
+    "id": 234,
+    "x": 24,
+    "y": 562,
+    "w": 190,
+    "h": 102,
+    "hide": [
+     "3FFFA7",
+     "125F1B",
+     "0C13E7",
+     "743701",
+     "822607",
+     "BE63E9"
+    ],
+    "full": "Procurement.Domain.StockMovement",
+    "guid": "{302928C1-1388-411f-9BED-C69442503AA4}",
+    "attributes": [
+     "StockItemId",
+     "MovementType",
+     "Quantity",
+     "ProjectId"
+    ],
+    "operations": []
+   },
+   {
+    "id": 233,
+    "x": 344,
+    "y": 637,
+    "w": 190,
+    "h": 159,
+    "hide": [
+     "681DBA",
+     "6A9C6E",
+     "22BA49",
+     "B1EACE",
+     "4AE2C6",
+     "B76FFA",
+     "B92616"
+    ],
+    "full": "Procurement.Domain.StockItem",
+    "guid": "{BC5EFE21-5FDC-4e4c-B854-FE39EC1A6771}",
+    "attributes": [
+     "CatalogItemId",
+     "Sku",
+     "UnitSymbol",
+     "QuantityOnHand",
+     "ReorderLevel"
+    ],
+    "operations": [
+     "Update",
+     "ApplyMovement"
+    ]
+   },
+   {
+    "id": 218,
+    "x": 6,
+    "y": 846,
+    "w": 185,
+    "h": 136,
+    "hide": [],
+    "full": "Procurement.API.StockItemsController",
+    "guid": "{2337C378-E960-421e-85D1-777501F832D7}",
+    "attributes": [],
+    "operations": [
+     "GetMovements",
+     "Get",
+     "GetById",
+     "Create",
+     "Update",
+     "RecordMovement"
+    ]
+   },
+   {
+    "id": 207,
+    "x": 234,
+    "y": 898,
+    "w": 179,
+    "h": 119,
+    "hide": [],
+    "full": "Catalog.API.MaterialsController",
+    "guid": "{240DB25C-938B-49e1-9881-11B420C5AFDF}",
+    "attributes": [],
+    "operations": [
+     "Get",
+     "GetById",
+     "Create",
+     "Update",
+     "Delete"
+    ]
+   },
+   {
+    "id": 208,
+    "x": 444,
+    "y": 878,
+    "w": 214,
+    "h": 119,
+    "hide": [],
+    "full": "Catalog.API.MeasurementUnitsController",
+    "guid": "{21CB77DC-3650-451c-A680-83D4505401DB}",
+    "attributes": [],
+    "operations": [
+     "Get",
+     "GetById",
+     "Create",
+     "Update",
+     "Delete"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "COMBINE CLASS DIAGRAM - Optimized",
+  "items": [
+   {
+    "id": 212,
+    "x": 32,
+    "y": 14,
+    "w": 257,
+    "h": 102,
+    "hide": [],
+    "full": "Organization.API.EmployeesController",
+    "guid": "{DCC020B7-A306-417b-8BBC-7B218F141DF1}",
+    "attributes": [],
+    "operations": [
+     "Get",
+     "Create",
+     "Update",
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 229,
+    "x": 348,
+    "y": 18,
+    "w": 256,
+    "h": 125,
+    "hide": [
+     "7C5D3A",
+     "751809",
+     "AD82F0",
+     "AD18F8",
+     "A30C01",
+     "74AF40",
+     "DD9522",
+     "2B6417",
+     "86BAF9"
+    ],
+    "full": "Organization.Domain.Brigade",
+    "guid": "{960BB5B8-BD92-46fa-9455-8CC25A690B69}",
+    "attributes": [
+     "Code",
+     "Name",
+     "ForepersonEmployeeId",
+     "IsActive"
+    ],
+    "operations": [
+     "AddMember"
+    ]
+   },
+   {
+    "id": 225,
+    "x": 886,
+    "y": 95,
+    "w": 241,
+    "h": 244,
+    "hide": [
+     "98D90E",
+     "FD37FA"
+    ],
+    "full": "Project.Domain.ProjectTask",
+    "guid": "{E246F78E-FB40-469a-B406-AD71DA033FA6}",
+    "attributes": [
+     "Id",
+     "ProjectId",
+     "StageId",
+     "Title",
+     "Description",
+     "DueDate",
+     "AssignedEmployeeId",
+     "AssignedBrigadeId",
+     "Status",
+     "CompletedDate"
+    ],
+    "operations": [
+     "Update",
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 216,
+    "x": 1280,
+    "y": 98,
+    "w": 253,
+    "h": 119,
+    "hide": [],
+    "full": "Procurement.API.SuppliersController",
+    "guid": "{ED16F689-A28A-46ca-8F64-26F5183C118E}",
+    "attributes": [],
+    "operations": [
+     "Get",
+     "GetById",
+     "Create",
+     "Update",
+     "SetActive"
+    ]
+   },
+   {
+    "id": 228,
+    "x": 90,
+    "y": 225,
+    "w": 247,
+    "h": 142,
+    "hide": [
+     "21CAD4",
+     "06B5E1",
+     "2B2A68",
+     "B23249",
+     "D108F4",
+     "B2F7D1",
+     "CB90D2",
+     "5CD50B",
+     "AEA242",
+     "9E7D0F",
+     "3780F4"
+    ],
+    "full": "Organization.Domain.Employee",
+    "guid": "{A3EF3187-0CFC-4344-91EE-2CA863A9CDBA}",
+    "attributes": [
+     "EmployeeNumber",
+     "FullName",
+     "PositionId",
+     "IdentityUserId",
+     "Status"
+    ],
+    "operations": [
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 230,
+    "x": 415,
+    "y": 238,
+    "w": 270,
+    "h": 159,
+    "hide": [
+     "964246",
+     "E383B1",
+     "5F4EE7",
+     "B3C1C9",
+     "EB0623",
+     "8F5FB1",
+     "0C1082"
+    ],
+    "full": "Organization.Domain.WorkAssignment",
+    "guid": "{C540D4D7-D724-4cfa-B6B3-F12ADC43AF75}",
+    "attributes": [
+     "ProjectId",
+     "ProjectTaskId",
+     "EmployeeId",
+     "BrigadeId",
+     "StartDate",
+     "Status"
+    ],
+    "operations": [
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 213,
+    "x": 19,
+    "y": 442,
+    "w": 254,
+    "h": 85,
+    "hide": [],
+    "full": "Organization.API.PositionsController",
+    "guid": "{D6FCA487-935D-4d20-B4D9-6BA05B98746D}",
+    "attributes": [],
+    "operations": [
+     "Get",
+     "Create",
+     "Update"
+    ]
+   },
+   {
+    "id": 235,
+    "x": 331,
+    "y": 482,
+    "w": 256,
+    "h": 380,
+    "hide": [
+     "595776",
+     "015DBE"
+    ],
+    "full": "Identity.Domain.UserCredential",
+    "guid": "{CA707E99-6017-4e39-A65B-4FA72EFA6CE2}",
+    "attributes": [
+     "Id",
+     "UserName",
+     "NormalizedUserName",
+     "PasswordHash",
+     "RoleId",
+     "Role",
+     "IsActive",
+     "FailedAccessCount",
+     "LockoutEndUtc",
+     "LastLoginAtUtc",
+     "PasswordChangedAtUtc",
+     "RequiresPasswordChange"
+    ],
+    "operations": [
+     "SetUserName",
+     "ChangeRole",
+     "AssignRole",
+     "SetPasswordHash",
+     "IsLockedOut",
+     "RegisterFailedLogin",
+     "RegisterSuccessfulLogin",
+     "SetActive"
+    ]
+   },
+   {
+    "id": 209,
+    "x": 22,
+    "y": 638,
+    "w": 216,
+    "h": 85,
+    "hide": [],
+    "full": "Identity.API.AuthController",
+    "guid": "{EC3F75DB-925B-4f4b-8A12-A4878CA11194}",
+    "attributes": [],
+    "operations": [
+     "Login",
+     "ChangePassword",
+     "Me"
+    ]
+   },
+   {
+    "id": 210,
+    "x": 25,
+    "y": 815,
+    "w": 216,
+    "h": 85,
+    "hide": [],
+    "full": "Identity.API.UsersController",
+    "guid": "{56F3F887-EBB2-4362-BE11-DA30397DCBB5}",
+    "attributes": [],
+    "operations": [
+     "Get",
+     "GetById",
+     "Create"
+    ]
+   },
+   {
+    "id": 219,
+    "x": 745,
+    "y": 415,
+    "w": 222,
+    "h": 51,
+    "hide": [],
+    "full": "Project.API.ClientsController",
+    "guid": "{927E0C22-99B1-4a07-8033-79040B4DDB6C}",
+    "attributes": [],
+    "operations": [
+     "Get"
+    ]
+   },
+   {
+    "id": 221,
+    "x": 792,
+    "y": 611,
+    "w": 212,
+    "h": 176,
+    "hide": [
+     "3B190B",
+     "4B30AD"
+    ],
+    "full": "Project.Domain.Client",
+    "guid": "{FB35B39A-E6DD-463a-BC51-1866B7509FEB}",
+    "attributes": [
+     "Id",
+     "DisplayName",
+     "Email",
+     "Phone",
+     "BillingAddress",
+     "IsArchived"
+    ],
+    "operations": [
+     "Update",
+     "Archive"
+    ]
+   },
+   {
+    "id": 224,
+    "x": 994,
+    "y": 532,
+    "w": 237,
+    "h": 261,
+    "hide": [
+     "23C7A6",
+     "745723"
+    ],
+    "full": "Project.Domain.ProjectStage",
+    "guid": "{329CF9DD-F960-43b3-AE5B-AC5C260F719B}",
+    "attributes": [
+     "Id",
+     "ProjectId",
+     "Name",
+     "Sequence",
+     "Description",
+     "Status",
+     "PlannedStartDate",
+     "PlannedEndDate",
+     "ActualStartDate",
+     "ActualEndDate",
+     "Tasks"
+    ],
+    "operations": [
+     "Update",
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 231,
+    "x": 1398,
+    "y": 361,
+    "w": 240,
+    "h": 261,
+    "hide": [
+     "6FF70E",
+     "F63231"
+    ],
+    "full": "Procurement.Domain.Supplier",
+    "guid": "{646A804C-657C-4451-B516-102FD75DE182}",
+    "attributes": [
+     "Id",
+     "Code",
+     "Name",
+     "ContactName",
+     "Email",
+     "Phone",
+     "TaxIdentifier",
+     "Address",
+     "PaymentTermDays",
+     "CurrencyCode",
+     "IsActive"
+    ],
+    "operations": [
+     "Update",
+     "SetActive"
+    ]
+   },
+   {
+    "id": 226,
+    "x": 12,
+    "y": 1010,
+    "w": 282,
+    "h": 346,
+    "hide": [
+     "2AC2B8",
+     "E2364C"
+    ],
+    "full": "Project.Domain.Estimate",
+    "guid": "{EBF7F73A-BF2A-45d8-801E-32C908310455}",
+    "attributes": [
+     "Id",
+     "ProjectId",
+     "Version",
+     "Notes",
+     "Status",
+     "SubmittedAtUtc",
+     "ApprovedAtUtc",
+     "EstimatedTotal",
+     "EstimatedCost",
+     "LineItems"
+    ],
+    "operations": [
+     "Update",
+     "AddLineItem",
+     "RemoveLineItem",
+     "Submit",
+     "Approve",
+     "Reject",
+     "Supersede",
+     "ValidateVersion"
+    ]
+   },
+   {
+    "id": 227,
+    "x": 51,
+    "y": 1455,
+    "w": 250,
+    "h": 244,
+    "hide": [
+     "8F0F48",
+     "71AE04"
+    ],
+    "full": "Project.Domain.EstimateLineItem",
+    "guid": "{C78DE493-D4D6-4df8-A25D-1FE84E9EA8B6}",
+    "attributes": [
+     "Id",
+     "EstimateId",
+     "ItemType",
+     "Description",
+     "Quantity",
+     "UnitSymbol",
+     "UnitPrice",
+     "UnitCost",
+     "CatalogItemId",
+     "LineTotal",
+     "LineCost"
+    ],
+    "operations": [
+     "Update"
+    ]
+   },
+   {
+    "id": 223,
+    "x": 736,
+    "y": 977,
+    "w": 257,
+    "h": 278,
+    "hide": [
+     "F5F057",
+     "14C6F6"
+    ],
+    "full": "Project.Domain.LandscapeProject",
+    "guid": "{117F580F-B8BF-4869-9B3C-6152E0D55A01}",
+    "attributes": [
+     "Id",
+     "ProjectNumber",
+     "Name",
+     "ClientId",
+     "LandPlotId",
+     "Description",
+     "Status",
+     "PlannedStartDate",
+     "PlannedEndDate",
+     "ActualStartDate",
+     "ActualEndDate",
+     "Stages"
+    ],
+    "operations": [
+     "UpdateDetails",
+     "ChangeStatus"
+    ]
+   },
+   {
+    "id": 232,
+    "x": 1146,
+    "y": 955,
+    "w": 246,
+    "h": 159,
+    "hide": [
+     "355EF6",
+     "2880C4",
+     "364BA0",
+     "AD8428",
+     "02C3CB",
+     "835107",
+     "E72EA6",
+     "37C1EF",
+     "9748CA",
+     "803FCB",
+     "4984AD",
+     "13923B",
+     "E16006",
+     "24A021",
+     "52211B"
+    ],
+    "full": "Procurement.Domain.PurchaseOrder",
+    "guid": "{512F7314-F4C6-4bd4-B308-515CE2548597}",
+    "attributes": [
+     "OrderNumber",
+     "SupplierId",
+     "ProjectId",
+     "Status",
+     "OrderTotal"
+    ],
+    "operations": [
+     "Approve",
+     "ReceiveLine"
+    ]
+   },
+   {
+    "id": 234,
+    "x": 715,
+    "y": 1456,
+    "w": 252,
+    "h": 170,
+    "hide": [
+     "822607",
+     "BE63E9"
+    ],
+    "full": "Procurement.Domain.StockMovement",
+    "guid": "{302928C1-1388-411f-9BED-C69442503AA4}",
+    "attributes": [
+     "Id",
+     "StockItemId",
+     "MovementType",
+     "Quantity",
+     "SourceDocument",
+     "ProjectId",
+     "Notes",
+     "StockItem"
+    ],
+    "operations": []
+   },
+   {
+    "id": 233,
+    "x": 1157,
+    "y": 1232,
+    "w": 248,
+    "h": 244,
+    "hide": [
+     "B76FFA",
+     "B92616"
+    ],
+    "full": "Procurement.Domain.StockItem",
+    "guid": "{BC5EFE21-5FDC-4e4c-B854-FE39EC1A6771}",
+    "attributes": [
+     "Id",
+     "CatalogItemId",
+     "Sku",
+     "Description",
+     "UnitSymbol",
+     "StorageLocation",
+     "QuantityOnHand",
+     "ReorderLevel",
+     "AvailableQuantity",
+     "IsBelowReorderLevel"
+    ],
+    "operations": [
+     "Update",
+     "ApplyMovement"
+    ]
+   },
+   {
+    "id": 207,
+    "x": 1500,
+    "y": 1051,
+    "w": 245,
+    "h": 119,
+    "hide": [],
+    "full": "Catalog.API.MaterialsController",
+    "guid": "{240DB25C-938B-49e1-9881-11B420C5AFDF}",
+    "attributes": [],
+    "operations": [
+     "Get",
+     "GetById",
+     "Create",
+     "Update",
+     "Delete"
+    ]
+   },
+   {
+    "id": 218,
+    "x": 1525,
+    "y": 1290,
+    "w": 260,
+    "h": 136,
+    "hide": [],
+    "full": "Procurement.API.StockItemsController",
+    "guid": "{2337C378-E960-421e-85D1-777501F832D7}",
+    "attributes": [],
+    "operations": [
+     "GetMovements",
+     "Get",
+     "GetById",
+     "Create",
+     "Update",
+     "RecordMovement"
+    ]
+   },
+   {
+    "id": 208,
+    "x": 1139,
+    "y": 1640,
+    "w": 305,
+    "h": 119,
+    "hide": [],
+    "full": "Catalog.API.MeasurementUnitsController",
+    "guid": "{21CB77DC-3650-451c-A680-83D4505401DB}",
+    "attributes": [],
+    "operations": [
+     "Get",
+     "GetById",
+     "Create",
+     "Update",
+     "Delete"
+    ]
+   }
+  ]
+ }
+]

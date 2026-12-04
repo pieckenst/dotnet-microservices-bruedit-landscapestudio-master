@@ -1,0 +1,75 @@
+49
+ }
+ private static void FillCombo(ComboBox combo, JsonElement root, string primary, string id, string? secondary = null)
+ {
+ var rows = root;
+ if (root.ValueKind == JsonValueKind.Object &&
+ (root.TryGetProperty("items", out var lower) || root.TryGetProperty("Items", out lower)))
+ rows = lower;
+ combo.Items.Clear();
+ if (rows.ValueKind != JsonValueKind.Array) return;
+ foreach (var row in rows.EnumerateArray())
+ {
+ if (!row.TryGetProperty(id, out var idValue) || idValue.ValueKind != JsonValueKind.String ||
+ !Guid.TryParse(idValue.GetString(), out var entityId)) continue;
+ var label = ReadString(row, primary) ?? "(unnamed)";
+ if (secondary is not null && ReadString(row, secondary) is { Length: > 0 } detail)
+ label += " — " + detail;
+ if (ReadBoolean(row, "isArchived") || ReadBoolean(row, "IsArchived")) continue;
+ combo.Items.Add(new ReferenceItem(entityId, label));
+ }
+ if (combo.Items.Count > 0) combo.SelectedIndex = 0;
+ }
+ private async Task SaveAsync()
+ {
+ _status.ForeColor = Color.FromArgb(112, 127, 118);
+ _status.Text = string.Empty;
+ var number = _number.Text.Trim();
+ var name = _name.Text.Trim();
+ if (string.IsNullOrWhiteSpace(number) || number.Length > 40 ||
+ number.Any(c => !(char.IsLetterOrDigit(c) || c is '.' or '_' or '/' or '-')))
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = "Project number is required (maximum 40 letters, digits, dots, underscores, slashes or hyphens).";
+ return;
+ }
+ if (string.IsNullOrWhiteSpace(name) || name.Length > 200)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = "Project name is required and must be no longer than 200 characters.";
+ return;
+ }
+ if (_client.SelectedItem is not ReferenceItem client || _plot.SelectedItem is not ReferenceItem plot)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = "Choose a client and a land plot.";
+ return;
+ }
+ if (_start.Checked && _end.Checked && _end.Value.Date < _start.Value.Date)
+ {
+ _status.ForeColor = Color.Firebrick;
+ _status.Text = "Planned end date cannot precede planned start date.";
+ return;
+ }
+ var request = new CreateProjectRequest(
+ number, name, client.Id, plot.Id, _description.Text.Trim(),
+ _start.Checked ? DateOnly.FromDateTime(_start.Value) : null,
+ _end.Checked ? DateOnly.FromDateTime(_end.Value) : null);
+ _save.Enabled = false;
+ _status.Text = "Saving project…";
+ try
+ {
+ if (_projectId is Guid projectId)
+ {
+ await _api.PutAsync($"Projects/{projectId:D}", new
+ {
+ id = projectId,
+ projectNumber = request.ProjectNumber,
+ name = request.Name,
+ clientId = request.ClientId,
+ landPlotId = request.LandPlotId,
+ description = request.Description,
+ plannedStartDate = request.PlannedStartDate,
+ plannedEndDate = request.PlannedEndDate
+ });
+ }
